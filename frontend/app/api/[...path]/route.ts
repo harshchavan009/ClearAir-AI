@@ -1,0 +1,53 @@
+import { NextRequest } from "next/server";
+
+export const dynamic = "force-dynamic";
+
+async function proxyRequest(req: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+  const { path } = await context.params;
+  const backendBase = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000";
+  const targetUrl = `${backendBase}/api/${path.join("/")}${req.nextUrl.search}`;
+
+  const headers = new Headers();
+  for (const key of ["authorization", "content-type", "cookie", "accept"]) {
+    const val = req.headers.get(key);
+    if (val) headers.set(key, val);
+  }
+
+  const init: RequestInit = {
+    method: req.method,
+    headers,
+    cache: "no-store",
+  };
+  if (!["GET", "HEAD"].includes(req.method)) {
+    init.body = await req.arrayBuffer();
+  }
+
+  const upstream = await fetch(targetUrl, init);
+  const resHeaders = new Headers();
+  for (const key of ["content-type", "cache-control", "content-disposition"]) {
+    const val = upstream.headers.get(key);
+    if (val) resHeaders.set(key, val);
+  }
+  const setCookie = upstream.headers.get("set-cookie");
+  if (setCookie) {
+    resHeaders.set("set-cookie", setCookie);
+  }
+
+  return new Response(upstream.body, {
+    status: upstream.status,
+    headers: resHeaders,
+  });
+}
+
+export async function GET(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  return proxyRequest(req, ctx);
+}
+export async function POST(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  return proxyRequest(req, ctx);
+}
+export async function PUT(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  return proxyRequest(req, ctx);
+}
+export async function DELETE(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  return proxyRequest(req, ctx);
+}

@@ -1,0 +1,21 @@
+-- ClearAir AI PostgreSQL Migration 003: Verified Emission Factors & Knowledge Sources
+
+INSERT INTO emission_factors (mode_key, label, kg_co2e_per_pkm, unit_basis, source_name, source_url, methodology_notes, year)
+VALUES
+  ('private_car', 'Average Passenger Car (1 occupant)', 0.16591, 'kg CO2e per passenger-km', 'UK DESNZ / DEFRA GHG Conversion Factors', 'https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting', 'Average car unknown fuel per vehicle-km assuming single occupancy. Actual emissions vary by fuel type, engine size, traffic congestion, and occupancy.', 2024),
+  ('carpool_2', 'Carpool (2 occupants in average car)', 0.08296, 'kg CO2e per passenger-km', 'UK DESNZ / DEFRA GHG Conversion Factors (occupancy adjusted)', 'https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting', 'Average car vehicle-km factor (0.16591) divided by 2 occupants.', 2024),
+  ('carpool_3', 'Carpool (3 occupants in average car)', 0.05530, 'kg CO2e per passenger-km', 'UK DESNZ / DEFRA GHG Conversion Factors (occupancy adjusted)', 'https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting', 'Average car vehicle-km factor (0.16591) divided by 3 occupants.', 2024),
+  ('bus_local', 'Average Local Bus', 0.10151, 'kg CO2e per passenger-km', 'UK DESNZ / DEFRA GHG Conversion Factors', 'https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting', 'Average local bus factor per passenger-km based on national average occupancy.', 2024),
+  ('metro_rail', 'Urban Metro / Underground Rail', 0.00728, 'kg CO2e per passenger-km', 'UK DESNZ / DEFRA GHG Conversion Factors (London Underground benchmark)', 'https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting', 'Grid electricity intensity varies by region; Indian urban metro networks powered by coal-heavy grids may have higher lifecycle intensity.', 2024),
+  ('light_rail', 'Light Rail and Tram / Suburban Rail', 0.02093, 'kg CO2e per passenger-km', 'UK DESNZ / DEFRA GHG Conversion Factors', 'https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting', 'Light rail and tram average per passenger-km.', 2024),
+  ('ev_car', 'Battery Electric Car (single occupant benchmark)', 0.04400, 'kg CO2e per passenger-km', 'UK DESNZ / DEFRA BEV benchmark estimate', 'https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting', 'Tailpipe emissions are zero; indirect lifecycle grid emissions depend strongly on local electricity generation mix.', 2024),
+  ('walking', 'Walking', 0.00000, 'kg CO2e per passenger-km', 'Zero-tailpipe active mobility', 'https://www.who.int/teams/environment-climate-change-and-health/air-quality-and-health', 'Zero tailpipe emissions. Suitability depends on ambient PM2.5 and AQI conditions.', 2024),
+  ('cycling', 'Cycling', 0.00000, 'kg CO2e per passenger-km', 'Zero-tailpipe active mobility', 'https://www.who.int/teams/environment-climate-change-and-health/air-quality-and-health', 'Zero tailpipe emissions. Suitability depends on ambient PM2.5, AQI, and safe road infrastructure.', 2024)
+ON CONFLICT (mode_key) DO NOTHING;
+
+INSERT INTO community_challenges (slug, title, category, description, city_scope, starts_at, ends_at, target_actions, is_demo, status)
+VALUES
+  ('winter-commute-shift', 'Public Transit & Carpool Week', 'sustainable_transport', 'Log verified shared-mobility, metro, or bus commutes instead of single-occupant car trips during winter smog episodes.', 'Multi-city', '2026-11-01', '2026-12-31', 500, FALSE, 'active'),
+  ('clean-indoor-checklist', 'Household Clean-Air Readiness', 'indoor_air', 'Complete practical indoor particulate and combustion reduction checks: kitchen exhaust use, window sealing during peak smog, and HEPA filter maintenance.', 'All regions', '2026-11-01', '2027-01-31', 400, FALSE, 'active'),
+  ('no-open-burning-pledge', 'Zero Open Waste Burning Awareness', 'community_awareness', 'Participate in neighbourhood workshops and reporting drives to eliminate winter leaf and waste burning.', 'Urban neighbourhoods', '2026-11-15', '2027-02-15', 300, FALSE, 'active')
+ON CONFLICT (slug) DO NOTHING;

@@ -1,0 +1,261 @@
+{
+  "routes": [
+    {
+      "route": "/",
+      "fontFamily": "Geist, \"Geist Fallback\", -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+      "hasEmDash": false,
+      "pills": 0,
+      "overflow1440": false,
+      "overflow390": false
+    },
+    {
+      "route": "/features",
+      "fontFamily": "Geist, \"Geist Fallback\", -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+      "hasEmDash": false,
+      "pills": 0,
+      "overflow1440": false,
+      "overflow390": false
+    },
+    {
+      "route": "/how-it-works",
+      "fontFamily": "Geist, \"Geist Fallback\", -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+      "hasEmDash": false,
+      "pills": 0,
+      "overflow1440": false,
+      "overflow390": false
+    },
+    {
+      "route": "/learn",
+      "fontFamily": "Geist, \"Geist Fallback\", -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+      "hasEmDash": false,
+      "pills": 0,
+      "overflow1440": false,
+      "overflow390": false
+    },
+    {
+      "route": "/about",
+      "fontFamily": "Geist, \"Geist Fallback\", -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+      "hasEmDash": false,
+      "pills": 0,
+      "overflow1440": false,
+      "overflow390": false
+    },
+    {
+      "route": "/credits",
+      "fontFamily": "Geist, \"Geist Fallback\", -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+      "hasEmDash": false,
+      "pills": 0,
+      "overflow1440": false,
+      "overflow390": false
+    },
+    {
+      "route": "/contact",
+      "fontFamily": "Geist, \"Geist Fallback\", -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+      "hasEmDash": false,
+      "pills": 0,
+      "overflow1440": false,
+      "overflow390": false
+    },
+    {
+      "route": "/login",
+      "fontFamily": "Geist, \"Geist Fallback\", -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+      "hasEmDash": false,
+      "pills": 0,
+      "overflow1440": false,
+      "overflow390": false
+    },
+    {
+      "route": "/register",
+      "fontFamily": "Geist, \"Geist Fallback\", -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+      "hasEmDash": false,
+      "pills": 0,
+      "overflow1440": false,
+      "overflow390": false
+    },
+    {
+      "route": "/privacy",
+      "fontFamily": "Geist, \"Geist Fallback\", -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+      "hasEmDash": false,
+      "pills": 0,
+      "overflow1440": false,
+      "overflow390": false
+    },
+    {
+      "route": "/terms",
+      "fontFamily": "Geist, \"Geist Fallback\", -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+      "hasEmDash": false,
+      "pills": 0,
+      "overflow1440": false,
+      "overflow390": false
+    },
+    {
+      "route": "/dashboard",
+      "rawTokens": [],
+      "officialInDemo": false,
+      "hasEmDash": false,
+      "overflow1440": false,
+      "sixWidthsOk": {
+        "360": true,
+        "390": true,
+        "768": true,
+        "1024": true,
+        "1280": true,
+        "1440": true
+      },
+      "overflow390": false
+    },
+    {
+      "route": "/dashboard/air-quality",
+      "rawTokens": [],
+      "officialInDemo": false,
+      "hasEmDash": false,
+      "overflow1440": false,
+      "sixWidthsOk": {
+        "360": true,
+        "390": true,
+        "768": true,
+        "1024": true,
+        "1280": true,
+        "1440": true
+      },
+      "overflow390": false
+    },
+    {
+      "route": "/dashboard/daily-plan",
+      "rawTokens": [
+        "demo_fixture"
+      ],
+      "officialInDemo": false,
+      "hasEmDash": false,
+      "overflow1440": false,
+      "sixWidthsOk": {},
+      "overflow390": false
+    },
+    {
+      "route": "/dashboard/indoor-air",
+      "rawTokens": [],
+      "officialInDemo": false,
+      "hasEmDash": false,
+      "overflow1440": false,
+      "sixWidthsOk": {},
+      "overflow390": false
+    },
+    {
+      "route": "/dashboard/sustainable-living",
+      "rawTokens": [],
+      "officialInDemo": false,
+      "hasEmDash": false,
+      "overflow1440": false,
+      "sixWidthsOk": {},
+      "overflow390": false
+    },
+    {
+      "route": "/dashboard/commute",
+      "rawTokens": [],
+      "officialInDemo": false,
+      "hasEmDash": false,
+      "overflow1440": false,
+      "sixWidthsOk": {},
+      "overflow390": false
+    },
+    {
+      "route": "/dashboard/exposure-advisor",
+      "rawTokens": [],
+      "officialInDemo": false,
+      "hasEmDash": false,
+      "overflow1440": false,
+      "sixWidthsOk": {},
+      "overflow390": false
+    },
+    {
+      "route": "/dashboard/assistant",
+      "rawTokens": [],
+      "officialInDemo": false,
+      "hasEmDash": false,
+      "overflow1440": false,
+      "sixWidthsOk": {},
+      "overflow390": false
+    },
+    {
+      "route": "/dashboard/impact",
+      "rawTokens": [],
+      "officialInDemo": false,
+      "hasEmDash": false,
+      "overflow1440": false,
+      "sixWidthsOk": {},
+      "overflow390": false
+    },
+    {
+      "route": "/dashboard/community",
+      "rawTokens": [],
+      "officialInDemo": false,
+      "hasEmDash": false,
+      "overflow1440": false,
+      "sixWidthsOk": {},
+      "overflow390": false
+    },
+    {
+      "route": "/dashboard/learn",
+      "rawTokens": [],
+      "officialInDemo": false,
+      "hasEmDash": false,
+      "overflow1440": false,
+      "sixWidthsOk": {},
+      "overflow390": false
+    },
+    {
+      "route": "/dashboard/alerts",
+      "rawTokens": [],
+      "officialInDemo": false,
+      "hasEmDash": false,
+      "overflow1440": false,
+      "sixWidthsOk": {},
+      "overflow390": false
+    },
+    {
+      "route": "/dashboard/settings",
+      "rawTokens": [],
+      "officialInDemo": false,
+      "hasEmDash": false,
+      "overflow1440": false,
+      "sixWidthsOk": {
+        "360": true,
+        "390": true,
+        "768": true,
+        "1024": true,
+        "1280": true,
+        "1440": true
+      },
+      "overflow390": false
+    }
+  ],
+  "axe": [
+    {
+      "route": "/",
+      "violations": []
+    },
+    {
+      "route": "/dashboard",
+      "violations": []
+    }
+  ],
+  "checks": {
+    "landingSixWidthsNoOverflow": {
+      "360": true,
+      "390": true,
+      "768": true,
+      "1024": true,
+      "1280": true,
+      "1440": true
+    },
+    "demoBannerContrast": {
+      "color": "rgb(20, 32, 28)",
+      "bg": "rgb(255, 255, 255)",
+      "ratio": 16.76
+    },
+    "consoleErrorCount": 0,
+    "pageErrorCount": 0,
+    "consoleErrors": [],
+    "pageErrors": []
+  }
+}

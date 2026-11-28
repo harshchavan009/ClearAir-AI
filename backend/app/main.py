@@ -1,0 +1,119 @@
+from __future__ import annotations
+
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
+
+logger = logging.getLogger("clearair")
+logging.basicConfig(level=logging.INFO, format='{"ts":"%(asctime)s","level":"%(levelname)s","logger":"%(name)s","msg":"%(message)s"}')
+
+from app.config import get_settings
+from app.database import Base, SessionLocal, engine
+from app.models import EmissionFactor
+from app.routers import (
+    air_quality,
+    assistant,
+    auth,
+    commute_and_impact,
+    community_and_alerts,
+    health,
+    indoor,
+    profile,
+    recommendations,
+)
+from app.security import SecurityHeadersMiddleware, limiter
+from app.services.emissions import DEFAULT_EMISSION_FACTORS
+from app.services.rag import ensure_knowledge_seeded
+from app.services.scheduler import scheduler
+
+settings = get_settings()
+
+
+def _seed_reference_tables() -> None:
+    with SessionLocal() as db:
+        ensure_knowledge_seeded(db)
+        community_and_alerts.ensure_community_seeded(db)
+
+        for key, ef in DEFAULT_EMISSION_FACTORS.items():
+            from sqlalchemy import select
+            existing = db.scalar(select(EmissionFactor).where(EmissionFactor.mode_key == key))
+            if not existing:
+                db.add(
+                    EmissionFactor(
+                        mode_key=ef.mode_key,
+                        label=ef.label,
+                        kg_co2e_per_pkm=ef.kg_co2e_per_pkm,
+                        unit_basis=ef.unit_basis,
+                        source_name=ef.source_name,
+                        source_url=ef.source_url,
+                        methodology_notes=ef.methodology_notes,
+                        year=ef.year,
+                    )
+                )
+        db.commit()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    _seed_reference_tables()
+    scheduler.start()
+    try:
+        yield
+    finally:
+        await scheduler.stop()
+
+
+app = FastAPI(
+    title="ClearAir AI API",
+    version="1.0.0",
+    description="Real-time environmental intelligence, deterministic AQI engine, and grounded Clean-Air Assistant API.",
+    docs_url="/docs" if settings.app_env != "production" else None,
+    redoc_url="/redoc" if settings.app_env != "production" else None,
+    lifespan=lifespan,
+)
+
+app.state.limiter = limiter
+app.add_middleware(SlowAPIMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.allowed_origins_list,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Requested-With"],
+)
+
+
+@app.exception_handler(RateLimitExceeded)
+def rate_limit_handler(_request: Request, _exc: RateLimitExceeded):
+    return JSONResponse(
+        status_code=429,
+        content={"detail": "Rate limit exceeded. Please wait briefly before retrying."},
+    )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    # Log structured exception details server-side without ever exposing traces to clients.
+    logger.exception("Unhandled exception on %s %s: %s", request.method, request.url.path, type(exc).__name__)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "An internal error occurred while processing the request."},
+    )
+
+
+app.include_router(health.router)
+app.include_router(auth.router)
+app.include_router(profile.router)
+app.include_router(air_quality.router)
+app.include_router(recommendations.router)
+app.include_router(indoor.router)
+app.include_router(commute_and_impact.router)
+app.include_router(assistant.router)
+app.include_router(community_and_alerts.router)

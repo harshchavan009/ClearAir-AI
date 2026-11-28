@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Environment files (never commit secrets)
+.env
+.env.local
+.env.*.local
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Build artifacts
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+*.log
+.pytest_cache/
+playwright-report/
+test-results/
+docs/screenshots/debug-*
+
+# OS
+.DS_Store

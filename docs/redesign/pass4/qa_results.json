@@ -1,0 +1,535 @@
+{
+  "locales": {
+    "en": {
+      "lang": "en",
+      "dir": "ltr",
+      "hreflangCount": 12,
+      "routesTested": 11,
+      "leaksByRoute": {}
+    },
+    "hi": {
+      "lang": "hi",
+      "dir": "ltr",
+      "hreflangCount": 12,
+      "routesTested": 11,
+      "leaksByRoute": {
+        "home": [
+          "Open-Meteo",
+          "Quality",
+          "Corsi-Rosenthal",
+          "Festucarubra",
+          "BY-SA",
+          "Smoke",
+          "Low-emission",
+          "electric",
+          "metro",
+          "transit",
+          "rail",
+          "Kool_Nerd_123"
+        ],
+        "features": [
+          "Evening",
+          "smog",
+          "haze",
+          "over",
+          "South",
+          "Asian",
+          "buildings",
+          "wili",
+          "hybrid",
+          "Logo-free",
+          "high-efficiency",
+          "cleaner"
+        ],
+        "learn": [
+          "What",
+          "Winter",
+          "Smog",
+          "Temperature",
+          "Inversion",
+          "Indoor",
+          "Clean",
+          "Household",
+          "Energy",
+          "Filtration",
+          "Sustainable",
+          "Transportation"
+        ],
+        "login": [
+          "Open-Meteo"
+        ],
+        "dash-overview": [
+          "Pass4",
+          "Family",
+          "Open-Meteo",
+          "Quality",
+          "Non-commercial",
+          "free",
+          "tier",
+          "Clear",
+          "Move",
+          "morning",
+          "workout",
+          "indoors"
+        ],
+        "dash-air-quality": [
+          "Pass4",
+          "Family",
+          "Open-Meteo",
+          "Quality",
+          "Non-commercial",
+          "free",
+          "tier",
+          "contributors",
+          "Showing",
+          "persisted",
+          "database",
+          "observation"
+        ],
+        "dash-daily-plan": [
+          "Pass4",
+          "Family",
+          "Open-Meteo",
+          "Quality",
+          "modeled_forecast",
+          "Very",
+          "Poor",
+          "time",
+          "easy",
+          "moderate"
+        ],
+        "dash-exposure": [
+          "Pass4",
+          "Family",
+          "Very",
+          "Poor",
+          "Open-Meteo",
+          "Quality",
+          "CPCB_INDIA"
+        ],
+        "dash-indoor": [
+          "Pass4",
+          "Family",
+          "Windows",
+          "Exhaust",
+          "Split",
+          "Induction",
+          "Biomass",
+          "Logo-free",
+          "high-efficiency",
+          "cleaner",
+          "living",
+          "space"
+        ],
+        "dash-assistant": [
+          "Pass4",
+          "Family",
+          "CPCB_INDIA"
+        ],
+        "dash-settings": [
+          "Pass4",
+          "Family",
+          "qa-pass4-1795897316375",
+          "English",
+          "Hindi",
+          "Gujarati",
+          "Marathi",
+          "Bengali",
+          "Tamil",
+          "Telugu",
+          "Kannada",
+          "Malayalam"
+        ]
+      }
+    },
+    "gu": {
+      "lang": "gu",
+      "dir": "ltr",
+      "hreflangCount": 12,
+      "routesTested": 11,
+      "leaksByRoute": {
+        "home": [
+          "True",
+          "Open-Meteo",
+          "Quality",
+          "Temperature",
+          "Inversion",
+          "Vertical",
+          "Mixing",
+          "Warm",
+          "inversion",
+          "Trapped",
+          "surface",
+          "Dispersed"
+        ],
+        "features": [
+          "True",
+          "Evening",
+          "smog",
+          "haze",
+          "over",
+          "South",
+          "Asian",
+          "buildings",
+          "wili",
+          "hybrid",
+          "Logo-free",
+          "high-efficiency"
+        ],
+        "learn": [
+          "What",
+          "Winter",
+          "Smog",
+          "Temperature",
+          "Inversion",
+          "Indoor",
+          "Clean",
+          "Household",
+          "Energy",
+          "Filtration",
+          "Sustainable",
+          "Transportation"
+        ],
+        "login": [
+          "Create",
+          "free",
+          "account",
+          "Open-Meteo",
+          "Inspect",
+          "Media",
+          "Credits",
+          "Privacy",
+          "Policy",
+          "Terms",
+          "Conditions"
+        ],
+        "dash-overview": [
+          "Pass4",
+          "Family",
+          "Open-Meteo",
+          "Quality",
+          "Non-commercial",
+          "free",
+          "tier",
+          "Clear",
+          "Move",
+          "morning",
+          "workout",
+          "indoors"
+        ],
+        "dash-air-quality": [
+          "Pass4",
+          "Family",
+          "Open-Meteo",
+          "Quality",
+          "Non-commercial",
+          "free",
+          "tier",
+          "contributors",
+          "Showing",
+          "persisted",
+          "database",
+          "observation"
+        ],
+        "dash-daily-plan": [
+          "Pass4",
+          "Family",
+          "Clean-Air",
+          "Window",
+          "Open-Meteo",
+          "Quality",
+          "modeled_forecast",
+          "Very",
+          "Poor",
+          "time",
+          "easy",
+          "moderate"
+        ],
+        "dash-exposure": [
+          "Pass4",
+          "Family",
+          "Wind",
+          "Lowest",
+          "modeled",
+          "surface",
+          "hour",
+          "Shift",
+          "vigorous",
+          "effort",
+          "indoors",
+          "Outdoor"
+        ],
+        "dash-indoor": [
+          "Pass4",
+          "Family",
+          "Room",
+          "Action",
+          "Recommendations",
+          "Budget",
+          "Tier",
+          "Ventilation",
+          "Type",
+          "Windows",
+          "Exhaust",
+          "Split"
+        ],
+        "dash-assistant": [
+          "Pass4",
+          "Family",
+          "CPCB_INDIA",
+          "safe",
+          "minute",
+          "brisk",
+          "walk",
+          "with",
+          "mild",
+          "asthma",
+          "Should",
+          "balcony"
+        ],
+        "dash-settings": [
+          "Pass4",
+          "Family",
+          "SECTIONS",
+          "Standards",
+          "Household",
+          "Profile",
+          "Saved",
+          "Locations",
+          "Privacy",
+          "Erasure",
+          "qa-pass4-1795897316375",
+          "Full"
+        ]
+      }
+    },
+    "ur": {
+      "lang": "ur",
+      "dir": "rtl",
+      "hreflangCount": 12,
+      "routesTested": 11,
+      "leaksByRoute": {
+        "home": [
+          "Open-Meteo",
+          "Quality",
+          "Corsi-Rosenthal",
+          "Festucarubra",
+          "BY-SA",
+          "Smoke",
+          "Low-emission",
+          "electric",
+          "metro",
+          "transit",
+          "rail",
+          "Kool_Nerd_123"
+        ],
+        "features": [
+          "Evening",
+          "smog",
+          "haze",
+          "over",
+          "South",
+          "Asian",
+          "buildings",
+          "wili",
+          "hybrid",
+          "Logo-free",
+          "high-efficiency",
+          "cleaner"
+        ],
+        "learn": [
+          "What",
+          "Winter",
+          "Smog",
+          "Temperature",
+          "Inversion",
+          "Indoor",
+          "Clean",
+          "Household",
+          "Energy",
+          "Filtration",
+          "Sustainable",
+          "Transportation"
+        ],
+        "login": [
+          "Open-Meteo"
+        ],
+        "dash-overview": [
+          "Pass4",
+          "Family",
+          "Open-Meteo",
+          "Quality",
+          "Non-commercial",
+          "free",
+          "tier",
+          "Clear",
+          "Move",
+          "morning",
+          "workout",
+          "indoors"
+        ],
+        "dash-air-quality": [
+          "Pass4",
+          "Family",
+          "Open-Meteo",
+          "Quality",
+          "Non-commercial",
+          "free",
+          "tier",
+          "contributors",
+          "Showing",
+          "persisted",
+          "database",
+          "observation"
+        ],
+        "dash-daily-plan": [
+          "Pass4",
+          "Family",
+          "Open-Meteo",
+          "Quality",
+          "modeled_forecast",
+          "Very",
+          "Poor",
+          "time",
+          "easy",
+          "moderate"
+        ],
+        "dash-exposure": [
+          "Pass4",
+          "Family",
+          "Very",
+          "Poor",
+          "Open-Meteo",
+          "Quality",
+          "CPCB_INDIA"
+        ],
+        "dash-indoor": [
+          "Pass4",
+          "Family",
+          "Windows",
+          "Exhaust",
+          "Split",
+          "Induction",
+          "Biomass",
+          "Logo-free",
+          "high-efficiency",
+          "cleaner",
+          "living",
+          "space"
+        ],
+        "dash-assistant": [
+          "Pass4",
+          "Family",
+          "CPCB_INDIA"
+        ],
+        "dash-settings": [
+          "Pass4",
+          "Family",
+          "qa-pass4-1795897316375",
+          "English",
+          "Hindi",
+          "Gujarati",
+          "Marathi",
+          "Bengali",
+          "Tamil",
+          "Telugu",
+          "Kannada",
+          "Malayalam"
+        ]
+      }
+    },
+    "xx": {
+      "lang": "en-XA",
+      "dir": "ltr",
+      "hreflangCount": 12,
+      "routesTested": 11,
+      "leaksByRoute": {}
+    }
+  },
+  "widthsChecked": [
+    "light:/:1440",
+    "light:/:390",
+    "light:/dashboard:1440",
+    "light:/dashboard:390",
+    "light:/dashboard/daily-plan:1440",
+    "light:/dashboard/daily-plan:390",
+    "light:/learn:1440",
+    "light:/learn:390",
+    "dark:/:1440",
+    "dark:/:390",
+    "dark:/dashboard:1440",
+    "dark:/dashboard:390",
+    "dark:/dashboard/daily-plan:1440",
+    "dark:/dashboard/daily-plan:390",
+    "dark:/learn:1440",
+    "dark:/learn:390"
+  ],
+  "contrastAudits": {
+    "paletteLight": {
+      "checked": 64,
+      "minRatio": 5.29,
+      "failures": []
+    },
+    "paletteDark": {
+      "checked": 64,
+      "minRatio": 5.14,
+      "failures": []
+    },
+    "dash_light": {
+      "checked": 77,
+      "minRatio": 5.29,
+      "failures": []
+    },
+    "dash_dark": {
+      "checked": 77,
+      "minRatio": 5.29,
+      "failures": []
+    }
+  },
+  "vitalsMobile": {
+    "en": {
+      "backgroundOn": {
+        "fcpMs": 108,
+        "domInteractiveMs": 73,
+        "loadEventMs": 133,
+        "cls": 0
+      },
+      "backgroundOff": {
+        "fcpMs": 104,
+        "domInteractiveMs": 68,
+        "loadEventMs": 128,
+        "cls": 0
+      }
+    },
+    "hi": {
+      "backgroundOn": {
+        "fcpMs": 156,
+        "domInteractiveMs": 140,
+        "loadEventMs": 243,
+        "cls": 0
+      },
+      "backgroundOff": {
+        "fcpMs": 160,
+        "domInteractiveMs": 140,
+        "loadEventMs": 200,
+        "cls": 0
+      }
+    },
+    "ur": {
+      "backgroundOn": {
+        "fcpMs": 84,
+        "domInteractiveMs": 69,
+        "loadEventMs": 135,
+        "cls": 0
+      },
+      "backgroundOff": {
+        "fcpMs": 88,
+        "domInteractiveMs": 72,
+        "loadEventMs": 131,
+        "cls": 0
+      }
+    }
+  },
+  "errors": [],
+  "acceptLanguageBannerSeen": true
+}

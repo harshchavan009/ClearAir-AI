@@ -1,0 +1,311 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { AlertTriangle, CheckCircle2, Info, TrainFront } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useApp } from "@/components/providers";
+import { VerifiedMediaFigure } from "@/components/environmental/VerifiedMediaFigure";
+import { Badge, Button, Card, Input, Select } from "@/components/ui/primitives";
+import { apiFetch } from "@/lib/api";
+
+interface CommuteOption {
+  mode_key: string;
+  label: string;
+  distance_km: number;
+  estimated_minutes: number;
+  time_estimate_basis: string;
+  estimated_kg_co2e: number;
+  avoided_vs_baseline_kg_co2e: number;
+  emission_factor_kg_per_pkm: number;
+  emission_factor_source: string;
+  exposure_suitability: string;
+  exposure_note: string;
+  practical_availability: string;
+}
+
+interface CommuteComparison {
+  distance_km: number;
+  baseline_mode: string;
+  baseline_kg_co2e: number;
+  separation_notice: string;
+  uncertainty_note: string;
+  options: CommuteOption[];
+  saved_record_id?: string | null;
+}
+
+interface CommuteHistoryItem {
+  id: string;
+  origin_label: string;
+  destination_label: string;
+  distance_km: number;
+  selected_mode: string;
+  avoided_kg_co2e: number;
+  recorded_at: string;
+}
+
+export default function SmartCommutePage() {
+  const { activeLocation, preferences } = useApp();
+  const tCom = useTranslations("commute");
+  const tCommon = useTranslations("common");
+  const tLand = useTranslations("landing");
+  const tExp = useTranslations("exposure");
+
+  const [origin, setOrigin] = useState("Home");
+  const [destination, setDestination] = useState("Workplace");
+  const [distanceKm, setDistanceKm] = useState(10);
+  const [baselineMode, setBaselineMode] = useState("private_car");
+  const [loading, setLoading] = useState(false);
+  const [comparison, setComparison] = useState<CommuteComparison | null>(null);
+  const [history, setHistory] = useState<CommuteHistoryItem[]>([]);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+
+  const loadHistory = useCallback(async () => {
+    try {
+      const res = await apiFetch<{ records: CommuteHistoryItem[] }>("/api/commute/history");
+      setHistory(res.records || []);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    apiFetch<{ records: CommuteHistoryItem[] }>("/api/commute/history")
+      .then((res) => {
+        if (active) setHistory(res.records || []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const runComparison = async (selectedMode?: string) => {
+    setLoading(true);
+    setSavedNotice(null);
+    try {
+      const res = await apiFetch<CommuteComparison>("/api/commute/compare", {
+        method: "POST",
+        body: JSON.stringify({
+          origin_label: origin,
+          destination_label: destination,
+          distance_km: Number(distanceKm),
+          baseline_mode: baselineMode,
+          selected_mode: selectedMode || null,
+          latitude: activeLocation.latitude,
+          longitude: activeLocation.longitude,
+          save_record: Boolean(selectedMode),
+          demo_mode: preferences.demo_mode_enabled,
+        }),
+      });
+      setComparison(res);
+      if (selectedMode && res.saved_record_id) {
+        setSavedNotice(tCommon("saved"));
+        await loadHistory();
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <div className="type-kicker text-[var(--accent)]">{tCom("title")}</div>
+        <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">{tCom("title")}</h1>
+        <p className="text-sm text-[var(--text-secondary)]">
+          {tCom("subtitle", { city: activeLocation.city })}
+        </p>
+      </div>
+
+      <Card elevation="raised" className="p-5">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            runComparison();
+          }}
+          className="grid gap-3 sm:grid-cols-5 items-end text-xs"
+        >
+          <div>
+            <label className="block font-medium mb-1">A</label>
+            <Input value={origin} onChange={(e) => setOrigin(e.target.value)} required />
+          </div>
+          <div>
+            <label className="block font-medium mb-1">B</label>
+            <Input value={destination} onChange={(e) => setDestination(e.target.value)} required />
+          </div>
+          <div>
+            <label className="block font-medium mb-1">km</label>
+            <Input
+              type="number"
+              min={0.5}
+              max={500}
+              step={0.5}
+              value={distanceKm}
+              onChange={(e) => setDistanceKm(Number(e.target.value))}
+            />
+          </div>
+          <div>
+            <label className="block font-medium mb-1">{tLand("baselineTag")}</label>
+            <Select value={baselineMode} onChange={(e) => setBaselineMode(e.target.value)}>
+              <option value="private_car">{tLand("modeCar")}</option>
+              <option value="ev_car">EV</option>
+              <option value="bus_local">{tLand("modeBus")}</option>
+            </Select>
+          </div>
+          <Button type="submit" loading={loading}>
+            <TrainFront className="h-4 w-4" aria-hidden="true" />
+            <span>{tCom("compareBtn")}</span>
+          </Button>
+        </form>
+      </Card>
+
+      {savedNotice && (
+        <div className="rounded-[8px] border border-[var(--accent)] bg-[var(--accent-soft)]/50 p-3 text-xs text-[var(--accent)]">
+          {savedNotice}
+        </div>
+      )}
+
+      {comparison ? (
+        <div className="space-y-5">
+          <div className="rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-raised)] p-4 text-xs text-[var(--text-secondary)] space-y-1">
+            <div className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
+              <Info className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+              <span>{tLand("boundariesTitle")}</span>
+            </div>
+            <div>{comparison.separation_notice}</div>
+          </div>
+
+          <Card elevation="base" className="p-5 space-y-3">
+            <h2 className="text-sm font-semibold">{tLand("tableCo2e")} ({comparison.distance_km} km)</h2>
+            <div className="h-[220px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={comparison.options}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
+                  <YAxis tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "var(--bg-overlay)",
+                      borderColor: "var(--border-strong)",
+                      borderRadius: "10px",
+                      fontSize: "12px",
+                    }}
+                  />
+                  <Bar dataKey="estimated_kg_co2e" name="kg CO₂e" fill="var(--chart-pm25)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="avoided_vs_baseline_kg_co2e" name="CO₂e -" fill="var(--chart-pm10)" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {comparison.options.map((opt) => {
+              const badAir = opt.exposure_suitability === "not_advised_due_to_air_quality";
+              const caution = opt.exposure_suitability === "caution_elevated_particulates";
+              return (
+                <Card key={opt.mode_key} elevation="raised" className="p-4 flex flex-col justify-between gap-3 text-xs">
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <h2 className="text-sm font-semibold">{opt.label}</h2>
+                      <Badge variant={badAir ? "danger" : caution ? "warning" : "good"}>
+                        {badAir ? (
+                          <span className="inline-flex items-center gap-1">
+                            <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                            <span>{tExp("shiftIndoors")}</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1">
+                            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                            <span>{opt.exposure_suitability}</span>
+                          </span>
+                        )}
+                      </Badge>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] p-2.5 tabular-nums">
+                      <div>
+                        <div className="text-[11px] text-[var(--text-secondary)]">CO₂e</div>
+                        <div className="ltr-num font-mono font-semibold">{opt.estimated_kg_co2e} kg</div>
+                      </div>
+                      <div>
+                        <div className="text-[11px] text-[var(--text-secondary)]">{tLand("tableAvoided")}</div>
+                        <div className="ltr-num font-mono font-semibold text-[var(--accent)]">
+                          {opt.avoided_vs_baseline_kg_co2e} kg
+                        </div>
+                      </div>
+                    </div>
+                    <p className="text-[var(--text-secondary)]">{opt.exposure_note}</p>
+                  </div>
+
+                  <Button
+                    size="sm"
+                    variant={badAir ? "outline" : "primary"}
+                    onClick={() => runComparison(opt.mode_key)}
+                    disabled={loading}
+                  >
+                    {tCommon("save")} · {opt.label}
+                  </Button>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <div className="grid gap-5 lg:grid-cols-12 items-center">
+          <Card elevation="base" className="lg:col-span-7 p-6 space-y-3 text-xs">
+            <h2 className="text-sm font-semibold">{tLand("commuteTitle")}</h2>
+            <p className="leading-relaxed text-[var(--text-secondary)]">
+              {tCom("subtitle", { city: activeLocation.city })}
+            </p>
+            <div className="grid grid-cols-3 gap-2 pt-1 tabular-nums">
+              <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)]/60 p-2.5">
+                <div className="text-[11px] text-[var(--text-secondary)]">{tLand("modeMetro")}</div>
+                <div className="ltr-num font-mono font-semibold text-[var(--accent)]">0.029 kg/pkm</div>
+              </div>
+              <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)]/60 p-2.5">
+                <div className="text-[11px] text-[var(--text-secondary)]">{tLand("modeBus")}</div>
+                <div className="ltr-num font-mono font-semibold">0.102 kg/pkm</div>
+              </div>
+              <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)]/60 p-2.5">
+                <div className="text-[11px] text-[var(--text-secondary)]">{tLand("modeCar")}</div>
+                <div className="ltr-num font-mono font-semibold">0.164 kg/pkm</div>
+              </div>
+            </div>
+          </Card>
+          <div className="lg:col-span-5">
+            <VerifiedMediaFigure slug="metro-transit" aspectClass="aspect-[16/9]" />
+          </div>
+        </div>
+      )}
+
+      <Card elevation="base" className="p-5 space-y-3">
+        <h2 className="text-sm font-semibold">{tCom("title")} ({history.length})</h2>
+        {history.length === 0 ? (
+          <p className="text-xs text-[var(--text-secondary)]">{tCommon("notAvailable")}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-start text-xs tabular-nums">
+              <thead className="bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                <tr>
+                  <th className="p-2.5">{tLand("tableMode")}</th>
+                  <th className="p-2.5">km</th>
+                  <th className="p-2.5">{tLand("tableAvoided")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border)]">
+                {history.map((h) => (
+                  <tr key={h.id}>
+                    <td className="p-2.5 font-medium">{h.origin_label} → {h.destination_label} ({h.selected_mode})</td>
+                    <td className="ltr-num p-2.5 font-mono">{h.distance_km} km</td>
+                    <td className="ltr-num p-2.5 font-mono text-[var(--accent)]">{h.avoided_kg_co2e} kg CO₂e</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}

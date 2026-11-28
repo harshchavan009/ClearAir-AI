@@ -1,0 +1,156 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useApp } from "@/components/providers";
+import { BrandLogo } from "@/components/layout/BrandLogo";
+import { DisplayMenu } from "@/components/layout/DisplayMenu";
+import { getLocaleMeta } from "@/i18n/locales";
+
+export function PublicHeader() {
+  const pathname = usePathname();
+  const { user, preferences } = useApp();
+  const tNav = useTranslations("nav");
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navItems = [
+    { href: "/", label: tNav("home") },
+    { href: "/features", label: tNav("features") },
+    { href: "/how-it-works", label: tNav("howItWorks") },
+    { href: "/learn", label: tNav("learn") },
+    { href: "/about", label: tNav("about") },
+  ];
+
+  const langMeta = getLocaleMeta(preferences.language);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-surface)]/92 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 sm:px-6">
+        <Link
+          href="/"
+          className="rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+        >
+          <BrandLogo />
+        </Link>
+
+        <nav className="hidden items-center gap-6 md:flex" aria-label={tNav("home")}>
+          {navItems.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`text-sm font-medium transition-colors ${
+                  active
+                    ? "text-[var(--accent)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="hidden items-center gap-2.5 md:flex">
+          <DisplayMenu />
+
+          {user ? (
+            <Link
+              href="/dashboard"
+              className="inline-flex h-9 items-center rounded-[8px] bg-[var(--accent)] px-4 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
+            >
+              {tNav("openWorkspace")}
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="inline-flex h-9 items-center rounded-[8px] border border-[var(--border)] bg-[var(--bg-surface)] px-3.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              >
+                {tNav("login")}
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex h-9 items-center rounded-[8px] bg-[var(--accent)] px-4 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
+              >
+                {tNav("getStarted")}
+              </Link>
+            </>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 md:hidden">
+          <DisplayMenu compact />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((o) => !o)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {mobileOpen && (
+        <div className="border-t border-[var(--border)] bg-[var(--bg-surface)] px-4 py-4 md:hidden">
+          <nav className="flex flex-col gap-1" aria-label={tNav("home")}>
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className="flex min-h-[44px] items-center rounded-[8px] px-3 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-3 flex flex-col gap-2 border-t border-[var(--border)] pt-3">
+            <div className="flex items-center justify-between px-1 text-xs text-[var(--text-secondary)]">
+              <span>{langMeta.nativeName}</span>
+              <Link
+                href="/methodology"
+                onClick={() => setMobileOpen(false)}
+                className="text-[var(--accent)] underline"
+              >
+                {tNav("methodology")}
+              </Link>
+            </div>
+            {user ? (
+              <Link
+                href="/dashboard"
+                onClick={() => setMobileOpen(false)}
+                className="flex h-11 items-center justify-center rounded-[8px] bg-[var(--accent)] text-sm font-medium text-[var(--on-accent)]"
+              >
+                {tNav("openWorkspace")}
+              </Link>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex h-11 items-center justify-center rounded-[8px] border border-[var(--border)] text-sm font-medium"
+                >
+                  {tNav("login")}
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex h-11 items-center justify-center rounded-[8px] bg-[var(--accent)] text-sm font-medium text-[var(--on-accent)]"
+                >
+                  {tNav("getStarted")}
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

@@ -1,0 +1,225 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { Bell, Check, CheckCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useApp } from "@/components/providers";
+import { Badge, Button, Card, EmptyStatePanel, Input } from "@/components/ui/primitives";
+import { apiFetch } from "@/lib/api";
+import { formatLocalTime, formatRelativeMinutes } from "@/lib/utils";
+
+export default function AlertsPage() {
+  const { notifications, markNotificationRead, markAllNotificationsRead, refreshNotifications, preferences, localDigits } =
+    useApp();
+  const tAlerts = useTranslations("alerts");
+  const tCommon = useTranslations("common");
+  const tEnums = useTranslations("enums");
+
+  const [highAqi, setHighAqi] = useState(201);
+  const [pm25Thresh, setPm25Thresh] = useState(90);
+  const [cooldown, setCooldown] = useState(180);
+  const [forecastSpike, setForecastSpike] = useState(true);
+  const [dailySummary, setDailySummary] = useState(true);
+  const [plannerRem, setPlannerRem] = useState(true);
+  const [filterRem, setFilterRem] = useState(true);
+  const [emailDigest, setEmailDigest] = useState(false);
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushPerm, setPushPerm] = useState<string>("default");
+  const [saving, setSaving] = useState(false);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && "Notification" in window) {
+      Promise.resolve().then(() => setPushPerm(window.Notification.permission));
+    }
+    apiFetch<{
+      high_aqi_threshold: number;
+      pm25_threshold_ugm3: number;
+      forecast_spike_alerts: boolean;
+      daily_summary_enabled: boolean;
+      planner_reminders_enabled: boolean;
+      filter_maintenance_reminders: boolean;
+      cooldown_minutes: number;
+      email_digest_enabled?: boolean;
+      push_enabled?: boolean;
+    }>("/api/notifications/preferences")
+      .then((p) => {
+        setHighAqi(p.high_aqi_threshold);
+        setPm25Thresh(p.pm25_threshold_ugm3);
+        setForecastSpike(p.forecast_spike_alerts);
+        setDailySummary(p.daily_summary_enabled);
+        setPlannerRem(p.planner_reminders_enabled);
+        setFilterRem(p.filter_maintenance_reminders);
+        setCooldown(p.cooldown_minutes);
+        setEmailDigest(Boolean(p.email_digest_enabled));
+        setPushEnabled(Boolean(p.push_enabled));
+      })
+      .catch(() => {});
+    refreshNotifications();
+  }, [refreshNotifications]);
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setSavedMsg(null);
+    try {
+      await apiFetch("/api/notifications/preferences", {
+        method: "PUT",
+        body: JSON.stringify({
+          high_aqi_threshold: Number(highAqi),
+          pm25_threshold_ugm3: Number(pm25Thresh),
+          forecast_spike_alerts: forecastSpike,
+          daily_summary_enabled: dailySummary,
+          planner_reminders_enabled: plannerRem,
+          filter_maintenance_reminders: filterRem,
+          cooldown_minutes: Number(cooldown),
+          email_digest_enabled: emailDigest,
+          push_enabled: pushEnabled,
+        }),
+      });
+      setSavedMsg(tCommon("saved"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const requestBrowserPush = async () => {
+    if (typeof window === "undefined" || !("Notification" in window)) return;
+    const perm = await window.Notification.requestPermission();
+    setPushPerm(perm);
+    if (perm === "granted") {
+      setPushEnabled(true);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <div className="type-kicker text-[var(--accent)]">{tAlerts("title")}</div>
+        <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">{tAlerts("title")}</h1>
+        <p className="text-sm text-[var(--text-secondary)]">{tAlerts("subtitle")}</p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-12 items-start">
+        <Card elevation="raised" className="p-5 lg:col-span-5">
+          <form onSubmit={handleSave} className="space-y-4 text-xs">
+            <h2 className="text-sm font-semibold">{tAlerts("title")}</h2>
+            <div>
+              <label className="block font-medium mb-1">AQI (50–500)</label>
+              <Input type="number" min={50} max={500} value={highAqi} onChange={(e) => setHighAqi(Number(e.target.value))} />
+            </div>
+            <div>
+              <label className="block font-medium mb-1">PM2.5 (µg/m³)</label>
+              <Input type="number" min={5} max={500} value={pm25Thresh} onChange={(e) => setPm25Thresh(Number(e.target.value))} />
+            </div>
+            <div>
+              <label className="block font-medium mb-1">Cooldown (min, 30–1440)</label>
+              <Input type="number" min={30} max={1440} value={cooldown} onChange={(e) => setCooldown(Number(e.target.value))} />
+            </div>
+            <div className="space-y-2 pt-1">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={forecastSpike} onChange={(e) => setForecastSpike(e.target.checked)} className="accent-[var(--accent)]" />
+                <span>24h PM2.5 +</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={dailySummary} onChange={(e) => setDailySummary(e.target.checked)} className="accent-[var(--accent)]" />
+                <span>24h Summary</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={plannerRem} onChange={(e) => setPlannerRem(e.target.checked)} className="accent-[var(--accent)]" />
+                <span>Routine</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={filterRem} onChange={(e) => setFilterRem(e.target.checked)} className="accent-[var(--accent)]" />
+                <span>HEPA</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={emailDigest} onChange={(e) => setEmailDigest(e.target.checked)} className="accent-[var(--accent)]" />
+                <span>Email</span>
+              </label>
+              <div className="flex items-center justify-between rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)]/60 p-2.5">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={pushEnabled} onChange={(e) => setPushEnabled(e.target.checked)} className="accent-[var(--accent)]" />
+                  <span>Push ({pushPerm})</span>
+                </label>
+                {pushPerm !== "granted" && (
+                  <Button type="button" size="sm" variant="outline" onClick={requestBrowserPush}>
+                    Push
+                  </Button>
+                )}
+              </div>
+            </div>
+            {savedMsg && (
+              <div className="rounded-[8px] border border-[var(--accent)] bg-[var(--accent-soft)]/50 p-2.5 text-[var(--accent)]">
+                {savedMsg}
+              </div>
+            )}
+            <Button type="submit" loading={saving} className="w-full">
+              {tCommon("save")}
+            </Button>
+          </form>
+        </Card>
+
+        <Card elevation="raised" className="p-5 lg:col-span-7 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold flex items-center gap-2">
+              <Bell className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+              <span>{tAlerts("title")} ({notifications.length})</span>
+            </h2>
+            {notifications.some((n) => !n.is_read) && (
+              <Button size="sm" variant="outline" onClick={markAllNotificationsRead}>
+                <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{tAlerts("markAllRead")}</span>
+              </Button>
+            )}
+          </div>
+          {notifications.length === 0 ? (
+            <EmptyStatePanel
+              icon={Bell}
+              title={tAlerts("title")}
+              description={tAlerts("subtitle")}
+            />
+          ) : (
+            <ul className="space-y-3 text-xs">
+              {notifications.map((n) => {
+                const isDemo = n.data_kind === "demo_fixture";
+                return (
+                  <li
+                    key={n.id}
+                    className={`rounded-[10px] border border-s-4 p-4 space-y-1.5 ${
+                      n.is_read
+                        ? "border-[var(--border)] border-s-[var(--border-strong)] bg-[var(--bg-surface)]"
+                        : "border-[var(--accent)] border-s-[var(--alert)] bg-[var(--accent-soft)]/40"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold text-[var(--text-primary)]">{n.title}</span>
+                      <div className="flex items-center gap-2">
+                        <Badge variant={isDemo ? "warning" : "accent"}>
+                          {isDemo ? tEnums("demo_fixture") : tEnums("modeled_forecast")}
+                        </Badge>
+                        {!n.is_read && (
+                          <Button size="sm" variant="outline" onClick={() => markNotificationRead(n.id)} className="h-7 px-2 text-[11px]">
+                            <Check className="h-3 w-3" aria-hidden="true" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                    <p className="text-[var(--text-secondary)] leading-relaxed">{n.message}</p>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[var(--text-secondary)]">
+                      <span>{n.source_label}</span>
+                      <span className="ltr-num font-mono tabular-nums">
+                        {formatLocalTime(n.observed_at, preferences.language, localDigits)} (
+                        {formatRelativeMinutes(n.observed_at, preferences.language)})
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}
