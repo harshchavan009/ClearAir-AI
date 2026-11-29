@@ -148,12 +148,12 @@ export default function CommunityHubPage() {
 
         <Card elevation="base" className="lg:col-span-5 p-5 space-y-3">
           <h2 className="text-sm font-semibold">{tComm("chartHeading")}</h2>
-          {chartRows.length > 0 ? (
+          {chartRows.some((r) => r.logged > 0) ? (
             <div className="h-[220px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartRows}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="title" tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
+                  <XAxis dataKey="title" tick={{ fontSize: 10, fill: "var(--text-secondary)" }} interval={0} />
                   <YAxis tick={{ fontSize: 10, fill: "var(--text-secondary)" }} />
                   <Tooltip
                     contentStyle={{
@@ -168,7 +168,10 @@ export default function CommunityHubPage() {
               </ResponsiveContainer>
             </div>
           ) : (
-            <p className="text-xs text-[var(--text-secondary)]">{tCommon("notAvailable")}</p>
+            <div className="rounded-[10px] border border-dashed border-[var(--border-strong)] p-6 text-center text-xs text-[var(--text-secondary)] space-y-1.5">
+              <div className="font-medium text-[var(--text-primary)]">{tComm("noActionsChartTitle")}</div>
+              <p>{tComm("noActionsChartDesc")}</p>
+            </div>
           )}
         </Card>
       </div>
@@ -178,7 +181,7 @@ export default function CommunityHubPage() {
           <Card key={ch.id} elevation="base" className="p-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1.5 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="accent">{ch.status}</Badge>
+                <Badge variant="accent">{formatRawEnumLabel(ch.status)}</Badge>
                 <span className="font-mono text-[11px] text-[var(--text-secondary)]">{ch.city_scope}</span>
               </div>
               <h3 className="text-base font-semibold text-[var(--text-primary)]">{ch.title}</h3>
@@ -189,11 +192,11 @@ export default function CommunityHubPage() {
               <div className="text-end">
                 <div className="ltr-num font-mono font-semibold">{ch.total_actions_logged} / {ch.target_actions}</div>
                 <div className="ltr-num text-[11px] text-[var(--text-secondary)]">
-                  {ch.participants_count} · {ch.my_participation.actions_logged}
+                  {ch.participants_count} members · {ch.my_participation.actions_logged} yours
                 </div>
               </div>
               <Button size="sm" onClick={() => logParticipation(ch.id)}>
-                {ch.my_participation.joined ? "+1" : tCommon("save")}
+                {ch.my_participation.joined ? tComm("logOneMore") : tComm("joinBtn")}
               </Button>
               <Button size="sm" variant="ghost" aria-label="Report" onClick={() => setReportingId(ch.id)}>
                 <Flag className="h-3.5 w-3.5" aria-hidden="true" />

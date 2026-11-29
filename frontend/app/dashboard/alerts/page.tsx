@@ -92,6 +92,38 @@ export default function AlertsPage() {
     }
   };
 
+  const formatAlertMessage = (msg: string) => {
+    return msg
+      .replace(/ug\/m3/g, "µg/m³")
+      .replace(/(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})(?::\d{2})?\s*UTC/g, (_, d, t) =>
+        formatLocalTime(`${d}T${t}:00Z`, preferences.language, localDigits)
+      );
+  };
+
+  const groupedAlerts = React.useMemo(() => {
+    const groups: Array<{
+      dateLabel: string;
+      entries: Array<{ item: (typeof notifications)[number]; count: number }>;
+    }> = [];
+    const byDate = new Map<string, Map<string, { item: (typeof notifications)[number]; count: number }>>();
+    for (const n of notifications) {
+      const dt = n.observed_at ? new Date(n.observed_at) : new Date(n.created_at);
+      const dayKey = dt.toLocaleDateString(preferences.language, { month: "short", day: "numeric", year: "numeric" });
+      if (!byDate.has(dayKey)) byDate.set(dayKey, new Map());
+      const bucket = byDate.get(dayKey)!;
+      const dedupKey = `${n.title}::${n.location_label}`;
+      if (bucket.has(dedupKey)) {
+        bucket.get(dedupKey)!.count += 1;
+      } else {
+        bucket.set(dedupKey, { item: n, count: 1 });
+      }
+    }
+    for (const [dateLabel, bucket] of byDate.entries()) {
+      groups.push({ dateLabel, entries: Array.from(bucket.values()) });
+    }
+    return groups;
+  }, [notifications, preferences.language]);
+
   return (
     <div className="space-y-6">
       <div>
@@ -163,7 +195,7 @@ export default function AlertsPage() {
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold flex items-center gap-2">
               <Bell className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-              <span>{tAlerts("title")} ({notifications.length})</span>
+              <span>{tAlerts("recentAlertsTitle")} ({notifications.length})</span>
             </h2>
             {notifications.some((n) => !n.is_read) && (
               <Button size="sm" variant="outline" onClick={markAllNotificationsRead}>
@@ -175,47 +207,57 @@ export default function AlertsPage() {
           {notifications.length === 0 ? (
             <EmptyStatePanel
               icon={Bell}
-              title={tAlerts("title")}
+              title={tAlerts("recentAlertsTitle")}
               description={tAlerts("subtitle")}
             />
           ) : (
-            <ul className="space-y-3 text-xs">
-              {notifications.map((n) => {
-                const isDemo = n.data_kind === "demo_fixture";
-                return (
-                  <li
-                    key={n.id}
-                    className={`rounded-[10px] border border-s-4 p-4 space-y-1.5 ${
-                      n.is_read
-                        ? "border-[var(--border)] border-s-[var(--border-strong)] bg-[var(--bg-surface)]"
-                        : "border-[var(--accent)] border-s-[var(--alert)] bg-[var(--accent-soft)]/40"
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-[var(--text-primary)]">{n.title}</span>
-                      <div className="flex items-center gap-2">
-                        <Badge variant={isDemo ? "warning" : "accent"}>
-                          {isDemo ? tEnums("demo_fixture") : tEnums("modeled_forecast")}
-                        </Badge>
-                        {!n.is_read && (
-                          <Button size="sm" variant="outline" onClick={() => markNotificationRead(n.id)} className="h-7 px-2 text-[11px]">
-                            <Check className="h-3 w-3" aria-hidden="true" />
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                    <p className="text-[var(--text-secondary)] leading-relaxed">{n.message}</p>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[var(--text-secondary)]">
-                      <span>{n.source_label}</span>
-                      <span className="ltr-num font-mono tabular-nums">
-                        {formatLocalTime(n.observed_at, preferences.language, localDigits)} (
-                        {formatRelativeMinutes(n.observed_at, preferences.language)})
-                      </span>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="space-y-4">
+              {groupedAlerts.map((grp) => (
+                <div key={grp.dateLabel} className="space-y-2.5">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                    {grp.dateLabel}
+                  </div>
+                  <ul className="space-y-2.5 text-xs">
+                    {grp.entries.map(({ item: n, count }) => {
+                      const isDemo = n.data_kind === "demo_fixture";
+                      return (
+                        <li
+                          key={n.id}
+                          className={`rounded-[10px] border border-s-4 p-4 space-y-1.5 ${
+                            n.is_read
+                              ? "border-[var(--border)] border-s-[var(--border-strong)] bg-[var(--bg-surface)]"
+                              : "border-[var(--accent)] border-s-[var(--alert)] bg-[var(--accent-soft)]/40"
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-semibold text-[var(--text-primary)]">{n.title}</span>
+                            <div className="flex items-center gap-2">
+                              {count > 1 && <Badge variant="neutral">{count}× repeats</Badge>}
+                              <Badge variant={isDemo ? "warning" : "accent"}>
+                                {isDemo ? tEnums("demo_fixture") : tEnums("modeled_forecast")}
+                              </Badge>
+                              {!n.is_read && (
+                                <Button size="sm" variant="outline" onClick={() => markNotificationRead(n.id)} className="h-7 px-2 text-[11px]">
+                                  <Check className="h-3 w-3" aria-hidden="true" />
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                          <p className="text-[var(--text-secondary)] leading-relaxed">{formatAlertMessage(n.message)}</p>
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[var(--text-secondary)]">
+                            <span>{n.source_label}</span>
+                            <span className="ltr-num font-mono tabular-nums">
+                              {formatLocalTime(n.observed_at, preferences.language, localDigits)} (
+                              {formatRelativeMinutes(n.observed_at, preferences.language)})
+                            </span>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
           )}
         </Card>
       </div>

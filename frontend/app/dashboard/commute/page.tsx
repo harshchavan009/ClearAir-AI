@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AlertTriangle, CheckCircle2, Info, TrainFront } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useApp } from "@/components/providers";
 import { VerifiedMediaFigure } from "@/components/environmental/VerifiedMediaFigure";
 import { Badge, Button, Card, Input, Select } from "@/components/ui/primitives";
 import { apiFetch } from "@/lib/api";
+import { formatRawEnumLabel } from "@/lib/labels";
 
 interface CommuteOption {
   mode_key: string;
@@ -176,22 +177,20 @@ export default function SmartCommutePage() {
 
       {comparison ? (
         <div className="space-y-5">
-          <div className="rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-raised)] p-4 text-xs text-[var(--text-secondary)] space-y-1">
-            <div className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
-              <Info className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-              <span>{tLand("boundariesTitle")}</span>
-            </div>
-            <div>{comparison.separation_notice}</div>
+          <div className="rounded-[10px] border border-[var(--border)] bg-[var(--bg-surface)] p-3.5 text-xs text-[var(--text-secondary)] flex items-start gap-2">
+            <Info className="h-4 w-4 shrink-0 text-[var(--accent)] mt-0.5" aria-hidden="true" />
+            <span>{tCom("methodFactualNote")}</span>
           </div>
 
-          <Card elevation="base" className="p-5 space-y-3">
-            <h2 className="text-sm font-semibold">{tLand("tableCo2e")} ({comparison.distance_km} km)</h2>
-            <div className="h-[220px] w-full">
+          <Card elevation="base" className="p-5 space-y-4">
+            <h2 className="text-sm font-semibold">{tCom("chartHeading", { km: String(comparison.distance_km) })}</h2>
+            <div className="h-[240px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={comparison.options}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
+                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--text-secondary)" }} interval={0} />
                   <YAxis tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
+                  <Legend wrapperStyle={{ fontSize: "12px" }} />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: "var(--bg-overlay)",
@@ -200,10 +199,32 @@ export default function SmartCommutePage() {
                       fontSize: "12px",
                     }}
                   />
-                  <Bar dataKey="estimated_kg_co2e" name="kg CO₂e" fill="var(--chart-pm25)" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="avoided_vs_baseline_kg_co2e" name="CO₂e -" fill="var(--chart-pm10)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="estimated_kg_co2e" name="Trip Emissions (kg CO₂e)" fill="var(--chart-pm25)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="avoided_vs_baseline_kg_co2e" name="Avoided vs Baseline (kg CO₂e)" fill="var(--chart-pm10)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
+            </div>
+            <div className="overflow-x-auto rounded-[8px] border border-[var(--border)] text-xs">
+              <table className="w-full text-start">
+                <thead className="bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                  <tr>
+                    <th className="p-2">{tLand("tableMode")}</th>
+                    <th className="p-2">Trip kg CO₂e</th>
+                    <th className="p-2">{tLand("tableAvoided")}</th>
+                    <th className="p-2">Air Exposure</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border)]">
+                  {comparison.options.map((o) => (
+                    <tr key={o.mode_key}>
+                      <td className="p-2 font-medium">{o.label}</td>
+                      <td className="p-2 ltr-num font-mono">{o.estimated_kg_co2e} kg</td>
+                      <td className="p-2 ltr-num font-mono">{o.avoided_vs_baseline_kg_co2e} kg</td>
+                      <td className="p-2">{formatRawEnumLabel(o.exposure_suitability)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </Card>
 
@@ -225,7 +246,7 @@ export default function SmartCommutePage() {
                         ) : (
                           <span className="inline-flex items-center gap-1">
                             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                            <span>{opt.exposure_suitability}</span>
+                            <span>{formatRawEnumLabel(opt.exposure_suitability)}</span>
                           </span>
                         )}
                       </Badge>

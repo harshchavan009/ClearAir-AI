@@ -187,15 +187,15 @@ def compute_commute_comparison(
         practical_availability = "Availability depends on local city infrastructure; verify local transit routes before departure."
 
         if factor.active_outdoor_exposure:
-            if distance_km > 8.0 and key == "walking":
-                exposure_status = "impractical_distance"
-                exposure_note = "Distance exceeds typical daily walking range; pair walking with metro or bus."
-            elif high_pollution:
+            if high_pollution:
                 exposure_status = "not_advised_due_to_air_quality"
                 exposure_note = (
                     "Active outdoor travel increases breathing rate and particulate inhalation during elevated pollution. "
                     "Do not choose this solely for lower emissions while outdoor air remains poor."
                 )
+            elif distance_km > 8.0 and key == "walking":
+                exposure_status = "impractical_distance"
+                exposure_note = "Distance exceeds typical daily walking range; pair walking with metro or bus."
             elif moderate_pollution:
                 exposure_status = "caution_elevated_particulates"
                 exposure_note = (

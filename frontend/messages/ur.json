@@ -436,7 +436,9 @@
     "fuelPng": "Piped Gas (PNG)",
     "fuelInduction": "Electric Induction",
     "fuelBiomass": "Solid Biomass",
-    "fuelNone": "None"
+    "fuelNone": "None",
+    "emptyChecklistTitle": "No checklist actions saved yet",
+    "emptyChecklistDesc": "Run a room evaluation on the left to generate your tailored indoor air steps."
   },
   "sustainable": {
     "title": "پائیدار طرز زندگی منصوبہ ساز",
@@ -450,7 +452,9 @@
     "destinationLabel": "Destination",
     "distanceLabel": "Distance (km)",
     "baselineLabel": "Baseline vehicle",
-    "modeEv": "Electric Vehicle (EV)"
+    "modeEv": "Electric Vehicle (EV)",
+    "methodFactualNote": "Carbon estimates use UK DESNZ 2024 passenger-km factors; suitability reflects live outdoor PM2.5.",
+    "chartHeading": "Trip Emissions Comparison ({km} km)"
   },
   "impact": {
     "title": "ماحولیاتی اثرات ٹریکر",
@@ -462,7 +466,9 @@
     "emptyTrendDesc": "Compare a commute route or complete a daily routine recommendation to build your verified impact ledger.",
     "recordsHeading": "Verified Action Ledger",
     "emptyRecordsTitle": "Ledger Ready",
-    "emptyRecordsDesc": "Your saved low-emission trips and completed indoor actions appear here with transparent calculation methods."
+    "emptyRecordsDesc": "Your saved low-emission trips and completed indoor actions appear here with transparent calculation methods.",
+    "sustainableTripsLabel": "Sustainable trips logged",
+    "actionsCompletedLabel": "Actions completed"
   },
   "community": {
     "title": "کلین ایئر کمیونٹی ہب",
@@ -470,7 +476,11 @@
     "logAnotherAction": "Log Another Action (+1)",
     "joinAndLog": "شامل ہوں اور عمل درج کریں",
     "reportAria": "Report challenge item",
-    "chartHeading": "Logged Community Actions vs Targets"
+    "chartHeading": "Logged Community Actions vs Targets",
+    "noActionsChartTitle": "No actions logged yet",
+    "noActionsChartDesc": "Join any community challenge below to contribute and chart progress.",
+    "logOneMore": "Log +1",
+    "joinBtn": "Join"
   },
   "learn": {
     "title": "ماحولیاتی تعلیمی مرکز",
@@ -495,7 +505,8 @@
     "filterToggle": "Filter Maintenance Reminders",
     "emailToggle": "Email Digest Notifications",
     "browserPush": "Browser Push Notifications",
-    "enablePush": "Enable Push"
+    "enablePush": "Enable Push",
+    "recentAlertsTitle": "Recent alerts"
   },
   "settings": {
     "title": "ترتیبات اور خاندانی پروفائل",

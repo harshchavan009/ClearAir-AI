@@ -179,6 +179,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="atmosphere-backdrop relative flex min-h-screen overflow-x-hidden bg-[var(--bg-page)] text-[var(--text-primary)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 rounded-[8px] bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[var(--on-accent)] shadow-lg"
+      >
+        Skip to content
+      </a>
       <AtmosphereBackground variant="shell" showCaption={false} className="fixed inset-0 z-0" />
 
       {/* Desktop Sidebar */}
@@ -195,13 +201,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={toggleCollapse}
+            aria-expanded={!collapsed}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
             {collapsed ? (
-              <ChevronRight className="rtl-flip h-4 w-4" />
+              <ChevronRight className="rtl-flip h-4 w-4" aria-hidden="true" />
             ) : (
-              <ChevronLeft className="rtl-flip h-4 w-4" />
+              <ChevronLeft className="rtl-flip h-4 w-4" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -222,15 +230,26 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     <li key={item.href}>
                       <Link
                         href={item.href}
+                        aria-label={item.label}
+                        aria-current={active ? "page" : undefined}
                         title={collapsed ? item.label : undefined}
-                        className={`flex items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                        className={`group relative flex items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
                           active
                             ? "bg-[var(--accent-soft)] text-[var(--accent)]"
                             : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                         }`}
                       >
                         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        {!collapsed && <span className="truncate">{item.label}</span>}
+                        {!collapsed ? (
+                          <span className="truncate">{item.label}</span>
+                        ) : (
+                          <span
+                            role="tooltip"
+                            className="pointer-events-none invisible absolute start-full top-1/2 z-50 ms-2 -translate-y-1/2 whitespace-nowrap rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-overlay)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] opacity-0 shadow-md transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100"
+                          >
+                            {item.label}
+                          </span>
+                        )}
                         {!collapsed && item.href === "/dashboard/alerts" && unreadCount > 0 && (
                           <span className="ms-auto rounded-[4px] bg-[var(--alert)] px-1.5 py-0.5 text-[10px] font-semibold text-white tabular-nums">
                             {unreadCount}
@@ -528,7 +547,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] min-w-0 flex-1 px-4 py-6 sm:px-6">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1440px] min-w-0 flex-1 px-4 py-6 sm:px-6 focus:outline-none">
           {isOffline && (
             <div
               role="status"

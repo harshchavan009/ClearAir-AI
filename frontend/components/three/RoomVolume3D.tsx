@@ -33,8 +33,8 @@ export function RoomVolume3D({
   return (
     <WebGLSceneWrapper
       title={tScenes("roomVolumeTitle", { room: roomName })}
-      caption={`${Math.round(volumeCuft)} cu ft · ${hasPurifier && purifierCadrCfm > 0 ? `${ach.toFixed(1)} ACH` : "0 ACH"}`}
-      textEquivalent={`${roomName}: ${Math.round(volumeCuft)} cu ft, ${purifierCadrCfm} CFM (${ach.toFixed(1)} ACH)`}
+      caption={`${Math.round(volumeCuft)} cu ft · ${hasPurifier && purifierCadrCfm > 0 ? `${ach.toFixed(1)} ACH` : "No purifier recorded"}`}
+      textEquivalent={`${roomName}: ${Math.round(volumeCuft)} cu ft, ${hasPurifier ? `${purifierCadrCfm} CFM (${ach.toFixed(1)} ACH)` : "No purifier recorded"}`}
       legendItems={[
         { color: "#1F5F8B", label: tScenes("filteredLoop") },
         { color: "#B7791F", label: tScenes("unfilteredAir") },

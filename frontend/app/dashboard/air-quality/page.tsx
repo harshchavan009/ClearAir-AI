@@ -165,7 +165,11 @@ export default function AirQualityDetailPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold">{tAq("mapTitle")}</h2>
           <Badge variant="outline">
-            <span className="ltr-num">{envBundle?.stations?.length || 0}</span>
+            <span className="ltr-num">
+              {(envBundle?.stations?.length || 0) > 0
+                ? `${envBundle?.stations?.length} ${tAq("stationsLabel")}`
+                : "Model grid active (0 ground stations)"}
+            </span>
           </Badge>
         </div>
         <PollutionMap3D

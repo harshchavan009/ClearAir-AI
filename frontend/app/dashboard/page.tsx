@@ -398,9 +398,9 @@ export default function DashboardOverviewPage() {
               <span>{tDash("householdLedgers")}</span>
               <Home className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
             </div>
-            <div className="ltr-num font-mono text-sm font-semibold tabular-nums">
-              {impact?.environmental_impact.total_co2e_avoided_kg ?? 0} kg CO₂e ·{" "}
-              {impact?.exposure_management.total_completed_actions ?? 0}
+            <div className="ltr-num text-xs font-medium text-[var(--text-primary)] tabular-nums space-y-0.5">
+              <div>{impact?.environmental_impact.total_co2e_avoided_kg ?? 0} kg CO₂e avoided</div>
+              <div className="text-[var(--text-secondary)]">{impact?.exposure_management.total_completed_actions ?? 0} exposure actions completed</div>
             </div>
             <Link
               href="/dashboard/impact"

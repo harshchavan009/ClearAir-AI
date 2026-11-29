@@ -436,7 +436,9 @@
     "fuelPng": "[Pïpëd Gås (@@SCÏ:PNG@@) · xxx]",
     "fuelInduction": "[Ëlëctrïc Ïndüctïøn · xxxx]",
     "fuelBiomass": "[Sølïd Bïømåss · xxx]",
-    "fuelNone": "[Nønë · xx]"
+    "fuelNone": "[Nønë · xx]",
+    "emptyChecklistTitle": "[!! No checklist actions saved yet !!]",
+    "emptyChecklistDesc": "[!! Run a room evaluation on the left to generate your tailored indoor air steps. !!]"
   },
   "sustainable": {
     "title": "[Süståïnåblë Lïfëstylë Plånnër · xxxxxx]",
@@ -450,7 +452,9 @@
     "destinationLabel": "[Dëstïnåtïøn · xx]",
     "distanceLabel": "[Dïståncë (km) · xxx]",
     "baselineLabel": "[Båsëlïnë vëhïclë · xxx]",
-    "modeEv": "[Ëlëctrïc Vëhïclë (ËV) · xxxx]"
+    "modeEv": "[Ëlëctrïc Vëhïclë (ËV) · xxxx]",
+    "methodFactualNote": "[!! Carbon estimates use UK DESNZ 2024 passenger-km factors; suitability reflects live outdoor PM2.5. !!]",
+    "chartHeading": "[!! Trip Emissions Comparison ({km} km) !!]"
   },
   "impact": {
     "title": "[Ënvïrønmëntål Ïmpåct Tråckër · xxxxx]",
@@ -462,7 +466,9 @@
     "emptyTrendDesc": "[Cømpårë å cømmütë røütë ør cømplëtë å dåïly røütïnë rëcømmëndåtïøn tø büïld yøür vërïfïëd ïmpåct lëdgër. · xxxxxxxxxxxxxxxxxx]",
     "recordsHeading": "[Vërïfïëd Åctïøn Lëdgër · xxxx]",
     "emptyRecordsTitle": "[Lëdgër Rëådy · xxx]",
-    "emptyRecordsDesc": "[Yøür såvëd løw-ëmïssïøn trïps ånd cømplëtëd ïndøør åctïøns åppëår hërë wïth trånspårënt cålcülåtïøn mëthøds. · xxxxxxxxxxxxxxxxxx]"
+    "emptyRecordsDesc": "[Yøür såvëd løw-ëmïssïøn trïps ånd cømplëtëd ïndøør åctïøns åppëår hërë wïth trånspårënt cålcülåtïøn mëthøds. · xxxxxxxxxxxxxxxxxx]",
+    "sustainableTripsLabel": "[!! Sustainable trips logged !!]",
+    "actionsCompletedLabel": "[!! Actions completed !!]"
   },
   "community": {
     "title": "[Clëån-Åïr Cømmünïty Hüb · xxxxx]",
@@ -470,7 +476,11 @@
     "logAnotherAction": "[Løg Ånøthër Åctïøn (+1) · xxxxx]",
     "joinAndLog": "[Jøïn & Løg Åctïøn · xxx]",
     "reportAria": "[Rëpørt chållëngë ïtëm · xxxx]",
-    "chartHeading": "[Løggëd Cømmünïty Åctïøns vs Tårgëts · xxxxxxx]"
+    "chartHeading": "[Løggëd Cømmünïty Åctïøns vs Tårgëts · xxxxxxx]",
+    "noActionsChartTitle": "[!! No actions logged yet !!]",
+    "noActionsChartDesc": "[!! Join any community challenge below to contribute and chart progress. !!]",
+    "logOneMore": "[!! Log +1 !!]",
+    "joinBtn": "[!! Join !!]"
   },
   "learn": {
     "title": "[Ënvïrønmëntål Lëårnïng Cëntrë · xxxxxx]",
@@ -495,7 +505,8 @@
     "filterToggle": "[Fïltër Måïntënåncë Rëmïndërs · xxxxx]",
     "emailToggle": "[Ëmåïl Dïgëst Nøtïfïcåtïøns · xxxxx]",
     "browserPush": "[Brøwsër Püsh Nøtïfïcåtïøns · xxxxx]",
-    "enablePush": "[Ënåblë Püsh · xx]"
+    "enablePush": "[Ënåblë Püsh · xx]",
+    "recentAlertsTitle": "[!! Recent alerts !!]"
   },
   "settings": {
     "title": "[Sëttïngs & Fåmïly Clëån-Åïr Prøfïlë · xxxxxxx]",

@@ -8,6 +8,7 @@ import { RoomVolume3D } from "@/components/three/RoomVolume3D";
 import { VerifiedMediaFigure } from "@/components/environmental/VerifiedMediaFigure";
 import { Badge, Button, Card, Input, ProgressBar, Select } from "@/components/ui/primitives";
 import { apiFetch } from "@/lib/api";
+import { formatRawEnumLabel } from "@/lib/labels";
 
 interface IndoorEvaluation {
   room_name: string;
@@ -373,7 +374,7 @@ export default function IndoorAirCoachPage() {
                   <Card key={rec.item_key} elevation="base" className="p-4 text-xs space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-[var(--text-primary)]">{rec.title}</span>
-                      <Badge variant="accent">{rec.tier}</Badge>
+                      <Badge variant="accent">{formatRawEnumLabel(rec.tier)}</Badge>
                     </div>
                     <p className="text-[var(--text-secondary)]">{rec.why}</p>
                     <p className="text-[var(--text-primary)]">{rec.action}</p>
@@ -406,7 +407,10 @@ export default function IndoorAirCoachPage() {
               <ProgressBar value={completedCount} max={Math.max(1, checklist.length)} label={tInd("recommendationsTitle")} />
             )}
             {checklist.length === 0 ? (
-              <p className="text-xs text-[var(--text-secondary)]">{tCommon("notAvailable")}</p>
+              <div className="rounded-[10px] border border-dashed border-[var(--border-strong)] p-5 text-center text-xs text-[var(--text-secondary)] space-y-1">
+                <div className="font-medium text-[var(--text-primary)]">{tInd("emptyChecklistTitle")}</div>
+                <p>{tInd("emptyChecklistDesc")}</p>
+              </div>
             ) : (
               <ul className="space-y-2 text-xs">
                 {checklist.map((item) => (
@@ -420,13 +424,13 @@ export default function IndoorAirCoachPage() {
                       />
                       <span className={`min-w-0 break-words ${item.completed ? "line-through text-[var(--text-secondary)]" : "font-medium"}`}>
                         <span className="font-mono uppercase text-[10px] text-[var(--accent)] me-1.5">
-                          [{item.room_name}]
+                          [{formatRawEnumLabel(item.room_name)}]
                         </span>
                         {item.title}
                       </span>
                     </label>
                     <Badge variant={item.completed ? "good" : "neutral"} className="shrink-0">
-                      {item.budget_tier}
+                      {formatRawEnumLabel(item.budget_tier)}
                     </Badge>
                   </li>
                 ))}

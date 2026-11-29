@@ -205,7 +205,7 @@ export default function HomePage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <Link
                     href="/dashboard"
-                    className="inline-flex h-11 items-center gap-2 rounded-[8px] bg-[var(--accent)] px-5 text-sm font-medium text-[#F8F6F1] shadow-sm hover:bg-[var(--accent-hover)]"
+                    className="inline-flex h-11 items-center gap-2 rounded-[8px] bg-[var(--accent)] px-5 text-sm font-medium text-[var(--on-accent)] shadow-sm hover:bg-[var(--accent-hover)]"
                   >
                     <span>{tLand("ctaGuestWorkspace")}</span>
                     <ArrowRight className="rtl-flip h-4 w-4" aria-hidden="true" />

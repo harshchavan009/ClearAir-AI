@@ -230,7 +230,11 @@ export function PollutionMap3D({
                   : "border-[var(--border)] text-[var(--text-secondary)]"
               }`}
             >
-              {prov === "all" ? `${stations.length} ${tAq("stationsLabel")}` : prov}
+              {prov === "all"
+                ? stations.length > 0
+                  ? `${stations.length} ${tAq("stationsLabel")}`
+                  : "Model grid only (0 station keys)"
+                : prov}
             </button>
           ))}
         </div>

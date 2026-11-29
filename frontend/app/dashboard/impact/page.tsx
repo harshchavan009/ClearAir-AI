@@ -148,13 +148,13 @@ export default function ImpactTrackerPage() {
           </div>
         </Card>
         <Card elevation="base" className="p-4">
-          <div className="text-[var(--text-secondary)]">{tLand("tableMode")}</div>
+          <div className="text-[var(--text-secondary)]">{tImp("sustainableTripsLabel")}</div>
           <div className="ltr-num mt-1 text-2xl font-semibold font-mono">
             {summary?.environmental_impact?.total_sustainable_trips ?? 0}
           </div>
         </Card>
         <Card elevation="base" className="p-4">
-          <div className="text-[var(--text-secondary)]">{tEnums("completed")}</div>
+          <div className="text-[var(--text-secondary)]">{tImp("actionsCompletedLabel")}</div>
           <div className="ltr-num mt-1 text-2xl font-semibold font-mono text-[var(--accent)]">
             {summary?.exposure_management?.total_completed_actions ?? 0}
           </div>
