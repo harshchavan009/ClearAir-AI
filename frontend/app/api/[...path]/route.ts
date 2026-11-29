@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 
 async function proxyRequest(req: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
-  const backendBase = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000";
+  const backendBase = (process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8001").replace(/\/+$/, "");
   const targetUrl = `${backendBase}/api/${path.join("/")}${req.nextUrl.search}`;
 
   const headers = new Headers();
@@ -22,7 +22,15 @@ async function proxyRequest(req: NextRequest, context: { params: Promise<{ path:
     init.body = await req.arrayBuffer();
   }
 
-  const upstream = await fetch(targetUrl, init);
+  let upstream: Response;
+  try {
+    upstream = await fetch(targetUrl, init);
+  } catch {
+    return Response.json(
+      { detail: "Backend API service is temporarily unreachable." },
+      { status: 503 }
+    );
+  }
   const resHeaders = new Headers();
   for (const key of ["content-type", "cache-control", "content-disposition"]) {
     const val = upstream.headers.get(key);

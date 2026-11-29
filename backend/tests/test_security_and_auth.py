@@ -109,3 +109,11 @@ def test_demo_fixture_alerts_never_persist_for_live_account(client):
     notifs = client.get("/api/notifications", headers={"Authorization": f"Bearer {token_u}"}).json()
     assert "[DEMO]" not in str(notifs)
     assert "demo_fixture" not in str(notifs)
+
+
+def test_database_url_driver_normalization():
+    from app.config import Settings
+
+    assert Settings(database_url="postgres://user:pw@host:5432/db").resolved_database_url == "postgresql+psycopg://user:pw@host:5432/db"
+    assert Settings(database_url="postgresql://user:pw@host:5432/db").resolved_database_url == "postgresql+psycopg://user:pw@host:5432/db"
+    assert Settings(database_url="postgresql+psycopg://user:pw@host:5432/db").resolved_database_url == "postgresql+psycopg://user:pw@host:5432/db"

@@ -20,8 +20,18 @@ function countLinesMatching(dir, pattern, exts) {
   return count;
 }
 
+const backendProvidersDir = path.join(root, "backend/app/providers");
+const backendRoutersDir = path.join(root, "backend/app/routers");
+
+if (!fs.existsSync(backendProvidersDir) || !fs.existsSync(backendRoutersDir)) {
+  if (fs.existsSync(outPath)) {
+    console.log("Backend directory outside build context; preserving committed lib/build-metrics.json");
+    process.exit(0);
+  }
+}
+
 const apiEndpointCount = countLinesMatching(
-  path.join(root, "backend/app/routers"),
+  backendRoutersDir,
   /@router\.(get|post|put|delete|patch)\(/g,
   [".py"]
 );
@@ -36,9 +46,11 @@ const localeCount = fs
   .readdirSync(path.join(process.cwd(), "messages"))
   .filter((f) => f.endsWith(".json") && f !== "xx.json").length;
 
-const providerFiles = fs
-  .readdirSync(path.join(root, "backend/app/providers"))
-  .filter((f) => f.endsWith(".py") && !["__init__.py", "base.py", "aggregator.py", "demo_fixtures.py"].includes(f)).length;
+const providerFiles = fs.existsSync(backendProvidersDir)
+  ? fs
+      .readdirSync(backendProvidersDir)
+      .filter((f) => f.endsWith(".py") && !["__init__.py", "base.py", "aggregator.py", "demo_fixtures.py"].includes(f)).length
+  : 0;
 
 let qaContrastChecks = null;
 const qaFile = path.join(root, "docs/redesign/pass4/qa_results.json");

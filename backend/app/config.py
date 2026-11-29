@@ -50,8 +50,13 @@ class Settings(BaseSettings):
 
     @property
     def resolved_database_url(self) -> str:
-        if self.database_url.strip():
-            return self.database_url.strip()
+        raw = self.database_url.strip()
+        if raw:
+            if raw.startswith("postgres://"):
+                return "postgresql+psycopg://" + raw[len("postgres://"):]
+            if raw.startswith("postgresql://"):
+                return "postgresql+psycopg://" + raw[len("postgresql://"):]
+            return raw
         return "sqlite:///./clearair_local.db"
 
     @property
