@@ -576,26 +576,26 @@ export default function HomePage() {
                   <tbody className="divide-y divide-[var(--border)]">
                     <tr>
                       <td className="p-3.5 font-semibold">{tLand("modeCar")}</td>
-                      <td className="ltr-num p-3.5 font-mono">1.64 kg</td>
+                      <td className="ltr-num p-3.5 font-mono">1.66 kg</td>
                       <td className="p-3.5 font-mono">{tLand("baselineTag")}</td>
                       <td className="p-3.5 text-[var(--text-secondary)]">{tLand("caveatCar")}</td>
                     </tr>
                     <tr>
                       <td className="p-3.5 font-semibold text-[var(--accent)]">{tLand("modeMetro")}</td>
-                      <td className="ltr-num p-3.5 font-mono">0.29 kg</td>
-                      <td className="ltr-num p-3.5 font-mono font-semibold text-[var(--accent)]">-1.35 kg</td>
+                      <td className="ltr-num p-3.5 font-mono">0.07 kg</td>
+                      <td className="ltr-num p-3.5 font-mono font-semibold text-[var(--aqi-good)]">1.59 kg saved</td>
                       <td className="p-3.5 text-[var(--text-secondary)]">{tLand("caveatMetro")}</td>
                     </tr>
                     <tr>
                       <td className="p-3.5 font-semibold">{tLand("modeBus")}</td>
                       <td className="ltr-num p-3.5 font-mono">1.02 kg</td>
-                      <td className="ltr-num p-3.5 font-mono text-[var(--accent)]">-0.62 kg</td>
+                      <td className="ltr-num p-3.5 font-mono text-[var(--aqi-good)]">0.64 kg saved</td>
                       <td className="p-3.5 text-[var(--text-secondary)]">{tLand("caveatBus")}</td>
                     </tr>
                     <tr>
                       <td className="p-3.5 font-semibold">{tLand("modeCycle")}</td>
                       <td className="ltr-num p-3.5 font-mono">0.00 kg</td>
-                      <td className="ltr-num p-3.5 font-mono font-semibold text-[var(--accent)]">-1.64 kg</td>
+                      <td className="ltr-num p-3.5 font-mono font-semibold text-[var(--aqi-good)]">1.66 kg saved</td>
                       <td className="p-3.5 text-[var(--warning)]">{tLand("caveatCycle")}</td>
                     </tr>
                   </tbody>

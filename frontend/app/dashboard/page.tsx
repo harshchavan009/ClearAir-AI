@@ -326,7 +326,7 @@ export default function DashboardOverviewPage() {
             </div>
           ) : (
             <div className="flex flex-col items-start gap-3 py-6 text-sm text-[var(--text-secondary)]">
-              <p>{envBundle?.unavailable_reason || tCommon("offlineNotice")}</p>
+              <p>{envBundle?.unavailable_reason || "Current air-quality information is unavailable right now."}</p>
               <Button size="sm" onClick={() => refreshEnvironment(true)}>
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{tCommon("retry")}</span>
@@ -514,7 +514,7 @@ export default function DashboardOverviewPage() {
             data={envBundle?.history || []}
             loading={envLoading}
             title={tDash("trendTitle")}
-            emptyMessage={tCommon("offlineNotice")}
+            emptyMessage={envBundle?.unavailable_reason || "Hourly air-quality trend history unavailable right now."}
           />
         </Card>
 

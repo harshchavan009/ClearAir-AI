@@ -481,6 +481,24 @@ class CommunityParticipation(Base):
     joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
 
+class SustainableActionState(Base):
+    __tablename__ = "sustainable_action_states"
+    __table_args__ = (UniqueConstraint("user_id", "action_key", name="uq_sust_user_action"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    action_key: Mapped[str] = mapped_column(String(96), nullable=False)
+    category: Mapped[str] = mapped_column(String(48), nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    saved: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    status: Mapped[str] = mapped_column(String(24), default="pending", nullable=False)
+    source_or_assumptions: Mapped[str] = mapped_column(String(240), nullable=False)
+    location_label: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+
 class UserFeedback(Base):
     __tablename__ = "user_feedback"
 

@@ -72,6 +72,21 @@ export function FreshnessBanner({
         </div>
       )}
 
+      {isStale && observation && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--warning)]/40 bg-[var(--aqi-moderate-bg)] px-4 py-2 text-xs text-[var(--text-primary)] shadow-[var(--shadow-base)]"
+        >
+          <div className="flex items-center gap-2 font-medium">
+            <ShieldAlert className="h-4 w-4 shrink-0 text-[var(--warning)]" aria-hidden="true" />
+            <span>The latest air-quality reading may be outdated. Refresh the information before making outdoor activity decisions.</span>
+          </div>
+          <Button size="sm" variant="outline" loading={loading} onClick={onRefresh} className="h-7 text-xs">
+            {tCommon("refreshData")}
+          </Button>
+        </div>
+      )}
+
       {observation && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--bg-raised)] px-3.5 py-2 text-xs shadow-[var(--shadow-base)]">
           <div className="flex flex-wrap items-center gap-2 min-w-0">

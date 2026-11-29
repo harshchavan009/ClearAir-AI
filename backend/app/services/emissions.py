@@ -153,6 +153,7 @@ def compute_commute_comparison(
     aqi_value: Optional[int] = None,
     aqi_standard: str = "cpcb_india",
     sensitivity_level: str = "standard",
+    is_stale: bool = False,
 ) -> dict:
     """Compare transport modes on emissions AND separately evaluate outdoor exposure suitability.
 
@@ -162,18 +163,20 @@ def compute_commute_comparison(
     baseline = DEFAULT_EMISSION_FACTORS.get(baseline_mode, DEFAULT_EMISSION_FACTORS["private_car"])
     baseline_emissions = round(distance_km * baseline.kg_co2e_per_pkm, 3)
 
+    data_unavailable = pm25_ugm3 is None and aqi_value is None
     high_pollution = False
     moderate_pollution = False
-    if pm25_ugm3 is not None:
-        if pm25_ugm3 > 60.0 or (sensitivity_level != "standard" and pm25_ugm3 > 35.4):
-            high_pollution = True
-        elif pm25_ugm3 > 30.0:
-            moderate_pollution = True
-    elif aqi_value is not None:
-        if (aqi_standard == "cpcb_india" and aqi_value >= 201) or (aqi_standard == "us_epa" and aqi_value >= 151):
-            high_pollution = True
-        elif (aqi_standard == "cpcb_india" and aqi_value >= 101) or (aqi_standard == "us_epa" and aqi_value >= 101):
-            moderate_pollution = True
+    if not data_unavailable and not is_stale:
+        if pm25_ugm3 is not None:
+            if pm25_ugm3 > 60.0 or (sensitivity_level != "standard" and pm25_ugm3 > 35.4):
+                high_pollution = True
+            elif pm25_ugm3 > 30.0:
+                moderate_pollution = True
+        elif aqi_value is not None:
+            if (aqi_standard == "cpcb_india" and aqi_value >= 201) or (aqi_standard == "us_epa" and aqi_value >= 151):
+                high_pollution = True
+            elif (aqi_standard == "cpcb_india" and aqi_value >= 101) or (aqi_standard == "us_epa" and aqi_value >= 101):
+                moderate_pollution = True
 
     options = []
     for key, factor in DEFAULT_EMISSION_FACTORS.items():
@@ -187,7 +190,17 @@ def compute_commute_comparison(
         practical_availability = "Availability depends on local city infrastructure; verify local transit routes before departure."
 
         if factor.active_outdoor_exposure:
-            if high_pollution:
+            if data_unavailable:
+                exposure_status = "environmental_data_unavailable"
+                exposure_note = (
+                    "Current air-quality information is unavailable. We cannot reliably assess outdoor active travel conditions at this time."
+                )
+            elif is_stale:
+                exposure_status = "stale_environmental_data"
+                exposure_note = (
+                    "The latest air-quality reading may be outdated. Refresh the information before choosing active outdoor travel."
+                )
+            elif high_pollution:
                 exposure_status = "not_advised_due_to_air_quality"
                 exposure_note = (
                     "Active outdoor travel increases breathing rate and particulate inhalation during elevated pollution. "
@@ -202,7 +215,7 @@ def compute_commute_comparison(
                     "Consider shortening duration, avoiding heavy traffic corridors, or choosing enclosed transit if sensitive."
                 )
             else:
-                exposure_note = "Zero-tailpipe active option while current available readings indicate lower particulate levels."
+                exposure_note = "Zero-tailpipe active option while current fresh readings indicate lower particulate levels."
         elif key in ("metro_rail", "light_rail"):
             practical_availability = "Available only in corridors served by metro, suburban rail, or tram lines."
             exposure_note = "Reduced exposure to street-level vehicle exhaust compared with walking or cycling beside traffic."
@@ -238,14 +251,20 @@ def compute_commute_comparison(
             "aqi_value": aqi_value,
             "aqi_standard": aqi_standard,
             "high_pollution_flag": high_pollution,
+            "data_unavailable": data_unavailable,
+            "is_stale": is_stale,
         },
         "separation_notice": (
             "Emissions estimates (greenhouse gas impact) and exposure management (inhalation risk) are reported separately. "
             "Low-emission active travel is not recommended when ambient particulate pollution makes outdoor exertion unsuitable."
         ),
         "uncertainty_note": (
-            "DESNZ/DEFRA 2024 factors represent UK national averages and are used as transparent international benchmarks. "
-            "Regional grid electricity mixes, vehicle ages, fuel types, and occupancy introduce real-world variance."
+            "DESNZ/DEFRA 2024 factors represent UK national averages and are used transparently as international reference estimates "
+            "(not India-specific ARAI fleet factors). Regional India electricity grid intensity (~0.716 kg CO2/kWh) and occupancy vary."
+        ),
+        "india_reference_context": (
+            "International reference estimate using UK DESNZ/DEFRA 2024 benchmarks because harmonized real-time route/vehicle fleet "
+            "factors for Indian fuel grades and regional grids are not configured. Metro and EV indirect emissions depend on local grid share."
         ),
         "options": options,
     }

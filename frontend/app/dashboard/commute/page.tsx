@@ -31,6 +31,7 @@ interface CommuteComparison {
   baseline_kg_co2e: number;
   separation_notice: string;
   uncertainty_note: string;
+  india_reference_context?: string;
   options: CommuteOption[];
   saved_record_id?: string | null;
 }
@@ -60,6 +61,7 @@ export default function SmartCommutePage() {
   const [comparison, setComparison] = useState<CommuteComparison | null>(null);
   const [history, setHistory] = useState<CommuteHistoryItem[]>([]);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadHistory = useCallback(async () => {
     if (!user) return;
@@ -87,6 +89,7 @@ export default function SmartCommutePage() {
   const runComparison = async (selectedMode?: string) => {
     setLoading(true);
     setSavedNotice(null);
+    setErrorMsg(null);
     try {
       const res = await apiFetch<CommuteComparison>("/api/commute/compare", {
         method: "POST",
@@ -107,6 +110,8 @@ export default function SmartCommutePage() {
         setSavedNotice(tCommon("saved"));
         await loadHistory();
       }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not complete commute comparison or save record.");
     } finally {
       setLoading(false);
     }
@@ -178,11 +183,34 @@ export default function SmartCommutePage() {
         </div>
       )}
 
+      {errorMsg && (
+        <div
+          role="alert"
+          className="rounded-[8px] border border-[var(--danger)]/40 bg-[var(--danger)]/10 p-3 text-xs text-[var(--danger)] flex flex-wrap items-center justify-between gap-2"
+        >
+          <span className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{errorMsg}</span>
+          </span>
+          <Button size="sm" variant="outline" onClick={() => runComparison()}>
+            {tCom("compareBtn")}
+          </Button>
+        </div>
+      )}
+
       {comparison ? (
         <div className="space-y-5">
-          <div className="rounded-[10px] border border-[var(--border)] bg-[var(--bg-surface)] p-3.5 text-xs text-[var(--text-secondary)] flex items-start gap-2">
-            <Info className="h-4 w-4 shrink-0 text-[var(--accent)] mt-0.5" aria-hidden="true" />
-            <span>{tCom("methodFactualNote")}</span>
+          <div className="rounded-[10px] border border-[var(--border)] bg-[var(--bg-surface)] p-3.5 text-xs text-[var(--text-secondary)] space-y-1.5">
+            <div className="flex items-start gap-2">
+              <Info className="h-4 w-4 shrink-0 text-[var(--accent)] mt-0.5" aria-hidden="true" />
+              <span>{tCom("methodFactualNote")}</span>
+            </div>
+            {comparison.uncertainty_note && (
+              <p className="ps-6 text-[11px] leading-relaxed">{comparison.uncertainty_note}</p>
+            )}
+            {comparison.india_reference_context && (
+              <p className="ps-6 text-[11px] leading-relaxed text-[var(--text-primary)]">{comparison.india_reference_context}</p>
+            )}
           </div>
 
           <Card elevation="base" className="p-5 space-y-4">
@@ -191,7 +219,20 @@ export default function SmartCommutePage() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={comparison.options}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--text-secondary)" }} interval={0} />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fontSize: 10, fill: "var(--text-secondary)" }}
+                    interval={0}
+                    tickFormatter={(v: string) =>
+                      String(v)
+                        .split("(")[0]
+                        .replace("Average ", "")
+                        .replace("Urban Metro / Underground Rail", "Metro")
+                        .replace("Light Rail / Suburban Rail", "Light Rail")
+                        .replace("Battery Electric Car", "Electric Car")
+                        .trim()
+                    }
+                  />
                   <YAxis tick={{ fontSize: 11, fill: "var(--text-secondary)" }} />
                   <Legend wrapperStyle={{ fontSize: "12px" }} />
                   <Tooltip
@@ -234,7 +275,10 @@ export default function SmartCommutePage() {
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {comparison.options.map((opt) => {
               const badAir = opt.exposure_suitability === "not_advised_due_to_air_quality";
-              const caution = opt.exposure_suitability === "caution_elevated_particulates";
+              const unverifiedAir =
+                opt.exposure_suitability === "environmental_data_unavailable" ||
+                opt.exposure_suitability === "stale_environmental_data";
+              const caution = opt.exposure_suitability === "caution_elevated_particulates" || unverifiedAir;
               return (
                 <Card key={opt.mode_key} elevation="raised" className="p-4 flex flex-col justify-between gap-3 text-xs">
                   <div className="space-y-2">
@@ -292,7 +336,7 @@ export default function SmartCommutePage() {
             <div className="grid grid-cols-3 gap-2 pt-1 tabular-nums">
               <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)]/60 p-2.5">
                 <div className="text-[11px] text-[var(--text-secondary)]">{tLand("modeMetro")}</div>
-                <div className="ltr-num font-mono font-semibold text-[var(--accent)]">0.029 kg/pkm</div>
+                <div className="ltr-num font-mono font-semibold text-[var(--accent)]">0.007 kg/pkm</div>
               </div>
               <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)]/60 p-2.5">
                 <div className="text-[11px] text-[var(--text-secondary)]">{tLand("modeBus")}</div>
@@ -300,7 +344,7 @@ export default function SmartCommutePage() {
               </div>
               <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)]/60 p-2.5">
                 <div className="text-[11px] text-[var(--text-secondary)]">{tLand("modeCar")}</div>
-                <div className="ltr-num font-mono font-semibold">0.164 kg/pkm</div>
+                <div className="ltr-num font-mono font-semibold">0.166 kg/pkm</div>
               </div>
             </div>
           </Card>

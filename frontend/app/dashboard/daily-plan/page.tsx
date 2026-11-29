@@ -98,8 +98,10 @@ export default function DailyPlannerPage() {
   const [savedList, setSavedList] = useState<SavedRec[]>([]);
   const [initialLoading, setInitialLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [actionBusyId, setActionBusyId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const cleanestWindow = useMemo(() => {
     const pts = (envBundle?.forecast || []).filter((f) => typeof f.pm25_ugm3 === "number").slice(0, 24);
@@ -311,34 +313,50 @@ export default function DailyPlannerPage() {
   }, [authLoaded, user, activeLocation.latitude, activeLocation.longitude, activeLocation.name, preferences.demo_mode_enabled]);
 
   const handleActionStatus = async (actionId: string, status: "pending" | "completed" | "dismissed") => {
-    await apiFetch("/api/recommendations/complete", {
-      method: "POST",
-      body: JSON.stringify({ action_id: actionId, status }),
-    });
-    await loadData();
-    if (status === "completed") {
-      showToast({
-        message: tEnums("completed"),
-        actionLabel: tCommon("undo"),
-        onAction: () => {
-          handleActionStatus(actionId, "pending");
-        },
+    setActionBusyId(actionId);
+    setActionError(null);
+    try {
+      await apiFetch("/api/recommendations/complete", {
+        method: "POST",
+        body: JSON.stringify({ action_id: actionId, status }),
       });
+      await loadData();
+      if (status === "completed") {
+        showToast({
+          message: tEnums("completed"),
+          actionLabel: tCommon("undo"),
+          onAction: () => {
+            handleActionStatus(actionId, "pending");
+          },
+        });
+      }
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not persist action status. Retry when connected.");
+    } finally {
+      setActionBusyId(null);
     }
   };
 
   const handleSave = async (action: ActionItem) => {
-    await apiFetch("/api/recommendations/save", {
-      method: "POST",
-      body: JSON.stringify({
-        action_id: action.id,
-        title: action.action_title,
-        category: action.time_block,
-        evidence_source: action.evidence_source,
-      }),
-    });
-    await loadData();
-    setFeedback(tCommon("saved"));
+    setActionBusyId(action.id);
+    setActionError(null);
+    try {
+      await apiFetch("/api/recommendations/save", {
+        method: "POST",
+        body: JSON.stringify({
+          action_id: action.id,
+          title: action.action_title,
+          category: action.time_block,
+          evidence_source: action.evidence_source,
+        }),
+      });
+      await loadData();
+      setFeedback(tCommon("saved"));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not save recommendation. Retry shortly.");
+    } finally {
+      setActionBusyId(null);
+    }
   };
 
   const kindKey =
@@ -435,6 +453,18 @@ export default function DailyPlannerPage() {
       {feedback && (
         <div className="rounded-[8px] border border-[var(--accent)] bg-[var(--accent-soft)]/50 p-3 text-xs text-[var(--accent)]">
           {feedback}
+        </div>
+      )}
+
+      {actionError && (
+        <div
+          role="alert"
+          className="rounded-[8px] border border-[var(--danger)]/40 bg-[var(--danger)]/10 p-3 text-xs text-[var(--danger)] flex flex-wrap items-center justify-between gap-2"
+        >
+          <span>{actionError}</span>
+          <Button size="sm" variant="outline" onClick={() => setActionError(null)}>
+            {tPlan("dismissBtn")}
+          </Button>
         </div>
       )}
 
@@ -550,17 +580,33 @@ export default function DailyPlannerPage() {
 
                         <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
                           {act.status !== "completed" ? (
-                            <Button size="sm" onClick={() => handleActionStatus(act.id, "completed")}>
+                            <Button
+                              size="sm"
+                              onClick={() => handleActionStatus(act.id, "completed")}
+                              loading={actionBusyId === act.id}
+                              disabled={Boolean(actionBusyId)}
+                            >
                               <Check className="h-3.5 w-3.5" aria-hidden="true" />
                               <span>{tPlan("completeBtn")}</span>
                             </Button>
                           ) : (
-                            <Button size="sm" variant="outline" onClick={() => handleActionStatus(act.id, "pending")}>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleActionStatus(act.id, "pending")}
+                              loading={actionBusyId === act.id}
+                              disabled={Boolean(actionBusyId)}
+                            >
                               <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
                               <span>{tPlan("undoBtn")}</span>
                             </Button>
                           )}
-                          <Button size="sm" variant="outline" onClick={() => handleSave(act)}>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleSave(act)}
+                            disabled={Boolean(actionBusyId)}
+                          >
                             <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>{tPlan("saveBtn")}</span>
                           </Button>
@@ -573,7 +619,12 @@ export default function DailyPlannerPage() {
                             <span>{expandedId === act.id ? tCommon("hideSummary") : tPlan("explainBtn")}</span>
                           </Button>
                           {act.status !== "dismissed" && (
-                            <Button size="sm" variant="ghost" onClick={() => handleActionStatus(act.id, "dismissed")}>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleActionStatus(act.id, "dismissed")}
+                              disabled={Boolean(actionBusyId)}
+                            >
                               <X className="h-3.5 w-3.5" aria-hidden="true" />
                               <span>{tPlan("dismissBtn")}</span>
                             </Button>

@@ -10,14 +10,14 @@
 Your personal clean-air assistant combining live Copernicus CAMS atmospheric telemetry, deterministic regulatory AQI and exposure engines, True HEPA room-sizing math, and citation-grounded AI guidance across 11 languages.
 
 - **Live App:** [https://clear-air-ai-pink.vercel.app](https://clear-air-ai-pink.vercel.app) (unified frontend and `/api/*` gateway backed by FastAPI at `https://clearair-ai-1.onrender.com`)
-- **Demo Video:** <pending unlisted YouTube or Google Drive link with view access>
-- **Quick Links:** [Architecture](docs/ARCHITECTURE.md) | [Methodology & Formulas](docs/METHODOLOGY.md) | [Security Policy](SECURITY.md) | [Testing & QA](docs/TESTING.md) | [Evaluation Map](docs/EVALUATION.md)
+- **Demo Walkthrough:** [Demo Walkthrough Script](docs/DEMO_SCRIPT.md) (unlisted owner video upload tracked before final portal submission)
+- **Quick Links:** [Architecture](docs/ARCHITECTURE.md) | [Methodology & Formulas](docs/METHODOLOGY.md) | [Release Audit](docs/RELEASE_AUDIT.md) | [Security Policy](SECURITY.md) | [Testing & QA](docs/TESTING.md)
 
 ---
 
 ## Chosen Vertical
 
-Environmental Intelligence, Urban Sustainability, and Preventive Clean-Air Public Health (`CHOSEN_VERTICAL` on the Hack2Skill PromptWars event page). ClearAir AI turns raw atmospheric particulate and meteorology streams into verifiable daily household actions rather than passive numeric dashboards.
+Environmental Intelligence and Urban Sustainability. ClearAir AI turns live atmospheric particulate, gas, and meteorology streams into verifiable daily household protection and separated sustainability actions rather than passive numeric widgets.
 
 ---
 
@@ -170,18 +170,28 @@ make dev
 make test && make lint && make check-submission
 ```
 
-*(Or run via containers with `docker compose up --build`.)* See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for cloud deployment details.
+*(Or run via containers with `docker compose up --build`.)* See [CONTRIBUTING.md](CONTRIBUTING.md), [`.env.example`](.env.example), and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for full variable and cloud deployment details.
 
-### Optional Environment Keys
+### Environment Configuration (`.env.example`)
 
-| Env Variable | Unlocks | Where to Get Key |
+Copy [`.env.example`](.env.example) to `backend/.env` (and configure public URLs for Vercel in `frontend/.env.local`). Notice `backend/.env` works out of the box locally with SQLite (`DATABASE_URL=""`) and keyless live Open-Meteo telemetry.
+
+| Env Variable | Purpose & Default | Required in Production? |
 |---|---|---|
-| `DATA_GOV_IN_API_KEY` | Official Indian CPCB CAAQMS ground stations & 24h eligibility | https://data.gov.in |
-| `OPENAQ_API_KEY` | Global OpenAQ v3 physical monitoring stations | https://explore.openaq.org |
-| `FIRMS_MAP_KEY` | NASA FIRMS VIIRS 48-hour thermal fire hotspot counts | https://firms.modaps.eosdis.nasa.gov/api/ |
-| `PURPLEAIR_API_KEY` | PurpleAir community optical sensors (Barkjohn 2021 humidity corrected) | https://develop.purpleair.com |
-| `WAQI_API_TOKEN` | World Air Quality Index station feed supplement | https://aqicn.org/data-platform/token/ |
-| `OPENAI_API_KEY` | Optional LLM synthesis atop deterministic calculations and RAG citations | https://platform.openai.com |
+| `SECRET_KEY` | JWT HMAC signing secret (`>= 32` random hex chars) | Yes |
+| `DATABASE_URL` | PostgreSQL / Supabase connection URI (SQLite locally when blank) | Yes |
+| `CORS_ALLOWED_ORIGINS` / `FRONTEND_URL` | Strict CORS allow-list origins for browser requests | Yes |
+| `BACKEND_INTERNAL_URL` | Next.js `/api/*` proxy upstream target (`http://127.0.0.1:8001` locally) | Yes |
+| `OPEN_METEO_COMMERCIAL_API_KEY` | Optional Open-Meteo commercial tier key (keyless free CC BY 4.0 tier by default) | Optional |
+| `DATA_GOV_IN_API_KEY` | Official Indian CPCB CAAQMS ground stations & 24h eligibility | Optional |
+| `OPENAQ_API_KEY` | Global OpenAQ v3 physical monitoring stations | Optional |
+| `FIRMS_MAP_KEY` | NASA FIRMS VIIRS 48-hour thermal fire hotspot counts | Optional |
+| `PURPLEAIR_API_KEY` | PurpleAir community optical sensors (Barkjohn 2021 humidity corrected) | Optional |
+| `WAQI_API_TOKEN` | World Air Quality Index station feed supplement | Optional |
+| `OPENAI_API_KEY` / `OPENAI_MODEL` | Optional LLM synthesis atop deterministic calculations (`gpt-4o-mini`); falls back to clearly labeled deterministic grounded mode when empty | Optional |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM_EMAIL` | Optional alert email notifications | Optional |
+| `INGESTION_INTERVAL_MINUTES` / `STALE_DATA_THRESHOLD_MINUTES` | Freshness window (`15` min poll / `90` min stale warning threshold) | Default safe |
+| `DEMO_MODE_ALLOWED` | Controls explicit Demo Mode fixture access (`false` in strict prod unless toggled) | Optional |
 
 ---
 
@@ -189,7 +199,7 @@ make test && make lint && make check-submission
 
 | Suite | Command | Latest Measured Result |
 |---|---|---|
-| Backend unit & integration (`pytest`) | `cd backend && .venv/bin/python -m pytest -v` | **17 passed** in 1.62s (CPCB NAQI, US EPA 2024 + NowCast, WHO 2021, exposure matrix parity, Barkjohn, CADR, DESNZ, auth/DB URL normalization, injection & medical refusals, demo isolation) |
+| Backend unit & integration (`pytest`) | `cd backend && .venv/bin/python -m pytest -v` | **22 passed** (CPCB NAQI, US EPA 2024 + NowCast, WHO 2021, 6-state missing/stale safety gates, 4-category sustainable persistence, commute emissions + missing telemetry safety, Barkjohn, CADR, auth/IDOR, AI injection/medical/LLM validation) |
 | Frontend i18n parity & unit tests | `cd frontend && npm run check:i18n && npm test` | **12/12 catalogs passed** (`704` keys each, `0` mismatches); **3/3** unit checks pass |
 | TypeScript & ESLint | `cd frontend && npx tsc --noEmit && npm run lint` | `tsc` exit `0`; `eslint` `0` errors |
 | Production Next.js build | `cd frontend && npm run build` | Exit `0` (`55` JS chunks totaling `3859.1 KB`) |
@@ -207,7 +217,7 @@ Details in [docs/TESTING.md](docs/TESTING.md).
 | Code Quality | Strict TypeScript, Pydantic boundaries, zero-duplication engines, `AbortController` city-switch guard, `no-restricted-imports` | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [eslint.config.mjs](frontend/eslint.config.mjs) |
 | Security | PBKDF2 hashing, HttpOnly SameSite JWT sessions, IDOR checks, SSRF allow-lists, strict CSP/HSTS headers, prompt-injection & medical guardrails, `0` npm prod vulns | [SECURITY.md](SECURITY.md), [test_security_and_auth.py](backend/tests/test_security_and_auth.py), [test_ai_safety_and_api.py](backend/tests/test_ai_safety_and_api.py) |
 | Efficiency | 600s coordinate cache + 60s probe cache, GZip response compression, lazy 3D/video, hidden-tab pause, `< 100 KB` stills, compact `< 6 MiB` repo | [docs/EFFICIENCY.md](docs/EFFICIENCY.md), [aggregator.py](backend/app/providers/aggregator.py) |
-| Testing | 17 hermetic backend tests, 12-catalog i18n parity, frontend unit tests, 18-step E2E journey, axe-core & GitHub Actions CI | [docs/TESTING.md](docs/TESTING.md), [.github/workflows/ci.yml](.github/workflows/ci.yml) |
+| Testing | 22 hermetic backend tests, 12-catalog i18n parity, frontend unit tests, 18-step E2E journey, axe-core, 45 responsive browser checks & GitHub Actions CI | [docs/TESTING.md](docs/TESTING.md), [.github/workflows/ci.yml](.github/workflows/ci.yml) |
 | Accessibility | WCAG 2.1 AA contrast (`0` fails / `288` checks), `0` axe violations across 16 Light/Dark routes, 11 languages + RTL Urdu, text+icon risk encoding | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md), [qa_results.json](docs/redesign/pass4/qa_results.json) |
 | Problem Statement Alignment | Every screen delivers grounded exposure, daily routine, HEPA CADR, and separated commute guidance | [docs/EVALUATION.md](docs/EVALUATION.md), [recommendations.py](backend/app/services/recommendations.py) |
 

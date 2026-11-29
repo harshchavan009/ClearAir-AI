@@ -41,6 +41,7 @@ async def compare_commute_options(
     use_demo = payload.demo_mode or demo_pref
     pm25 = None
     aqi_val = None
+    is_stale = False
 
     if payload.latitude is not None and payload.longitude is not None:
         bundle = await get_environmental_bundle(
@@ -51,6 +52,7 @@ async def compare_commute_options(
             pm25 = (cur.get("pollutants", {}).get("pm25") or {}).get("value")
             idx_key = "cpcb_indicative" if aqi_std == "cpcb_india" else "us_epa"
             aqi_val = cur.get("indices", {}).get(idx_key, {}).get("aqi")
+            is_stale = bool((cur.get("freshness") or {}).get("is_stale"))
 
     comparison = compute_commute_comparison(
         distance_km=payload.distance_km,
@@ -59,6 +61,7 @@ async def compare_commute_options(
         aqi_value=aqi_val,
         aqi_standard=aqi_std,
         sensitivity_level=sensitivity,
+        is_stale=is_stale,
     )
 
     saved_record_id = None

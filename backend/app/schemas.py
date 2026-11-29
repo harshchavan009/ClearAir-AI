@@ -128,6 +128,26 @@ class SaveRecommendationRequest(BaseModel):
     evidence_source: str = Field(min_length=2, max_length=200)
 
 
+class SustainablePlanRequest(BaseModel):
+    latitude: float = Field(ge=-90.0, le=90.0)
+    longitude: float = Field(ge=-180.0, le=180.0)
+    location_label: str = Field(min_length=1, max_length=160)
+    category: Optional[Literal["all", "transportation", "household", "waste", "everyday_lifestyle"]] = "all"
+    demo_mode: bool = False
+    is_stale_override: Optional[bool] = None
+
+
+class SustainableActionStateRequest(BaseModel):
+    action_key: str = Field(min_length=2, max_length=96)
+    category: Literal["transportation", "household", "waste", "everyday_lifestyle"]
+    title: str = Field(min_length=2, max_length=200)
+    saved: Optional[bool] = None
+    status: Optional[Literal["pending", "completed", "dismissed"]] = None
+    source_or_assumptions: str = Field(default="ClearAir AI deterministic guideline", min_length=2, max_length=240)
+    location_label: Optional[str] = Field(default=None, max_length=160)
+    is_demo: bool = False
+
+
 class ExposureAdvisorRequest(BaseModel):
     latitude: float = Field(ge=-90.0, le=90.0)
     longitude: float = Field(ge=-180.0, le=180.0)

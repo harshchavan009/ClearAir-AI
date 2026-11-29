@@ -285,7 +285,6 @@ def generate_daily_routine_plan(
         "risk_tier": risk,
         "data_kind": observation.get("data_kind"),
         "source_label": source_summary,
-        "pm25_ugm3": pm25,
         "observed_at": observed_at,
         "is_demo": bool(observation.get("is_demo", False)),
         "summary": summary,
@@ -341,7 +340,14 @@ def evaluate_exposure_advice(
     }
 
     # Single source of truth: active row + band determines verdict so verdict & matrix NEVER contradict.
-    if risk == "severe_or_very_poor" or matrix_verdict_key == "modify_indoors":
+    if risk == "unavailable":
+        verdict_key = "measurement_unavailable"
+        verdict = "Air-Quality Data Unavailable"
+        recommendation = (
+            "Current air-quality information is unavailable. We cannot reliably assess outdoor conditions at this time."
+        )
+        alternative = "Retry live telemetry fetch or avoid assuming safe outdoor conditions until fresh data loads."
+    elif risk == "severe_or_very_poor" or matrix_verdict_key == "modify_indoors":
         verdict_key = "modify_indoors"
         verdict = "Modify or Move Indoors"
         recommendation = (
@@ -450,4 +456,401 @@ def evaluate_exposure_advice(
             "Environmental exposure guidance does not guarantee safe exposure and is not a medical diagnosis. "
             "Consult a qualified healthcare professional if you have asthma, cardiovascular disease, or acute respiratory symptoms."
         ),
+    }
+
+
+def assess_environmental_safety_state(
+    env_bundle: Optional[dict[str, Any]],
+    household: Optional[dict[str, Any]] = None,
+    aqi_standard: str = "cpcb_india",
+    is_stale_override: Optional[bool] = None,
+) -> dict[str, Any]:
+    """Classify ambient conditions into one of 6 strict safety states.
+
+    Never equates missing, stale, or insufficient data with safe outdoor conditions.
+    """
+    hh = household or {}
+    sensitivity = hh.get("sensitivity_level", "standard")
+    has_children = bool(hh.get("has_children", False))
+    has_older = bool(hh.get("has_older_adults", False))
+    vulnerable = sensitivity in ("elevated", "high") or has_children or has_older
+
+    if not env_bundle or not env_bundle.get("available") or not env_bundle.get("current"):
+        return {
+            "state": "external_provider_unavailable",
+            "outdoor_suitable": False,
+            "risk_tier": "unavailable",
+            "pm25_ugm3": None,
+            "aqi_value": None,
+            "aqi_category": None,
+            "aqi_standard": aqi_standard,
+            "pollutant_count": 0,
+            "headline": "External air-quality providers unavailable",
+            "message": "Current air-quality information is unavailable. We cannot reliably assess outdoor conditions at this time.",
+            "action_guidance": "Retry live data fetch before planning outdoor exercise or active commuting.",
+        }
+
+    current = env_bundle["current"]
+    pollutants = current.get("pollutants", {}) or {}
+    pm25 = (pollutants.get("pm25") or {}).get("value")
+    pm10 = (pollutants.get("pm10") or {}).get("value")
+    no2 = (pollutants.get("no2") or {}).get("value")
+    o3 = (pollutants.get("o3") or {}).get("value")
+    so2 = (pollutants.get("so2") or {}).get("value")
+    co = (pollutants.get("co") or {}).get("value")
+    present_values = [v for v in (pm25, pm10, no2, o3, so2, co) if v is not None]
+    pollutant_count = len(present_values)
+
+    indices = current.get("indices", {}) or {}
+    if aqi_standard == "cpcb_india":
+        official = indices.get("cpcb_official") or {}
+        idx_block = official if official.get("eligible") else (indices.get("cpcb_indicative") or {})
+    else:
+        idx_block = indices.get("us_epa") or {}
+
+    aqi_val = idx_block.get("aqi")
+    aqi_cat = idx_block.get("category")
+    idx_eligible = bool(idx_block.get("eligible"))
+
+    freshness = current.get("freshness") or {}
+    is_stale = bool(is_stale_override if is_stale_override is not None else freshness.get("is_stale"))
+
+    if is_stale:
+        return {
+            "state": "stale_measurement",
+            "outdoor_suitable": False,
+            "risk_tier": "unavailable",
+            "pm25_ugm3": pm25,
+            "aqi_value": aqi_val,
+            "aqi_category": aqi_cat,
+            "aqi_standard": aqi_standard,
+            "pollutant_count": pollutant_count,
+            "headline": "Air-quality reading may be outdated",
+            "message": "The latest air-quality reading may be outdated. Refresh the information before making outdoor activity decisions.",
+            "action_guidance": "Refresh telemetry before relying on active outdoor travel recommendations.",
+        }
+
+    if pollutant_count == 0:
+        return {
+            "state": "measurement_unavailable",
+            "outdoor_suitable": False,
+            "risk_tier": "unavailable",
+            "pm25_ugm3": pm25,
+            "aqi_value": aqi_val,
+            "aqi_category": aqi_cat,
+            "aqi_standard": aqi_standard,
+            "pollutant_count": pollutant_count,
+            "headline": "Air-quality measurement unavailable",
+            "message": "Current air-quality information is unavailable. We cannot reliably assess outdoor conditions at this time.",
+            "action_guidance": "Keep focus on indoor source control and trip reduction until valid readings arrive.",
+        }
+
+    if pollutant_count < 3 and (not idx_eligible or aqi_val is None):
+        return {
+            "state": "insufficient_coverage",
+            "outdoor_suitable": False,
+            "risk_tier": "unavailable",
+            "pm25_ugm3": pm25,
+            "aqi_value": aqi_val,
+            "aqi_category": aqi_cat,
+            "aqi_standard": aqi_standard,
+            "pollutant_count": pollutant_count,
+            "headline": "Insufficient pollutant coverage",
+            "message": "Current air-quality information is incomplete (fewer than 3 measured pollutants). We cannot reliably assess safe outdoor exertion at this time.",
+            "action_guidance": "Do not treat partial readings as clean air; prefer indoor-safe or enclosed options.",
+        }
+
+    if pm25 is None and aqi_val is None:
+        return {
+            "state": "measurement_unavailable",
+            "outdoor_suitable": False,
+            "risk_tier": "unavailable",
+            "pm25_ugm3": None,
+            "aqi_value": None,
+            "aqi_category": aqi_cat,
+            "aqi_standard": aqi_standard,
+            "pollutant_count": pollutant_count,
+            "headline": "Air-quality measurement unavailable",
+            "message": "Current air-quality information is unavailable. We cannot reliably assess outdoor conditions at this time.",
+            "action_guidance": "Keep focus on indoor source control and trip reduction until valid readings arrive.",
+        }
+
+    risk = _determine_risk_tier(pm25, aqi_val, aqi_standard, sensitivity, has_children, has_older)
+
+    if pm25 is None and aqi_val is not None and not idx_eligible:
+        return {
+            "state": "insufficient_coverage",
+            "outdoor_suitable": False,
+            "risk_tier": "unavailable",
+            "pm25_ugm3": None,
+            "aqi_value": aqi_val,
+            "aqi_category": aqi_cat,
+            "aqi_standard": aqi_standard,
+            "pollutant_count": pollutant_count,
+            "headline": "Insufficient PM2.5 and index eligibility",
+            "message": "Current PM2.5 reading and index completeness criteria are not met. We cannot reliably assess outdoor conditions at this time.",
+            "action_guidance": "Prefer indoor sustainability actions until complete station or modeled PM2.5 readings return.",
+        }
+
+    if risk != "low":
+        return {
+            "state": "verified_elevated_pollution",
+            "outdoor_suitable": False,
+            "risk_tier": risk,
+            "pm25_ugm3": pm25,
+            "aqi_value": aqi_val,
+            "aqi_category": aqi_cat,
+            "aqi_standard": aqi_standard,
+            "pollutant_count": pollutant_count,
+            "headline": f"Elevated ambient pollution ({aqi_cat or 'Elevated'})",
+            "message": (
+                f"Verified conditions exceed your household threshold ({aqi_cat or 'Elevated'}"
+                + (f", PM2.5 {pm25} ug/m3" if pm25 is not None else "")
+                + "). Prioritize indoor protection and enclosed transit over strenuous outdoor commuting."
+            ),
+            "action_guidance": "Favor indoor air protection, zero burning, and enclosed metro/bus/carpool shifts.",
+        }
+
+    return {
+        "state": "within_threshold",
+        "outdoor_suitable": True,
+        "risk_tier": "low",
+        "pm25_ugm3": pm25,
+        "aqi_value": aqi_val,
+        "aqi_category": aqi_cat,
+        "aqi_standard": aqi_standard,
+        "pollutant_count": pollutant_count,
+        "headline": f"Conditions below threshold ({aqi_cat or 'Low'})",
+        "message": (
+            f"Fresh readings ({aqi_cat or 'Low'}"
+            + (f", PM2.5 {pm25} ug/m3" if pm25 is not None else "")
+            + ") fall below elevated-risk thresholds"
+            + (" for sensitive household profiles." if vulnerable else ".")
+        ),
+        "action_guidance": "Both enclosed low-emission transit and moderate active mobility along low-traffic streets are viable.",
+    }
+
+
+def generate_sustainable_recommendations(
+    env_bundle: Optional[dict[str, Any]],
+    forecast: list[dict[str, Any]],
+    household: Optional[dict[str, Any]] = None,
+    aqi_standard: str = "cpcb_india",
+    category_filter: str = "all",
+    is_stale_override: Optional[bool] = None,
+) -> dict[str, Any]:
+    """Build deterministic personalized recommendations across all 4 lifestyle domains."""
+    hh = household or {}
+    assessment = assess_environmental_safety_state(
+        env_bundle, household=hh, aqi_standard=aqi_standard, is_stale_override=is_stale_override
+    )
+    current = (env_bundle or {}).get("current") or {}
+    location_label = current.get("location_label") or "your city"
+    budget = hh.get("budget_tier", "affordable")
+    has_hepa = bool(hh.get("filtration_available", False))
+    work_schedule = hh.get("work_schedule", "standard_day")
+    commute_modes = hh.get("commute_modes") or ["public_transit"]
+    outdoor_ok = bool(assessment["outdoor_suitable"])
+
+    best_hour_note = "Midday (11:00 to 15:30 local time)"
+    valid_fc = [pt for pt in (forecast or [])[:24] if pt.get("pm25_ugm3") is not None]
+    if valid_fc:
+        best_pt = min(valid_fc, key=lambda x: float(x["pm25_ugm3"]))
+        best_hour_note = f"Forecast lowest PM2.5 around {best_pt['timestamp']} ({best_pt['pm25_ugm3']} ug/m3)"
+
+    active_timing = (
+        "Schedule off-main-road walking or cycling during cleaner hours."
+        if outdoor_ok
+        else f"Defer active outdoor trips until verified air quality improves ({best_hour_note})."
+    )
+    active_cost = "Free"
+
+    items: list[dict[str, Any]] = [
+        # --- Transportation ---
+        {
+            "key": "shift_public_metro",
+            "category": "transportation",
+            "recommended_action": f"Shift single-occupant car/two-wheeler commutes in {location_label} to metro rail or enclosed bus",
+            "explanation": "Urban metro rail cuts tailpipe emissions per passenger-km sharply while avoiding street-level breathing exertion during poor air.",
+            "environmental_relevance": "Reduces tailpipe NOx and urban congestion emissions relative to private petrol/diesel cars (DESNZ 2024 benchmark: 0.00728 vs 0.16591 kg CO2e/pkm).",
+            "expected_benefit": "Saves roughly 1.59 kg CO2e per 10 km car trip replaced by metro without increasing inhaled PM2.5.",
+            "suitable_timing": "All commuter hours; strongly favored when ambient pollution is elevated.",
+            "estimated_cost": "Standard daily metro/bus fare",
+            "difficulty": "easy" if "public_transit" in commute_modes else "moderate",
+            "alternative": "Form a 2-to-3 person carpool with cabin air set to recirculate.",
+            "source_or_assumptions": "UK DESNZ / DEFRA 2024 GHG Conversion Factors (international reference benchmark; India grid intensity varies).",
+        },
+        {
+            "key": "carpool_shared_commute",
+            "category": "transportation",
+            "recommended_action": "Consolidate regular work/school rides into a 2-to-3 occupant carpool with closed cabin recirculation",
+            "explanation": "Splitting one daily vehicle across multiple passengers lowers per-person fuel burn when rail corridors are unavailable.",
+            "environmental_relevance": "Sharing 1 car among 3 commuters reduces per-passenger-km emissions by two-thirds compared with solo driving.",
+            "expected_benefit": "Saves ~1.11 kg CO2e per 10 km solo car trip while keeping windows sealed in traffic.",
+            "suitable_timing": f"Morning and evening peak runs aligned with {work_schedule.replace('_', ' ')} schedule.",
+            "estimated_cost": "Reduces fuel cost per passenger",
+            "difficulty": "moderate",
+            "alternative": "Park-and-ride to the nearest metro or suburban rail station.",
+            "source_or_assumptions": "DESNZ 2024 passenger-km occupancy model assuming 1 vehicle replaces 2 to 3 single-occupancy trips.",
+        },
+        {
+            "key": "electric_mobility_shift",
+            "category": "transportation",
+            "recommended_action": "Choose electric e-rickshaw, electric bus, or EV shared ride for short feeder legs",
+            "explanation": "Zero-tailpipe drivetrain removes direct curbside NO2 and brake-adjacent combustion exhaust along neighborhood roads.",
+            "environmental_relevance": "Eliminates street-level exhaust pollutants; lifecycle CO2 depends on regional power generation mix.",
+            "expected_benefit": "Reference estimate ~0.044 kg CO2e/pkm vs 0.166 kg CO2e/pkm petrol car (DESNZ BEV benchmark).",
+            "suitable_timing": "Year-round first/last-mile feeder legs; prefer enclosed electric bus when outdoor AQI is elevated.",
+            "estimated_cost": "Comparable shared-ride fare" if budget in ("free", "affordable") else "Low-to-medium transit/lease cost",
+            "difficulty": "easy",
+            "alternative": "Combine weekly trips into one shared cab or bus errand loop.",
+            "source_or_assumptions": "UK DESNZ BEV reference benchmark; Indian grid emission intensity (~0.716 kg CO2/kWh) narrows lifecycle CO2 savings unless charged cleanly.",
+        },
+        {
+            "key": "active_mobility_safe_window",
+            "category": "transportation",
+            "recommended_action": (
+                "Walk or cycle short neighborhood errands on side streets away from arterial traffic"
+                if outdoor_ok
+                else "Hold active walking/cycling until air-quality telemetry confirms fresh, below-threshold conditions"
+            ),
+            "explanation": (
+                "Current fresh telemetry is below decision thresholds, making short zero-emission neighborhood walks practical."
+                if outdoor_ok
+                else assessment["message"]
+            ),
+            "environmental_relevance": "Walking and cycling have zero direct tailpipe emissions, but heavy breathing in smog or unverified air increases inhaled particle dose.",
+            "expected_benefit": (
+                "Eliminates short cold-start car emissions (~0.83 kg CO2e per 5 km trip) safely."
+                if outdoor_ok
+                else "Prevents unverified respiratory particle exposure while still avoiding cold-start car trips via trip batching."
+            ),
+            "suitable_timing": active_timing,
+            "estimated_cost": active_cost,
+            "difficulty": "easy",
+            "alternative": "Use enclosed bus, metro, or batch non-urgent errands cleanly indoors.",
+            "source_or_assumptions": "ClearAir AI safety gate combining WHO 2021, CPCB NAQI / US EPA breakpoints, and freshness validation.",
+        },
+        # --- Household ---
+        {
+            "key": "clean_cooking_exhaust",
+            "category": "household",
+            "recommended_action": "Cook with electric induction or vented LPG, run chimney/exhaust on every stove session, and keep combustion zeroed",
+            "explanation": "US EPA notes indoor pollutant concentrations can reach 2 to 5x outdoor air during unvented cooking and indoor smoke.",
+            "environmental_relevance": "Curbs acute indoor PM2.5 and NO2 spikes while cutting solid-fuel or LPG demand over time.",
+            "expected_benefit": "Sharply reduces peak kitchen PM2.5 and NO2 exposure for everyone indoors.",
+            "suitable_timing": "Every cooking period, especially mornings and evenings when outdoor dispersion is low.",
+            "estimated_cost": "Free (exhaust usage)" if budget == "free" else "Low (~single induction cooktop Rs 1,800-3,500)",
+            "difficulty": "easy",
+            "alternative": "Open kitchen exhaust window and close doors to bedrooms during frying if hood exhaust is missing.",
+            "source_or_assumptions": "US EPA Indoor Air Quality & WHO Household Air Pollution guidance.",
+        },
+        {
+            "key": "hepa_efficiency_appliances",
+            "category": "household",
+            "recommended_action": (
+                "Run your bedroom True HEPA unit in Low/Auto sleep mode with sealed doors and maintain 5-star AC recirculation settings"
+                if has_hepa
+                else "Run AC on indoor recirculation rather than fresh-air intake during smog and seal window sashes with draft tape"
+            ),
+            "explanation": "Keeping envelope leakage low prevents outdoor PM2.5 infiltration while keeping purifier/cooling wattage modest.",
+            "environmental_relevance": "Right-sized runtime cuts unnecessary kWh draw on regional coal/gas thermal grids.",
+            "expected_benefit": "Maintains cleaner bedroom air (~15-40W continuous HEPA draw) without cooling losses.",
+            "suitable_timing": "Overnight 21:00 to 07:00 and traffic rush hours.",
+            "estimated_cost": "Routine electricity (~Rs 4-8/day)" if has_hepa else "Low (weatherstripping Rs 150-400)",
+            "difficulty": "easy",
+            "alternative": "Damp-mop bedroom surfaces twice weekly instead of dry sweeping.",
+            "source_or_assumptions": "US EPA CADR / 4.8 ACH guidance and residential infiltration control studies.",
+        },
+        {
+            "key": "responsible_electricity_solar",
+            "category": "household",
+            "recommended_action": "Shift high-draw appliances (laundry, water heating) away from evening grid peaks and check rooftop solar feasibility",
+            "explanation": "Evening grid peaks rely disproportionately on thermal fossil dispatch across Indian grids.",
+            "environmental_relevance": "Lower peak grid demand directly trims power-sector SO2, NOx, and PM2.5 emissions upwind of cities.",
+            "expected_benefit": "Lowers monthly kWh bills and upstream grid emissions intensity without sacrificing indoor filtration.",
+            "suitable_timing": "Run heavy appliances between 11:00 and 16:00 rather than 18:30 to 22:30.",
+            "estimated_cost": "Free (load shifting); medium/planned for rooftop solar",
+            "difficulty": "easy" if budget in ("free", "affordable") else "planned",
+            "alternative": "Unplug standby electronics and set refrigerator/geyser timers cleanly.",
+            "source_or_assumptions": "IEA / CEA India grid peak load & rooftop solar benchmark assumptions.",
+        },
+        # --- Waste ---
+        {
+            "key": "zero_open_burning",
+            "category": "waste",
+            "recommended_action": "Keep yard trimmings, garden leaves, and packaging out of open burning piles and report local waste fires to municipal helplines",
+            "explanation": "Open low-temperature burning releases dense toxic PM2.5, PAHs, and dioxins right at neighborhood breathing height.",
+            "environmental_relevance": "Directly prevents hyper-local evening smoke pockets during low-wind winter inversions.",
+            "expected_benefit": "Avoids acute neighborhood smoke spikes for children, older adults, and nearby homes.",
+            "suitable_timing": "Year-round neighborhood practice, critical from October through February.",
+            "estimated_cost": "Free",
+            "difficulty": "easy",
+            "alternative": "Mulch dry garden leaves around planters or drop at ward composting bins.",
+            "source_or_assumptions": "CPCB municipal solid waste guidelines & WHO open-burning health advisory.",
+        },
+        {
+            "key": "waste_segregation_compost",
+            "category": "waste",
+            "recommended_action": "Separate wet kitchen organics, dry clean recyclables, and household hazardous e-waste/batteries daily",
+            "explanation": "Dry uncontaminated plastics/paper go to recyclers instead of landfills or informal burning.",
+            "environmental_relevance": "Cuts landfill methane emissions and removes chlorinated plastics from accidental waste fires.",
+            "expected_benefit": "Improves municipal recycling recovery rates cleanly inside your apartment or home.",
+            "suitable_timing": "Daily 5-minute kitchen sorting before morning collection.",
+            "estimated_cost": "Free (reused bins)",
+            "difficulty": "easy",
+            "alternative": "Start with 2-bin wet/dry separation if building lacks 3-stream pickup.",
+            "source_or_assumptions": "Solid Waste Management Rules (MoEFCC India) household source-segregation protocol.",
+        },
+        # --- Everyday lifestyle ---
+        {
+            "key": "trip_chaining_window",
+            "category": "everyday_lifestyle",
+            "recommended_action": "Batch grocery, pharmacy, and banking errands into one single consolidated loop",
+            "explanation": "Combining 3 short single-purpose vehicle trips into 1 loop eliminates cold-engine catalytic lag.",
+            "environmental_relevance": "Cold-start vehicle trips emit disproportionately high CO, VOCs, and particulates per kilometer.",
+            "expected_benefit": "Cuts vehicle-km and local congestion emissions proportionally while saving household time.",
+            "suitable_timing": best_hour_note if outdoor_ok else "Consolidate into one enclosed transit or combined errand trip.",
+            "estimated_cost": "Saves fuel and transit fare",
+            "difficulty": "easy",
+            "alternative": "Coordinate combined apartment bulk deliveries instead of multiple single-item rider trips.",
+            "source_or_assumptions": "Standard urban cold-start tailpipe emission & trip-chaining assumptions.",
+        },
+        {
+            "key": "low_voc_home_care",
+            "category": "everyday_lifestyle",
+            "recommended_action": "Swap aerosol sprays, synthetic air fresheners, and incense for unscented liquid cleaners and damp microfiber cloths",
+            "explanation": "Sprays and fragrances emit indoor VOCs that form secondary fine particulates without masking actual sources.",
+            "environmental_relevance": "Eliminates everyday indoor chemical emissions across closed winter living rooms.",
+            "expected_benefit": "Lowers chronic indoor irritating gases and keeps True HEPA carbon filters lasting longer.",
+            "suitable_timing": "Ongoing household purchasing switch on next refill.",
+            "estimated_cost": "Neutral / often saves money",
+            "difficulty": "easy",
+            "alternative": "Diluted mild soap and wet wiping remove settled dust effectively.",
+            "source_or_assumptions": "US EPA Safer Choice & Indoor Air Source Control guidance.",
+        },
+    ]
+
+    if category_filter and category_filter != "all":
+        filtered = [it for it in items if it["category"] == category_filter]
+    else:
+        filtered = items
+
+    return {
+        "assessment": assessment,
+        "location_label": location_label,
+        "aqi_standard": aqi_standard,
+        "cleanest_window": best_hour_note,
+        "recommendations": filtered,
+        "methodology": {
+            "air_quality_gate": "Evaluated against CPCB NAQI (2014) or US EPA (May 2024) + WHO 2021 limits with explicit stale/missing-data safety blocks.",
+            "emissions_reference": "Transport emission comparisons use UK DESNZ / DEFRA 2024 factors as international reference benchmarks cleanly separated from personal exposure risk.",
+            "personalization_inputs": [
+                f"aqi_standard={aqi_standard}",
+                f"sensitivity={hh.get('sensitivity_level', 'standard')}",
+                f"budget={budget}",
+                f"filtration_available={has_hepa}",
+                f"work_schedule={work_schedule}",
+            ],
+        },
     }

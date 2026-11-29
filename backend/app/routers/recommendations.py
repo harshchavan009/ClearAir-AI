@@ -15,6 +15,7 @@ from app.models import (
     ImpactRecord,
     RecommendationAction,
     SavedRecommendation,
+    SustainableActionState,
     User,
     UserPreference,
 )
@@ -24,9 +25,15 @@ from app.schemas import (
     GenerateDailyPlanRequest,
     RecommendationActionUpdate,
     SaveRecommendationRequest,
+    SustainableActionStateRequest,
+    SustainablePlanRequest,
 )
 from app.security import sanitize_plain_text
-from app.services.recommendations import evaluate_exposure_advice, generate_daily_routine_plan
+from app.services.recommendations import (
+    evaluate_exposure_advice,
+    generate_daily_routine_plan,
+    generate_sustainable_recommendations,
+)
 from app.time_utils import iso_utc
 
 router = APIRouter(prefix="/api/recommendations", tags=["recommendations"])
@@ -458,3 +465,156 @@ async def get_exposure_advice(
         sensitivity_level=payload.sensitivity_level,
         aqi_standard=aqi_std,
     )
+
+
+def _serialize_sustainable_state(row: SustainableActionState) -> dict:
+    return {
+        "id": row.id,
+        "action_key": row.action_key,
+        "category": row.category,
+        "title": row.title,
+        "saved": row.saved,
+        "status": row.status,
+        "source_or_assumptions": row.source_or_assumptions,
+        "location_label": row.location_label,
+        "completed_at": iso_utc(row.completed_at),
+        "updated_at": iso_utc(row.updated_at),
+    }
+
+
+@router.post("/sustainable")
+async def get_sustainable_recommendations(
+    payload: SustainablePlanRequest,
+    user: Optional[User] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    if user:
+        household, aqi_std, demo_pref = _household_dict(db, user.id)
+        hp = db.scalar(select(HouseholdProfile).where(HouseholdProfile.user_id == user.id))
+        household["work_schedule"] = hp.work_schedule if hp else "standard_day"
+    else:
+        household = {
+            "sensitivity_level": "standard",
+            "has_children": False,
+            "has_older_adults": False,
+            "filtration_available": False,
+            "budget_tier": "affordable",
+            "work_schedule": "standard_day",
+            "commute_modes": ["public_transit"],
+        }
+        aqi_std = "cpcb_india"
+        demo_pref = False
+
+    use_demo = payload.demo_mode or demo_pref
+    bundle = await get_environmental_bundle(
+        payload.latitude, payload.longitude, payload.location_label, demo_mode=use_demo
+    )
+    forecast = bundle.get("forecast", []) if bundle.get("available") else []
+
+    generated = generate_sustainable_recommendations(
+        bundle,
+        forecast,
+        household=household,
+        aqi_standard=aqi_std,
+        category_filter=payload.category or "all",
+        is_stale_override=payload.is_stale_override,
+    )
+
+    saved_states: dict[str, dict] = {}
+    history: list[dict] = []
+    if user:
+        rows = db.scalars(
+            select(SustainableActionState)
+            .where(SustainableActionState.user_id == user.id)
+            .order_by(SustainableActionState.updated_at.desc())
+        ).all()
+        for r in rows:
+            serialized = _serialize_sustainable_state(r)
+            saved_states[r.action_key] = serialized
+            if r.saved or r.status in ("completed", "dismissed"):
+                history.append(serialized)
+
+    return {
+        **generated,
+        "saved_states": saved_states,
+        "history": history,
+        "is_authenticated": user is not None,
+    }
+
+
+@router.post("/sustainable/action")
+def upsert_sustainable_action_state(
+    payload: SustainableActionStateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    existing = db.scalar(
+        select(SustainableActionState).where(
+            SustainableActionState.user_id == current_user.id,
+            SustainableActionState.action_key == payload.action_key,
+        )
+    )
+    previous_status = existing.status if existing else "pending"
+    next_status = payload.status if payload.status is not None else previous_status
+    next_saved = payload.saved if payload.saved is not None else (existing.saved if existing else True)
+
+    if existing:
+        existing.title = sanitize_plain_text(payload.title, 200)
+        existing.category = payload.category
+        existing.saved = next_saved
+        existing.status = next_status
+        existing.source_or_assumptions = sanitize_plain_text(payload.source_or_assumptions, 240)
+        if payload.location_label:
+            existing.location_label = sanitize_plain_text(payload.location_label, 160)
+        if next_status == "completed" and previous_status != "completed":
+            existing.completed_at = datetime.now(timezone.utc)
+        elif next_status != "completed":
+            existing.completed_at = None
+        row = existing
+    else:
+        row = SustainableActionState(
+            user_id=current_user.id,
+            action_key=sanitize_plain_text(payload.action_key, 96),
+            category=payload.category,
+            title=sanitize_plain_text(payload.title, 200),
+            saved=next_saved,
+            status=next_status,
+            source_or_assumptions=sanitize_plain_text(payload.source_or_assumptions, 240),
+            location_label=sanitize_plain_text(payload.location_label, 160) if payload.location_label else None,
+            completed_at=datetime.now(timezone.utc) if next_status == "completed" else None,
+        )
+        db.add(row)
+
+    # Record completion in exposure/impact ledger once per transition (prevents duplicates on repeat calls)
+    if next_status == "completed" and previous_status != "completed":
+        domain = "environmental_impact" if payload.category in ("transportation", "waste") else "exposure_management"
+        db.add(
+            ImpactRecord(
+                user_id=current_user.id,
+                concept_domain=domain,
+                action_type=f"sustainable_{payload.action_key}"[:64],
+                description=sanitize_plain_text(payload.title, 240),
+                co2e_avoided_kg=0.0,
+                emission_factor_source=sanitize_plain_text(payload.source_or_assumptions, 200),
+                calculation_method=(
+                    "Completed sustainable lifestyle action (qualitative benefit tracked without inventing unmeasured CO2e figures)."
+                ),
+                uncertainty_note="Recorded qualitative sustainability action; no fabricated kg CO2e without trip-level inputs.",
+                is_demo=payload.is_demo and bool(current_user.is_demo_account),
+            )
+        )
+
+    db.commit()
+    db.refresh(row)
+
+    history_rows = db.scalars(
+        select(SustainableActionState)
+        .where(SustainableActionState.user_id == current_user.id)
+        .order_by(SustainableActionState.updated_at.desc())
+    ).all()
+    history = [
+        _serialize_sustainable_state(r)
+        for r in history_rows
+        if r.saved or r.status in ("completed", "dismissed")
+    ]
+    return {"state": _serialize_sustainable_state(row), "history": history}
