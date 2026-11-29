@@ -189,12 +189,24 @@ def report_community_item(
 
 @router.get("/notifications")
 def list_notifications(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    items = db.scalars(
+    stmt = (
         select(Notification)
         .where(Notification.user_id == current_user.id)
         .order_by(Notification.created_at.desc())
         .limit(40)
-    ).all()
+    )
+    if not current_user.is_demo_account:
+        stmt = (
+            select(Notification)
+            .where(
+                Notification.user_id == current_user.id,
+                Notification.data_kind != "demo_fixture",
+                ~Notification.title.ilike("%[DEMO]%"),
+            )
+            .order_by(Notification.created_at.desc())
+            .limit(40)
+        )
+    items = db.scalars(stmt).all()
     unread = len([n for n in items if not n.is_read])
     return {
         "unread_count": unread,

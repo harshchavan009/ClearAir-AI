@@ -33,11 +33,13 @@ function createCityBlocks(): BuildingSpec[] {
 function InversionBasin({
   hourOfDay,
   ceilingOverrideY,
+  hasInversion = false,
   isDark,
   paused,
 }: {
   hourOfDay: number;
   ceilingOverrideY?: number | null;
+  hasInversion?: boolean;
   isDark: boolean;
   paused: boolean;
 }) {
@@ -109,16 +111,18 @@ function InversionBasin({
         </group>
       ))}
 
-      {/* Warm Thermal Inversion Ceiling Layer */}
-      <mesh position={[0, ceilingY, 0]}>
-        <boxGeometry args={[9.2, 0.06, 5.8]} />
-        <meshStandardMaterial
-          color={ceilingY < 1.8 ? "#D88929" : palette.cleanAir}
-          transparent
-          opacity={ceilingY < 1.8 ? 0.34 : 0.16}
-          roughness={0.3}
-        />
-      </mesh>
+      {/* Render warm thermal inversion lid ONLY when telemetry or selected hour indicates a real cap */}
+      {hasInversion && (
+        <mesh position={[0, ceilingY, 0]}>
+          <boxGeometry args={[9.2, 0.06, 5.8]} />
+          <meshStandardMaterial
+            color="#D88929"
+            transparent
+            opacity={0.34}
+            roughness={0.3}
+          />
+        </mesh>
+      )}
 
       {/* Surface PM2.5 Plume */}
       <instancedMesh ref={meshRef} args={[undefined, undefined, 130]}>
@@ -132,11 +136,13 @@ function InversionBasin({
 export default function InversionLayerCanvas({
   hourOfDay,
   ceilingOverrideY,
+  hasInversion = false,
   isDark,
   paused,
 }: {
   hourOfDay: number;
   ceilingOverrideY?: number | null;
+  hasInversion?: boolean;
   isDark: boolean;
   paused: boolean;
 }) {
@@ -151,6 +157,7 @@ export default function InversionLayerCanvas({
       <InversionBasin
         hourOfDay={hourOfDay}
         ceilingOverrideY={ceilingOverrideY}
+        hasInversion={hasInversion}
         isDark={isDark}
         paused={paused}
       />

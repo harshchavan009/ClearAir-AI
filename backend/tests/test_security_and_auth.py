@@ -105,3 +105,7 @@ def test_demo_fixture_alerts_never_persist_for_live_account(client):
     with SessionLocal() as db:
         rows = db.scalars(select(Notification).where(Notification.user_id == user_id)).all()
         assert len(rows) == 0
+
+    notifs = client.get("/api/notifications", headers={"Authorization": f"Bearer {token_u}"}).json()
+    assert "[DEMO]" not in str(notifs)
+    assert "demo_fixture" not in str(notifs)

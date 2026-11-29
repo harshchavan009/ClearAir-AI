@@ -275,11 +275,18 @@ export function RadialAqiInstrument({
                   <div className="ltr-num mt-0.5 text-sm font-semibold tabular-nums">
                     {observation?.pollutants.pm25.value ?? tCommon("notAvailable")} µg/m³
                   </div>
-                  {typeof block.sub_indices?.pm25?.concentration === "number" && (
+                  {!isEpa && typeof block.sub_indices?.pm25?.concentration === "number" && (
                     <div className="ltr-num mt-0.5 text-[10px] text-[var(--text-secondary)] tabular-nums">
                       {tRadial("window24hBasis", {
                         val: block.sub_indices.pm25.concentration.toFixed(1),
                       })}
+                    </div>
+                  )}
+                  {isEpa && block.averaging_window_basis && (
+                    <div className="ltr-num mt-0.5 text-[10px] text-[var(--text-secondary)] tabular-nums">
+                      {typeof block.sub_indices?.pm25?.concentration_converted === "number"
+                        ? `Basis: ${block.sub_indices.pm25.averaging_basis || "NowCast"} (${block.sub_indices.pm25.concentration_converted} µg/m³)`
+                        : block.averaging_window_basis}
                     </div>
                   )}
                 </div>

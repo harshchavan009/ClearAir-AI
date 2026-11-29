@@ -28,6 +28,7 @@ from app.services.aqi_engine import (
     categorize_us_aqi_value,
     compute_cpcb_aqi,
     compute_us_epa_aqi,
+    compute_us_epa_nowcast_pm25,
     evaluate_who_exceedances,
 )
 
@@ -130,7 +131,11 @@ def _serialize_observation(obs: NormalizedObservation, history: list[NormalizedF
         )
     # Also compute a strictly labeled CPCB-scale equivalent for modeled hourly data or demo fixtures.
     cpcb_indicative = compute_cpcb_aqi(rolling, averaging_eligible=True)
-    us_epa = compute_us_epa_aqi(current_pollutants)
+    nowcast_pm25 = compute_us_epa_nowcast_pm25(
+        [p.pm25_ugm3 for p in sorted(history, key=lambda pt: pt.forecast_for)]
+        + ([obs.pm25_ugm3] if obs.pm25_ugm3 is not None else [])
+    )
+    us_epa = compute_us_epa_aqi(current_pollutants, nowcast_pm25=nowcast_pm25)
     who_exceedances = evaluate_who_exceedances(current_pollutants)
     freshness = evaluate_freshness(obs.observed_at, stale_threshold_minutes=stale_minutes)
 
@@ -190,7 +195,11 @@ def _serialize_observation(obs: NormalizedObservation, history: list[NormalizedF
             },
             "us_epa": {
                 **us_epa,
-                "averaging_window_basis": "1-hour current snapshot mapped on US EPA May 2024 breakpoints",
+                "averaging_window_basis": (
+                    "12-hour NowCast PM2.5 + 1-hour gases (US EPA 2024 breakpoints)"
+                    if nowcast_pm25 is not None
+                    else "1-hour instantaneous snapshot (US EPA May 2024 breakpoints)"
+                ),
                 "label": us_epa_label,
             },
             "provider_reported": {

@@ -103,7 +103,18 @@ export interface AqiBlock {
     requirement: string;
   };
   label?: string;
-  sub_indices?: Record<string, { sub_index: number; category: string; concentration?: number; unit: string; averaging_period?: string }>;
+  sub_indices?: Record<
+    string,
+    {
+      sub_index: number;
+      category: string;
+      concentration?: number;
+      concentration_converted?: number;
+      averaging_basis?: string;
+      unit: string;
+      averaging_period?: string;
+    }
+  >;
 }
 
 export interface WhoExceedance {

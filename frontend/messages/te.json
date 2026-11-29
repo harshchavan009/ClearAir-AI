@@ -269,7 +269,8 @@
     "todayWord": "Today",
     "tomorrowWord": "Tomorrow",
     "fireHotspotsTitle": "Satellite Fire Hotspots",
-    "connectFirmsTitle": "Connect NASA FIRMS hotspots"
+    "connectFirmsTitle": "Connect NASA FIRMS hotspots",
+    "fireHotspotNotEnabled": "Fire hotspot layer is not enabled"
   },
   "airQuality": {
     "title": "స్మార్ట్ గాలి నాణ్యత & 3D మ్యాప్",
@@ -322,7 +323,8 @@
     "emptyPlan": "No daily plan generated yet. Click Generate Updated Plan above.",
     "evidenceLabel": "Evidence",
     "alternativeLabel": "Alternative",
-    "undoBtn": "Undo"
+    "undoBtn": "Undo",
+    "emptySaved": "No saved actions yet. Click Save on any step below to bookmark it."
   },
   "exposure": {
     "title": "స్మార్ట్ ఎక్స్‌పోజర్ సలహాదారు",
@@ -584,7 +586,8 @@
     "configuredLabel": "Configured",
     "latencyLabel": "Probe Latency",
     "passiveProbe": "Awaiting key",
-    "lastFetch": "Last Success"
+    "lastFetch": "Last Success",
+    "awaitingServerKey": "API key not configured in server environment"
   },
   "aqiBands": {
     "good": "మంచిది",

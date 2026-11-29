@@ -344,6 +344,16 @@ export function AppProvider({
         extended_preferences?: ExtendedPreferenceInfo;
         saved_locations: SavedLocationItem[];
       }>("/api/profile");
+      if (
+        (data.user?.is_demo_account || data.user?.email?.endsWith("@demo.clearair.local")) &&
+        typeof window !== "undefined" &&
+        window.localStorage.getItem("clearair_demo_opt_in") !== "1"
+      ) {
+        setStoredToken(null);
+        setUser(null);
+        setHousehold(null);
+        return;
+      }
       setUser(data.user);
       setHousehold(data.household);
 

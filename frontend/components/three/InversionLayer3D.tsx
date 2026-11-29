@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Radio, Sun, Sunrise, Sunset } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -30,7 +30,13 @@ export function InversionLayer3D({ liveBoundary }: { liveBoundary?: LiveBoundary
   const tScenes = useTranslations("scenes");
   const hasLiveBlh = typeof liveBoundary?.boundary_layer_height_m === "number";
   const [useLiveTelemetry, setUseLiveTelemetry] = useState(true);
-  const [hourOfDay, setHourOfDay] = useState(7);
+  const [hourOfDay, setHourOfDay] = useState(12);
+
+  useEffect(() => {
+    Promise.resolve().then(() => {
+      setHourOfDay(new Date().getHours());
+    });
+  }, []);
 
   const isLiveActive = hasLiveBlh && useLiveTelemetry;
   const liveBlhMeters = liveBoundary?.boundary_layer_height_m ?? null;
@@ -41,13 +47,24 @@ export function InversionLayer3D({ liveBoundary }: { liveBoundary?: LiveBoundary
       ? Math.min(3.35, Math.max(0.95, 0.95 + (liveBlhMeters / 1600) * 2.4))
       : null;
 
+  // Only show a thermal inversion trap cap when actual telemetry indicates an inversion (delta >= -2 C or shallow BLH <= 280 m)
+  // or when scrubbing an illustrative early-morning / late-night hour.
+  const hasInversion = isLiveActive
+    ? Boolean(
+        (liveBoundary?.inversion_risk && liveBoundary.inversion_risk !== "low") ||
+          (liveBlhMeters !== null && liveBlhMeters <= 280)
+      )
+    : hourOfDay < 9 || hourOfDay >= 20;
+
   const phaseLabel = isLiveActive
-    ? tScenes("liveBoundaryActive", { meters: Math.round(liveBlhMeters || 0) })
+    ? `${tScenes("liveBoundaryActive", { meters: Math.round(liveBlhMeters || 0) })} · ${
+        hasInversion ? "Thermal inversion trap detected" : "Convective dispersion active (no inversion trap)"
+      }`
     : hourOfDay < 10
-      ? tScenes("inversionMorning")
+      ? `${tScenes("inversionMorning")} (Illustrative hour model)`
       : hourOfDay <= 17
-        ? tScenes("inversionAfternoon")
-        : tScenes("inversionNight");
+        ? `${tScenes("inversionAfternoon")} (Illustrative hour model)`
+        : `${tScenes("inversionNight")} (Illustrative hour model)`;
 
   const solarHeight = isLiveActive && liveBlhMeters !== null
     ? 22 + Math.min(72, (liveBlhMeters / 1500) * 72)
@@ -85,7 +102,7 @@ export function InversionLayer3D({ liveBoundary }: { liveBoundary?: LiveBoundary
         caption={isLiveActive ? tScenes("liveBoundaryBadge") : `${String(hourOfDay).padStart(2, "0")}:00`}
         textEquivalent={phaseLabel}
         legendItems={[
-          { color: "#B7791F", label: tScenes("warmCap") },
+          ...(hasInversion ? [{ color: "#B7791F", label: tScenes("warmCap") }] : []),
           { color: "#B94740", label: tScenes("trappedPm") },
           { color: "#1F5F8B", label: tScenes("dispersedAir") },
         ]}
@@ -123,6 +140,7 @@ export function InversionLayer3D({ liveBoundary }: { liveBoundary?: LiveBoundary
           <InversionLayerCanvas
             hourOfDay={hourOfDay}
             ceilingOverrideY={ceilingOverrideY}
+            hasInversion={hasInversion}
             isDark={isDark}
             paused={paused}
           />

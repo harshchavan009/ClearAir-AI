@@ -263,9 +263,11 @@ function SettingsForm({
                     <option value="clear-sky">{tSet("paletteClearSky")}</option>
                     <option value="ember">{tSet("paletteEmber")}</option>
                   </Select>
-                  <Link href="/dev/palette" className="mt-1 inline-block text-[11px] text-[var(--accent)] underline">
-                    {tSet("previewPaletteLink")}
-                  </Link>
+                  {process.env.NODE_ENV !== "production" && (
+                    <Link href="/dev/palette" className="mt-1 inline-block text-[11px] text-[var(--accent)] underline">
+                      {tSet("previewPaletteLink")}
+                    </Link>
+                  )}
                 </div>
               </div>
 

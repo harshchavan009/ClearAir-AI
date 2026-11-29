@@ -47,7 +47,9 @@ interface DailyPlan {
   aqi_category: string | null;
   data_kind: string;
   source_label: string;
+  pm25_ugm3?: number | null;
   observed_at: string;
+  created_at?: string | null;
   summary: string;
   summary_key?: string;
   summary_i18n?: { key: string; params: Record<string, string | number> };
@@ -104,6 +106,17 @@ export default function DailyPlannerPage() {
     if (pts.length === 0) return null;
     const best = pts.reduce((a, b) => ((b.pm25_ugm3 ?? 9999) < (a.pm25_ugm3 ?? 9999) ? b : a));
     const endIso = new Date(new Date(best.timestamp).getTime() + 60 * 60 * 1000).toISOString();
+    const pm = best.pm25_ugm3 ?? 0;
+    const bandNote =
+      pm > 120
+        ? "Very Poor (keep exertion indoors)"
+        : pm > 90
+          ? "Still Poor (keep trips brief)"
+          : pm > 60
+            ? "Moderately Polluted (limit vigorous effort)"
+            : pm > 30
+              ? "Satisfactory (monitor comfort)"
+              : "Good";
     return {
       id: `${activeLocation.city}-${best.timestamp}`,
       title: tPlan("bestWindowChip", { pm25: String(best.pm25_ugm3 ?? "--") }),
@@ -111,7 +124,7 @@ export default function DailyPlannerPage() {
       startIso: best.timestamp,
       endIso,
       projectedAqi: best.cpcb_indicative_aqi ?? null,
-      note: `${activeLocation.city} · ${best.pm25_ugm3} µg/m³ PM2.5`,
+      note: `${activeLocation.city} · ${best.pm25_ugm3} µg/m³ PM2.5 · ${bandNote}`,
     };
   }, [envBundle, activeLocation, tPlan]);
 
@@ -124,12 +137,12 @@ export default function DailyPlannerPage() {
         const params = plan.summary_i18n?.params || {
           source: plan.source_label || "Open-Meteo",
           aqiCategory: plan.aqi_category || "Moderate",
-          pm25: String(envBundle?.current?.pollutants?.pm25?.value ?? "--"),
+          pm25: plan.pm25_ugm3 !== null && plan.pm25_ugm3 !== undefined ? String(plan.pm25_ugm3) : "--",
         };
         return tServer(`planSummary.${risk}` as Parameters<typeof tServer>[0], {
           source: String(params.source ?? "Open-Meteo"),
           aqiCategory: String(params.aqiCategory ?? plan.aqi_category ?? ""),
-          pm25: String(params.pm25 ?? envBundle?.current?.pollutants?.pm25?.value ?? "--"),
+          pm25: String(params.pm25 ?? (plan.pm25_ugm3 !== null && plan.pm25_ugm3 !== undefined ? plan.pm25_ugm3 : "--")),
         });
       }
       return plan.summary;
@@ -237,7 +250,11 @@ export default function DailyPlannerPage() {
         setHistory(dailyRes.history || []);
         setSavedList(savedRes.saved || []);
         const wantGen = typeof window !== "undefined" && window.location.search.includes("generate=1");
-        if ((!dailyRes.latest || wantGen) && active) {
+        const stalePlan =
+          !dailyRes.latest ||
+          dailyRes.latest.location_label !== activeLocation.name ||
+          (Date.now() - new Date(dailyRes.latest.created_at || dailyRes.latest.observed_at).getTime()) > 90 * 60 * 1000;
+        if ((stalePlan || wantGen) && active) {
           setLatest(dailyRes.latest);
           setInitialLoading(false);
           try {
@@ -431,9 +448,12 @@ export default function DailyPlannerPage() {
                       {latest.aqi_category} ({latest.aqi_value ?? tCommon("notAvailable")})
                     </span>
                   </div>
-                  <span className="ltr-num font-mono text-xs text-[var(--text-secondary)]">
-                    {formatLocalTime(latest.observed_at, preferences.language, localDigits)}
-                  </span>
+                  <div className="ltr-num font-mono text-[11px] text-[var(--text-secondary)] text-end">
+                    <div>Reading: {formatLocalTime(latest.observed_at, preferences.language, localDigits)}</div>
+                    {latest.created_at && (
+                      <div>Generated: {formatLocalTime(latest.created_at, preferences.language, localDigits)}</div>
+                    )}
+                  </div>
                 </div>
                 <p className="text-sm leading-relaxed text-[var(--text-primary)]">{resolvePlanSummary(latest)}</p>
               </Card>
@@ -573,7 +593,9 @@ export default function DailyPlannerPage() {
           <Card elevation="base" className="p-5 space-y-3">
             <h2 className="text-sm font-semibold">{tPlan("savedRecs", { count: savedList.length })}</h2>
             {savedList.length === 0 ? (
-              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{tPlan("emptyPlan")}</p>
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                {tPlan("emptySaved")}
+              </p>
             ) : (
               <ul className="space-y-2 text-xs">
                 {savedList.map((s) => (

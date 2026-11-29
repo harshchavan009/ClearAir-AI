@@ -470,7 +470,14 @@ export default function DashboardOverviewPage() {
                     {formatCompactWindowTime(best.timestamp, preferences.language, localDigits, tDash("todayWord"), tDash("tomorrowWord"))}
                   </div>
                   <div className="ltr-num text-[11px] text-[var(--text-secondary)]">
-                    {best.pm25_ugm3} µg/m³ PM2.5
+                    {best.pm25_ugm3} µg/m³ PM2.5 ·{" "}
+                    {(best.pm25_ugm3 ?? 0) > 90
+                      ? "Still Poor (keep outdoor exposure brief)"
+                      : (best.pm25_ugm3 ?? 0) > 60
+                        ? "Moderately Polluted (limit vigorous effort)"
+                        : (best.pm25_ugm3 ?? 0) > 30
+                          ? "Satisfactory (monitor comfort)"
+                          : "Good"}
                   </div>
                 </>
               ) : (
@@ -492,7 +499,7 @@ export default function DashboardOverviewPage() {
               <>
                 <div className="text-sm font-medium text-[var(--text-primary)]">{tDash("connectFirmsTitle")}</div>
                 <Link href="/status" className="text-[11px] text-[var(--accent)] underline">
-                  FIRMS_MAP_KEY
+                  {tDash("fireHotspotNotEnabled")}
                 </Link>
               </>
             )}

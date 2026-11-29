@@ -83,3 +83,25 @@ def test_cpcb_349_worked_example_and_averaging_window():
     # Compare against instant 197.4 ug/m3: 301 + (99/130) * (197.4 - 120) = 360 ("Very Poor")
     res_1h = compute_cpcb_aqi({"pm25": 197.4, "pm10": 198.4, "no2": 71.0}, averaging_eligible=True)
     assert res_1h["aqi"] == 360
+
+
+def test_us_epa_nowcast_pm25_and_basis_label():
+    from app.services.aqi_engine import compute_us_epa_nowcast_pm25
+
+    # Steady 12-hour series at 30.0 ug/m3 => w* = 1.0 => NowCast == 30.0 ug/m3
+    steady = [30.0] * 12
+    assert compute_us_epa_nowcast_pm25(steady) == 30.0
+
+    # Spike in recent hours downweights older clean hours via w* clamped >= 0.5
+    spike_series = [20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 40.0, 60.0, 80.0, 100.0]
+    nowcast_val = compute_us_epa_nowcast_pm25(spike_series)
+    assert nowcast_val is not None and 70.0 < nowcast_val <= 100.0
+
+    res_nc = compute_us_epa_aqi({"pm25": 100.0}, nowcast_pm25=nowcast_val)
+    assert res_nc["pm25_averaging_basis"] == "12h NowCast"
+    assert res_nc["sub_indices"]["pm25"]["averaging_basis"] == "12h NowCast"
+
+    # Insufficient trailing hours refuses NowCast and labels 1h instantaneous explicitly
+    assert compute_us_epa_nowcast_pm25([None, None, 25.0]) is None
+    res_inst = compute_us_epa_aqi({"pm25": 100.0}, nowcast_pm25=None)
+    assert res_inst["pm25_averaging_basis"] == "1h instantaneous"

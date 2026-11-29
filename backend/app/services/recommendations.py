@@ -13,6 +13,14 @@ from datetime import datetime, timezone
 from typing import Any, Optional
 
 
+def _band_bucket_from_risk(risk: str) -> str:
+    if risk == "low":
+        return "good_satisfactory"
+    if risk == "moderate":
+        return "moderate"
+    return "poor_or_worse"
+
+
 def _determine_risk_tier(
     pm25: Optional[float],
     aqi_value: Optional[int],
@@ -22,32 +30,58 @@ def _determine_risk_tier(
     has_older_adults: bool,
 ) -> str:
     vulnerable = sensitivity_level in ("elevated", "high") or has_children or has_older_adults
+    rank = {"unavailable": 0, "low": 1, "moderate": 2, "poor_or_moderate_elevated": 3, "severe_or_very_poor": 4}
+    pm_tier = "unavailable"
     if pm25 is not None:
         if pm25 >= 120 or (vulnerable and pm25 >= 90):
-            return "severe_or_very_poor"
-        if pm25 >= 60 or (vulnerable and pm25 >= 40):
-            return "poor_or_moderate_elevated"
-        if pm25 >= 25:
-            return "moderate"
-        return "low"
+            pm_tier = "severe_or_very_poor"
+        elif pm25 >= 60 or (vulnerable and pm25 >= 40):
+            pm_tier = "poor_or_moderate_elevated"
+        elif pm25 >= 25:
+            pm_tier = "moderate"
+        else:
+            pm_tier = "low"
+
+    aqi_tier = "unavailable"
     if aqi_value is not None:
         if aqi_standard == "cpcb_india":
-            if aqi_value >= 301:
-                return "severe_or_very_poor"
-            if aqi_value >= 201 or (vulnerable and aqi_value >= 120):
-                return "poor_or_moderate_elevated"
-            if aqi_value >= 101:
-                return "moderate"
-            return "low"
+            if aqi_value >= 301 or (vulnerable and aqi_value >= 251):
+                aqi_tier = "severe_or_very_poor"
+            elif aqi_value >= 201 or (vulnerable and aqi_value >= 120):
+                aqi_tier = "poor_or_moderate_elevated"
+            elif aqi_value >= 101:
+                aqi_tier = "moderate"
+            else:
+                aqi_tier = "low"
         else:
-            if aqi_value >= 201:
-                return "severe_or_very_poor"
-            if aqi_value >= 151 or (vulnerable and aqi_value >= 101):
-                return "poor_or_moderate_elevated"
-            if aqi_value >= 51:
-                return "moderate"
-            return "low"
-    return "unavailable"
+            if aqi_value >= 201 or (vulnerable and aqi_value >= 175):
+                aqi_tier = "severe_or_very_poor"
+            elif aqi_value >= 151 or (vulnerable and aqi_value >= 101):
+                aqi_tier = "poor_or_moderate_elevated"
+            elif aqi_value >= 51:
+                aqi_tier = "moderate"
+            else:
+                aqi_tier = "low"
+
+    # Never downgrade below the active standard's AQI severity OR current PM2.5 risk
+    return pm_tier if rank[pm_tier] >= rank[aqi_tier] else aqi_tier
+
+
+def _matrix_cell_verdict(row_kind: str, bucket: str, sensitivity_level: str) -> tuple[str, str]:
+    """Single source of truth mapping (activity_group, aqi_bucket, sensitivity) -> (verdict_key, short_label)."""
+    vulnerable = sensitivity_level in ("elevated", "high")
+    if row_kind == "vigorous":
+        if bucket == "good_satisfactory":
+            return ("favorable", "Normal schedule")
+        if bucket == "moderate":
+            return ("reduce_intensity" if vulnerable else "manageable_traffic", "Cap effort / avoid traffic" if vulnerable else "Monitor & avoid traffic")
+        return ("modify_indoors", "Move indoors")
+    # light walking / daily transit
+    if bucket == "good_satisfactory":
+        return ("favorable", "All durations ok")
+    if bucket == "moderate":
+        return ("proceed_precautions" if vulnerable else "manageable_traffic", "Carry fitted mask" if vulnerable else "Avoid main roads")
+    return ("proceed_precautions" if not vulnerable else "modify_indoors", "Under 20 min with N95" if not vulnerable else "Limit outdoor trips")
 
 
 def generate_daily_routine_plan(
@@ -251,6 +285,7 @@ def generate_daily_routine_plan(
         "risk_tier": risk,
         "data_kind": observation.get("data_kind"),
         "source_label": source_summary,
+        "pm25_ugm3": pm25,
         "observed_at": observed_at,
         "is_demo": bool(observation.get("is_demo", False)),
         "summary": summary,
@@ -288,9 +323,12 @@ def evaluate_exposure_advice(
     aqi_val = idx_block.get("aqi")
     aqi_cat = idx_block.get("category") or "Unavailable"
 
-    high_exertion = activity in ("outdoor_exercise", "cycling", "childrens_play")
+    high_exertion = activity in ("outdoor_exercise", "cycling", "childrens_play", "outdoor_work")
     long_duration = duration_minutes >= 45
     risk = _determine_risk_tier(pm25, aqi_val, aqi_standard, sensitivity_level, activity == "childrens_play", False)
+    active_bucket = _band_bucket_from_risk(risk)
+    row_kind = "vigorous" if high_exertion else "light"
+    matrix_verdict_key, matrix_cell_text = _matrix_cell_verdict(row_kind, active_bucket, sensitivity_level)
 
     activity_labels = {
         "outdoor_exercise": "Outdoor Exercise / Running",
@@ -302,40 +340,40 @@ def evaluate_exposure_advice(
         "outdoor_work": "Outdoor Work",
     }
 
-    if risk == "severe_or_very_poor":
+    # Single source of truth: active row + band determines verdict so verdict & matrix NEVER contradict.
+    if risk == "severe_or_very_poor" or matrix_verdict_key == "modify_indoors":
         verdict_key = "modify_indoors"
         verdict = "Modify or Move Indoors"
         recommendation = (
-            f"For {activity_labels.get(activity, activity)} ({duration_minutes} min), current conditions indicate elevated particulate levels"
-            + (f" (PM2.5 {pm25} ug/m3)" if pm25 is not None else "")
-            + ". Moving strenuous activity indoors or shortening outdoor time substantially lowers cumulative dose."
+            f"For {activity_labels.get(activity, activity)} ({duration_minutes} min), current conditions ({aqi_cat}"
+            + (f", PM2.5 {pm25} ug/m3" if pm25 is not None else "")
+            + ") require moving vigorous activity indoors or shortening any unavoidable trip."
         )
-        alternative = "Replace with an indoor workout/play session or postpone until modeled dispersion improves."
-    elif risk == "poor_or_moderate_elevated":
-        if high_exertion or long_duration:
-            verdict_key = "reduce_intensity"
-            verdict = "Reduce Intensity and Duration"
-            recommendation = (
-                f"{activity_labels.get(activity, activity)} for {duration_minutes} minutes increases breathing rate during elevated pollution ({aqi_cat}). "
-                "Shorten duration under 25 to 30 minutes, lower intensity, and avoid roadside corridors."
-            )
-            alternative = "Substitute low-exertion indoor mobility or wait for the midday dispersion trough."
-        else:
-            verdict_key = "proceed_precautions"
-            verdict = "Proceed Briefly with Precautions"
-            recommendation = (
-                f"Short {activity_labels.get(activity, activity)} ({duration_minutes} min) carries lower dose than vigorous sport, "
-                "though sensitive individuals should carry a properly fitted respirator and take shaded, low-traffic paths."
-            )
-            alternative = "Use enclosed public transport if symptoms like throat irritation appear."
-    elif risk == "moderate":
+        alternative = "Replace with an indoor session or wait until air quality improves below Poor thresholds."
+    elif matrix_verdict_key == "reduce_intensity" or (risk == "poor_or_moderate_elevated" and (high_exertion or long_duration)):
+        verdict_key = "reduce_intensity"
+        verdict = "Reduce Intensity and Duration"
+        recommendation = (
+            f"{activity_labels.get(activity, activity)} for {duration_minutes} minutes increases breathing rate during elevated pollution ({aqi_cat}). "
+            "Shorten outdoor duration under 25 minutes and avoid roadside traffic corridors."
+        )
+        alternative = "Substitute low-exertion indoor mobility or delay until midday dispersion."
+    elif matrix_verdict_key == "proceed_precautions":
+        verdict_key = "proceed_precautions"
+        verdict = "Proceed Briefly with Precautions"
+        recommendation = (
+            f"Brief {activity_labels.get(activity, activity)} ({duration_minutes} min) aligns with reduced-duration limits; "
+            "keep effort low, stay under 20 minutes at Poor air, and wear a fitted respirator if sensitive."
+        )
+        alternative = "Switch to indoor or enclosed transit if respiratory discomfort starts."
+    elif matrix_verdict_key == "manageable_traffic":
         verdict_key = "manageable_traffic"
         verdict = "Generally Manageable with Traffic Awareness"
         recommendation = (
             f"Current readings ({aqi_cat}) allow {activity_labels.get(activity, activity)} for most individuals. "
-            "Sensitive groups should monitor comfort during durations over 45 minutes and stay clear of congested roads."
+            "Stay clear of congested arterial roads and watch comfort above 45 minutes."
         )
-        alternative = "Move activity to parks set back from vehicle lanes."
+        alternative = "Shift routes to parks set back from vehicle lanes."
     else:
         verdict_key = "favorable"
         verdict = "Favorable Current Conditions"
@@ -344,11 +382,34 @@ def evaluate_exposure_advice(
         )
         alternative = "Re-check updated readings later in the day if wind speed drops sharply."
 
+    activity_matrix = [
+        {
+            "row_key": "vigorous",
+            "label": "Vigorous Sport / Running",
+            "good_satisfactory": _matrix_cell_verdict("vigorous", "good_satisfactory", sensitivity_level)[1],
+            "moderate": _matrix_cell_verdict("vigorous", "moderate", sensitivity_level)[1],
+            "poor_or_worse": _matrix_cell_verdict("vigorous", "poor_or_worse", sensitivity_level)[1],
+            "active_bucket": active_bucket if high_exertion else None,
+        },
+        {
+            "row_key": "light",
+            "label": "Light Walk / Transit",
+            "good_satisfactory": _matrix_cell_verdict("light", "good_satisfactory", sensitivity_level)[1],
+            "moderate": _matrix_cell_verdict("light", "moderate", sensitivity_level)[1],
+            "poor_or_worse": _matrix_cell_verdict("light", "poor_or_worse", sensitivity_level)[1],
+            "active_bucket": active_bucket if not high_exertion else None,
+        },
+    ]
+
     return {
         "activity": activity,
         "activity_label": activity_labels.get(activity, activity),
         "duration_minutes": duration_minutes,
         "sensitivity_level": sensitivity_level,
+        "risk_tier": risk,
+        "active_matrix_bucket": active_bucket,
+        "active_matrix_cell": matrix_cell_text,
+        "activity_matrix": activity_matrix,
         "verdict_key": verdict_key,
         "verdict": verdict,
         "recommendation": recommendation,

@@ -95,8 +95,15 @@ def _infer_plan_risk_key(summary: str) -> str:
     return "low"
 
 
+def _extract_pm25_from_summary(summary: str) -> str:
+    import re
+    m = re.search(r"PM2\.5\s+([\d.]+)", summary or "")
+    return m.group(1) if m else "--"
+
+
 def _serialize_plan(plan: DailyRecommendation) -> dict:
     risk_key = _infer_plan_risk_key(plan.summary)
+    pm25_str = _extract_pm25_from_summary(plan.summary)
     return {
         "id": plan.id,
         "location_label": plan.location_label,
@@ -106,9 +113,18 @@ def _serialize_plan(plan: DailyRecommendation) -> dict:
         "aqi_category": plan.aqi_category,
         "data_kind": plan.data_kind,
         "source_label": plan.source_label,
+        "pm25_ugm3": float(pm25_str) if pm25_str != "--" else None,
         "observed_at": iso_utc(plan.observed_at),
         "summary": plan.summary,
         "summary_key": f"serverKeys.planSummary.{risk_key}",
+        "summary_i18n": {
+            "key": f"serverKeys.planSummary.{risk_key}",
+            "params": {
+                "source": plan.source_label,
+                "aqiCategory": plan.aqi_category or "Unknown",
+                "pm25": pm25_str,
+            },
+        },
         "created_at": iso_utc(plan.created_at),
         "actions": [
             {
@@ -181,6 +197,7 @@ async def generate_daily_plan(
                 "aqi_category": plan_data["aqi_category"],
                 "data_kind": plan_data["data_kind"],
                 "source_label": plan_data["source_label"],
+                "pm25_ugm3": pm25_cur,
                 "observed_at": iso_utc(observed_dt),
                 "summary": plan_data["summary"].replace("modeled_forecast", "model estimate"),
                 "summary_key": f"serverKeys.planSummary.{risk_key}",
@@ -259,12 +276,23 @@ async def generate_daily_plan(
 
 @router.get("/daily")
 def get_daily_plans(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    plans = db.scalars(
+    stmt = (
         select(DailyRecommendation)
         .where(DailyRecommendation.user_id == current_user.id)
         .order_by(DailyRecommendation.created_at.desc())
         .limit(10)
-    ).all()
+    )
+    if not current_user.is_demo_account:
+        stmt = (
+            select(DailyRecommendation)
+            .where(
+                DailyRecommendation.user_id == current_user.id,
+                DailyRecommendation.data_kind != "demo_fixture",
+            )
+            .order_by(DailyRecommendation.created_at.desc())
+            .limit(10)
+        )
+    plans = db.scalars(stmt).all()
     return {
         "latest": _serialize_plan(plans[0]) if plans else None,
         "history": [_serialize_plan(p) for p in plans],
@@ -322,6 +350,24 @@ def save_recommendation(
         action = db.get(RecommendationAction, payload.action_id)
         if not action or action.user_id != current_user.id:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Referenced action not found.")
+        existing = db.scalar(
+            select(SavedRecommendation).where(
+                SavedRecommendation.user_id == current_user.id,
+                SavedRecommendation.action_id == payload.action_id,
+            )
+        )
+        if existing:
+            return {
+                "saved_recommendation": {
+                    "id": existing.id,
+                    "action_id": existing.action_id,
+                    "title": existing.title,
+                    "category": existing.category,
+                    "notes": existing.notes,
+                    "evidence_source": existing.evidence_source,
+                    "saved_at": iso_utc(existing.saved_at),
+                }
+            }
 
     saved = SavedRecommendation(
         user_id=current_user.id,

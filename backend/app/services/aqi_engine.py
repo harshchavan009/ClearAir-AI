@@ -303,14 +303,59 @@ def compute_cpcb_aqi(
     }
 
 
-def compute_us_epa_aqi(pollutants: dict[str, Optional[float]]) -> dict[str, Any]:
-    """Compute US EPA 2024 AQI from standard concentrations (ug/m3, CO in mg/m3)."""
+def compute_us_epa_nowcast_pm25(hourly_pm25_oldest_to_newest: list[Optional[float]]) -> Optional[float]:
+    """Compute US EPA NowCast PM2.5 concentration from trailing up to 12 hourly readings.
+
+    Uses the documented US EPA scaled-rate-of-change weight factor clamped to [0.5, 1.0].
+    Requires at least 2 valid values among the most recent 3 hours to produce NowCast.
+    """
+    recent = [v for v in hourly_pm25_oldest_to_newest[-12:]]
+    if not recent:
+        return None
+    most_recent_3 = [v for v in recent[-3:] if v is not None and not math.isnan(float(v)) and float(v) >= 0.0]
+    if len(most_recent_3) < 2:
+        return None
+
+    valid_vals = [float(v) for v in recent if v is not None and not math.isnan(float(v)) and float(v) >= 0.0]
+    if len(valid_vals) < 3:
+        return None
+
+    c_max = max(valid_vals)
+    c_min = min(valid_vals)
+    if c_max <= 0:
+        return 0.0
+    rate = (c_max - c_min) / c_max
+    w_star = max(0.5, 1.0 - rate)
+
+    num = 0.0
+    den = 0.0
+    # Reversed so i = 0 corresponds to the most recent hour
+    for i, val in enumerate(reversed(recent)):
+        if val is None or math.isnan(float(val)) or float(val) < 0.0:
+            continue
+        weight = w_star ** i
+        num += weight * float(val)
+        den += weight
+    if den <= 0:
+        return None
+    return round(num / den, 1)
+
+
+def compute_us_epa_aqi(
+    pollutants: dict[str, Optional[float]],
+    nowcast_pm25: Optional[float] = None,
+) -> dict[str, Any]:
+    """Compute US EPA 2024 AQI from standard concentrations (ug/m3, CO in mg/m3).
+
+    When nowcast_pm25 is provided from trailing 12h hourly history, PM2.5 sub-index uses NowCast;
+    otherwise it falls back to the 1-hour concentration and records that basis explicitly.
+    """
     sub_indices: dict[str, dict[str, Any]] = {}
     max_aqi = -1
     dominant: Optional[str] = None
     dominant_band: Optional[BreakpointBand] = None
 
-    def _eval(key: str, band_key: str, conc: float, unit_label: str) -> None:
+    def _eval(key: str, band_key: str, conc: float, unit_label: str, basis: str) -> None:
         nonlocal max_aqi, dominant, dominant_band
         idx, band = _interpolate_band(conc, US_EPA_BREAKPOINTS[band_key])
         sub_indices[key] = {
@@ -318,45 +363,48 @@ def compute_us_epa_aqi(pollutants: dict[str, Optional[float]]) -> dict[str, Any]
             "category": band.category,
             "concentration_converted": conc,
             "unit": unit_label,
+            "averaging_basis": basis,
         }
         if idx > max_aqi:
             max_aqi = idx
             dominant = key
             dominant_band = band
 
-    pm25 = pollutants.get("pm25")
-    if pm25 is not None and pm25 >= 0:
-        _eval("pm25", "pm25", _truncate(float(pm25), 1), "ug/m3")
+    pm25_input = nowcast_pm25 if nowcast_pm25 is not None else pollutants.get("pm25")
+    pm25_basis = "12h NowCast" if nowcast_pm25 is not None else "1h instantaneous"
+    if pm25_input is not None and pm25_input >= 0:
+        _eval("pm25", "pm25", _truncate(float(pm25_input), 1), "ug/m3", pm25_basis)
 
     pm10 = pollutants.get("pm10")
     if pm10 is not None and pm10 >= 0:
-        _eval("pm10", "pm10", float(int(float(pm10))), "ug/m3")
+        _eval("pm10", "pm10", float(int(float(pm10))), "ug/m3", "24h / 1h snapshot")
 
     o3 = pollutants.get("o3")
     if o3 is not None and o3 >= 0:
         o3_ppm = _truncate((float(o3) * 24.45 / MOLECULAR_WEIGHTS["o3"]) / 1000.0, 3)
         if o3_ppm <= 0.200:
-            _eval("o3", "o3_ppm", o3_ppm, "ppm")
+            _eval("o3", "o3_ppm", o3_ppm, "ppm", "8h / 1h snapshot")
 
     co = pollutants.get("co")
     if co is not None and co >= 0:
         co_ppm = _truncate((float(co) * 1000.0 * 24.45 / MOLECULAR_WEIGHTS["co"]) / 1000.0, 1)
-        _eval("co", "co_ppm", co_ppm, "ppm")
+        _eval("co", "co_ppm", co_ppm, "ppm", "8h / 1h snapshot")
 
     so2 = pollutants.get("so2")
     if so2 is not None and so2 >= 0:
         so2_ppb = float(int(float(so2) * 24.45 / MOLECULAR_WEIGHTS["so2"]))
-        _eval("so2", "so2_ppb", so2_ppb, "ppb")
+        _eval("so2", "so2_ppb", so2_ppb, "ppb", "1h")
 
     no2 = pollutants.get("no2")
     if no2 is not None and no2 >= 0:
         no2_ppb = float(int(float(no2) * 24.45 / MOLECULAR_WEIGHTS["no2"]))
-        _eval("no2", "no2_ppb", no2_ppb, "ppb")
+        _eval("no2", "no2_ppb", no2_ppb, "ppb", "1h")
 
     if not sub_indices:
         return {
             "eligible": False,
             "methodology": "US EPA AQI (May 2024 PM2.5 update)",
+            "pm25_averaging_basis": None,
             "aqi": None,
             "category": None,
             "color_hex": None,
@@ -368,6 +416,7 @@ def compute_us_epa_aqi(pollutants: dict[str, Optional[float]]) -> dict[str, Any]
     return {
         "eligible": True,
         "methodology": "US EPA AQI (May 2024 PM2.5 update)",
+        "pm25_averaging_basis": pm25_basis if "pm25" in sub_indices else "gas_only",
         "aqi": max_aqi,
         "category": dominant_band.category if dominant_band else None,
         "color_hex": dominant_band.color_hex if dominant_band else None,

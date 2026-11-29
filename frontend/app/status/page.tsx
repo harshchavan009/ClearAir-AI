@@ -156,9 +156,9 @@ export default function ProviderStatusPage() {
                       </div>
                     )}
                     {probe.env_var && !probe.configured && (
-                      <div className="flex items-center gap-1.5 rounded-[6px] bg-[var(--bg-subtle)] px-2 py-1 text-[var(--text-primary)]">
+                      <div className="flex items-center gap-1.5 rounded-[6px] bg-[var(--bg-subtle)] px-2 py-1 text-[var(--text-secondary)]">
                         <KeyRound className="h-3 w-3 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-                        <span className="ltr-num font-mono">{probe.env_var}</span>
+                        <span>{tStatus("awaitingServerKey")}</span>
                       </div>
                     )}
                     {probe.last_error && probe.configured && (

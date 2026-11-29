@@ -61,9 +61,9 @@ export function VerifiedMediaFigure({
           </div>
         )}
       </div>
-      {(caption || entry.creator) && (
+      {(caption || entry.depicts || entry.purpose || entry.creator) && (
         <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg-surface)] px-3 py-2 text-[11px] text-[var(--text-secondary)]">
-          <span className="font-medium text-[var(--text-primary)]">{caption || entry.purpose}</span>
+          <span className="font-medium text-[var(--text-primary)]">{caption || entry.depicts || entry.purpose}</span>
           <a
             href={entry.sourceUrl}
             target="_blank"
