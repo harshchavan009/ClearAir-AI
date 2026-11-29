@@ -1,0 +1,34 @@
+name: Bug Report
+description: Report a bug in ClearAir AI frontend, backend telemetry, or deterministic calculations
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting an issue. Include exact steps and telemetry/provider details where applicable.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear summary of the unexpected behavior.
+    validations:
+      required: true
+  - type: input
+    id: route
+    attributes:
+      label: Route or API endpoint
+      placeholder: e.g. /en/dashboard/exposure-advisor or /api/air-quality/current
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Production (Vercel / Render)
+        - Local development (make dev)
+        - Docker Compose
