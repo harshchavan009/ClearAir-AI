@@ -70,7 +70,7 @@ async def get_current_air_quality(
     bundle = await get_environmental_bundle(lat, lon, label, demo_mode=demo_mode, force_refresh=refresh)
 
     if user and bundle.get("available"):
-        # Never mix [DEMO] alerts into a live (non-demo) user account's notification table.
+        # Never mix demo-fixture alerts into a live (non-demo) user account's notification table.
         if not (bundle.get("current") or {}).get("is_demo") or user.is_demo_account:
             evaluate_alerts_for_user(db, user.id, bundle, aqi_standard=aqi_standard)
 

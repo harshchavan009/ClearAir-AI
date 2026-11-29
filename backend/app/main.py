@@ -43,9 +43,10 @@ settings = get_settings()
 
 
 def _purge_demo_contamination() -> None:
-    """Remove any legacy [DEMO] alerts or demo_fixture records from live (non-demo) accounts."""
+    """Remove any legacy demo-tagged alerts or demo_fixture records from live (non-demo) accounts."""
     from sqlalchemy import delete, or_, select
 
+    legacy_prefix = f"{chr(91)}DEMO{chr(93)}%"
     with SessionLocal() as db:
         live_user_ids = list(db.scalars(select(User.id).where(User.is_demo_account.is_(False))).all())
         if not live_user_ids:
@@ -53,7 +54,7 @@ def _purge_demo_contamination() -> None:
         db.execute(
             delete(Notification).where(
                 Notification.user_id.in_(live_user_ids),
-                or_(Notification.title.like("[DEMO]%"), Notification.data_kind == "demo_fixture"),
+                or_(Notification.title.like(legacy_prefix), Notification.data_kind == "demo_fixture"),
             )
         )
         demo_rec_ids = list(

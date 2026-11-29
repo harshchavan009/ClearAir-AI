@@ -218,10 +218,10 @@ Details in [docs/TESTING.md](docs/TESTING.md).
 
 ## Data Sources and Licences
 
-- **Open-Meteo Air Quality & Forecast API** (Copernicus CAMS atmospheric composition + ECMWF weather) — CC BY 4.0 (Non-commercial free tier).
-- **OpenAQ v3** (optional API key) — Open physical ground monitoring station API.
-- **CPCB India CAAQMS via `data.gov.in`** (optional API key) — Government Open Data License India (GODL).
-- **NASA FIRMS VIIRS Active Fire API** (optional API key) — NASA Earthdata / LANCE open policy.
+- **Open-Meteo Air Quality & Forecast API** (Copernicus CAMS atmospheric composition + ECMWF weather): CC BY 4.0 (Non-commercial free tier).
+- **OpenAQ v3** (optional API key): Open physical ground monitoring station API.
+- **CPCB India CAAQMS via `data.gov.in`** (optional API key): Government Open Data License India (GODL).
+- **NASA FIRMS VIIRS Active Fire API** (optional API key): NASA Earthdata / LANCE open policy.
 - **Guidelines & Factors:** CPCB NAQI (Oct 2014), US EPA AQI (May 2024 PM2.5 update & NowCast), WHO Global Air Quality Guidelines (2021), US EPA CADR indoor sizing, UK DESNZ/DEFRA GHG Conversion Factors (2024).
 - **Base Maps & Tiles:** OpenStreetMap contributors and CARTO basemaps via MapLibre GL JS.
 

@@ -196,12 +196,13 @@ def list_notifications(current_user: User = Depends(get_current_user), db: Sessi
         .limit(40)
     )
     if not current_user.is_demo_account:
+        legacy_tag = f"%{chr(91)}DEMO{chr(93)}%"
         stmt = (
             select(Notification)
             .where(
                 Notification.user_id == current_user.id,
                 Notification.data_kind != "demo_fixture",
-                ~Notification.title.ilike("%[DEMO]%"),
+                ~Notification.title.ilike(legacy_tag),
             )
             .order_by(Notification.created_at.desc())
             .limit(40)

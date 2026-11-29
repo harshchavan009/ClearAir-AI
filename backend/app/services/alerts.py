@@ -90,7 +90,7 @@ def evaluate_alerts_for_user(
     data_kind = current.get("data_kind") or "modeled_forecast"
     observed_at = datetime.fromisoformat(current["observed_at"])
     is_demo = bool(current.get("is_demo", False))
-    demo_tag = "[DEMO] " if is_demo else ""
+    demo_tag = "Demo sample: " if is_demo else ""
 
     created: list[Notification] = []
     cooldown_cutoff = datetime.now(timezone.utc) - timedelta(minutes=pref.cooldown_minutes)
