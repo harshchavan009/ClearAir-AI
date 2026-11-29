@@ -94,7 +94,7 @@ const DEFAULT_PREFS: PreferenceInfo = {
 };
 
 const DEFAULT_EXTENDED: ExtendedPreferenceInfo = {
-  background_mode: "video",
+  background_mode: "still",
   reduce_motion: false,
   high_contrast: false,
   large_text: false,

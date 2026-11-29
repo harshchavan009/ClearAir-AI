@@ -73,6 +73,24 @@ export function AtmosphereBackground({
   const [isMobile, setIsMobile] = useState(false);
   const [idleReady, setIdleReady] = useState(false);
   const [captionExpanded, setCaptionExpanded] = useState(false);
+  const [videosMap, setVideosMap] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/media-available")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (active && payload?.videos && typeof payload.videos === "object") {
+          setVideosMap(payload.videos);
+        }
+      })
+      .catch(() => {
+        // Still poster fallback remains active without console noise
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const cur = envBundle?.current;
   const activeBlock =
@@ -142,7 +160,9 @@ export function AtmosphereBackground({
   }, []);
 
   const motionDisabled = a11y.reduceMotion || sysReducedMotion || saveData;
+  const hasBandVideo = Boolean(videosMap[BAND_VIDEO_KEY[band]]);
   const allowVideo =
+    hasBandVideo &&
     backgroundMode === "video" &&
     !motionDisabled &&
     idleReady &&

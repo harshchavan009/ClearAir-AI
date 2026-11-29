@@ -27,7 +27,16 @@ coverage/
 .pytest_cache/
 playwright-report/
 test-results/
-docs/screenshots/debug-*
+docs/screenshots/
+docs/i18n/screens/
+docs/redesign/**/*.png
+docs/redesign/after/lighthouse-mobile.json
+
+# Large binary media and copyable worker (populated by scripts)
+frontend/public/media/*.mp4
+frontend/public/media/*.webm
+frontend/public/maplibre-gl-worker.mjs
+*.bundle
 
 # OS
 .DS_Store

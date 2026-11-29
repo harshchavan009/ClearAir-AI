@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "postinstall": "node scripts/copy_maplibre_worker.mjs",
+    "predev": "node scripts/copy_maplibre_worker.mjs",
+    "prebuild": "node scripts/copy_maplibre_worker.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

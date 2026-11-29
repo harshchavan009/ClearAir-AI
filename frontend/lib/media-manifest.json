@@ -60,8 +60,8 @@
     "creator": "Home Air Quality Guides",
     "license": "CC BY-SA 2.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Air_Purifier_(Levoit_LV-H133)_(49318569587).jpg",
-    "webpBytes": 210000,
-    "avifBytes": 165000
+    "webpBytes": 77356,
+    "avifBytes": 69885
   },
   "indoor-bedroom": {
     "slug": "indoor-bedroom",
@@ -76,8 +76,8 @@
     "creator": "Home Air Quality Guides",
     "license": "CC BY-SA 2.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Air%20Purifier%20%28Levoit%20LV-H133%29%20%2849318568107%29.jpg",
-    "webpBytes": 278116,
-    "avifBytes": 208914
+    "webpBytes": 88314,
+    "avifBytes": 65876
   },
   "rooftop-solar": {
     "slug": "rooftop-solar",
@@ -92,8 +92,8 @@
     "creator": "Nizil Shah",
     "license": "CC BY-SA 4.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rooftop_Solar_panels_on_homes_in_Mehsana,_Gujarat,_India.jpg",
-    "webpBytes": 153108,
-    "avifBytes": 155011
+    "webpBytes": 87512,
+    "avifBytes": 72109
   },
   "tree-lined-street": {
     "slug": "tree-lined-street",
@@ -108,8 +108,8 @@
     "creator": "Axshazxaf",
     "license": "CC BY-SA 4.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_of_Lodi_Gardens.jpg",
-    "webpBytes": 240000,
-    "avifBytes": 185000
+    "webpBytes": 93118,
+    "avifBytes": 85965
   },
   "hero-city-fog-video": {
     "slug": "hero-city-fog-video",

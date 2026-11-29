@@ -47,7 +47,7 @@ def _serialize_profile(db: Session, user: User) -> dict:
             "location_consent": pref.location_consent if pref else False,
         },
         "extended_preferences": {
-            "background_mode": ext.background_mode if ext else "video",
+            "background_mode": ext.background_mode if ext else "still",
             "reduce_motion": ext.reduce_motion if ext else False,
             "high_contrast": ext.high_contrast if ext else False,
             "large_text": ext.large_text if ext else False,
