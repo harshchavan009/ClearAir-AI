@@ -9,7 +9,7 @@ import { apiFetch } from "@/lib/api";
 import { formatLocalTime, formatRelativeMinutes } from "@/lib/utils";
 
 export default function AlertsPage() {
-  const { notifications, markNotificationRead, markAllNotificationsRead, refreshNotifications, preferences, localDigits } =
+  const { user, notifications, markNotificationRead, markAllNotificationsRead, refreshNotifications, preferences, localDigits } =
     useApp();
   const tAlerts = useTranslations("alerts");
   const tCommon = useTranslations("common");
@@ -32,6 +32,7 @@ export default function AlertsPage() {
     if (typeof window !== "undefined" && "Notification" in window) {
       Promise.resolve().then(() => setPushPerm(window.Notification.permission));
     }
+    if (!user) return;
     apiFetch<{
       high_aqi_threshold: number;
       pm25_threshold_ugm3: number;
@@ -56,7 +57,7 @@ export default function AlertsPage() {
       })
       .catch(() => {});
     refreshNotifications();
-  }, [refreshNotifications]);
+  }, [user, refreshNotifications]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,16 +137,16 @@ export default function AlertsPage() {
           <form onSubmit={handleSave} className="space-y-4 text-xs">
             <h2 className="text-sm font-semibold">{tAlerts("thresholdsHeading")}</h2>
             <div>
-              <label className="block font-medium mb-1">{tAlerts("aqiThresholdLabel")}</label>
-              <Input type="number" min={50} max={500} value={highAqi} onChange={(e) => setHighAqi(Number(e.target.value))} />
+              <label htmlFor="alerts-high-aqi" className="block font-medium mb-1">{tAlerts("aqiThresholdLabel")}</label>
+              <Input id="alerts-high-aqi" type="number" min={50} max={500} value={highAqi} onChange={(e) => setHighAqi(Number(e.target.value))} />
             </div>
             <div>
-              <label className="block font-medium mb-1">{tAlerts("pm25ThresholdLabel")}</label>
-              <Input type="number" min={5} max={500} value={pm25Thresh} onChange={(e) => setPm25Thresh(Number(e.target.value))} />
+              <label htmlFor="alerts-pm25-thresh" className="block font-medium mb-1">{tAlerts("pm25ThresholdLabel")}</label>
+              <Input id="alerts-pm25-thresh" type="number" min={5} max={500} value={pm25Thresh} onChange={(e) => setPm25Thresh(Number(e.target.value))} />
             </div>
             <div>
-              <label className="block font-medium mb-1">{tAlerts("cooldownLabel")}</label>
-              <Input type="number" min={30} max={1440} value={cooldown} onChange={(e) => setCooldown(Number(e.target.value))} />
+              <label htmlFor="alerts-cooldown" className="block font-medium mb-1">{tAlerts("cooldownLabel")}</label>
+              <Input id="alerts-cooldown" type="number" min={30} max={1440} value={cooldown} onChange={(e) => setCooldown(Number(e.target.value))} />
             </div>
             <div className="space-y-2 pt-1">
               <label className="flex items-center gap-2 cursor-pointer">

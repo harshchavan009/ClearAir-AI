@@ -47,7 +47,7 @@ interface ChatMessage {
 }
 
 export default function AssistantPage() {
-  const { activeLocation, preferences, household, envBundle } = useApp();
+  const { user, activeLocation, preferences, household, envBundle } = useApp();
   const tAst = useTranslations("assistant");
   const tCommon = useTranslations("common");
   const tDisp = useTranslations("display");
@@ -117,15 +117,17 @@ export default function AssistantPage() {
   );
 
   const loadConversations = useCallback(async () => {
+    if (!user) return;
     try {
       const res = await apiFetch<{ conversations: ConvSummary[] }>("/api/assistant/conversations");
       setConversations(res.conversations || []);
     } catch {
       // ignore
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
+    if (!user) return;
     let active = true;
     apiFetch<{ conversations: ConvSummary[] }>("/api/assistant/conversations")
       .then((res) => {
@@ -135,7 +137,7 @@ export default function AssistantPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user]);
 
   const openConversation = async (id: string) => {
     setActiveConvId(id);

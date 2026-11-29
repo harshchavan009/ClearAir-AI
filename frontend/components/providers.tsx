@@ -149,6 +149,8 @@ export function AppProvider({
   const localeRef = useRef<SupportedLanguage>(initialLocale);
   const preferencesRef = useRef<PreferenceInfo>(preferences);
   const toastTimerRef = useRef<number | null>(null);
+  const envAbortRef = useRef<AbortController | null>(null);
+  const envSeqRef = useRef<number>(0);
 
   useEffect(() => {
     activeLocationRef.current = activeLocation;
@@ -264,6 +266,13 @@ export function AppProvider({
 
   const refreshEnvironment = useCallback(
     async (force = false) => {
+      if (envAbortRef.current) {
+        envAbortRef.current.abort();
+      }
+      const ctrl = new AbortController();
+      envAbortRef.current = ctrl;
+      const reqSeq = ++envSeqRef.current;
+
       const loc = activeLocationRef.current;
       const demo = demoRef.current;
       setEnvLoading(true);
@@ -276,10 +285,11 @@ export function AppProvider({
           refresh: String(force),
         });
         const [cur, fc, hist] = await Promise.all([
-          apiFetch<EnvironmentalBundle>(`/api/air-quality/current?${q.toString()}`),
-          apiFetch<{ forecast: EnvironmentalBundle["forecast"] }>(`/api/air-quality/forecast?${q.toString()}`),
-          apiFetch<{ history: EnvironmentalBundle["history"] }>(`/api/air-quality/history?${q.toString()}`),
+          apiFetch<EnvironmentalBundle>(`/api/air-quality/current?${q.toString()}`, { signal: ctrl.signal }),
+          apiFetch<{ forecast: EnvironmentalBundle["forecast"] }>(`/api/air-quality/forecast?${q.toString()}`, { signal: ctrl.signal }),
+          apiFetch<{ history: EnvironmentalBundle["history"] }>(`/api/air-quality/history?${q.toString()}`, { signal: ctrl.signal }),
         ]);
+        if (reqSeq !== envSeqRef.current) return;
         const merged: EnvironmentalBundle = {
           ...cur,
           forecast: fc.forecast || [],
@@ -294,7 +304,10 @@ export function AppProvider({
             // ignore storage quota errors
           }
         }
-      } catch {
+      } catch (err) {
+        if (reqSeq !== envSeqRef.current || (err instanceof DOMException && err.name === "AbortError")) {
+          return;
+        }
         let cached: EnvironmentalBundle | null = null;
         if (typeof window !== "undefined") {
           try {

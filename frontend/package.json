@@ -11,7 +11,8 @@
     "start": "next start",
     "lint": "eslint",
     "collect:metrics": "node scripts/collect_metrics.mjs",
-    "check:i18n": "node scripts/check_i18n.mjs"
+    "check:i18n": "node scripts/check_i18n.mjs",
+    "test": "node scripts/unit_tests.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

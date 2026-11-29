@@ -28,7 +28,7 @@
   --accent-soft: #D3E1EC;
   --on-accent: #F8F6F1;
   --warning: #8A550A;
-  --alert: #A93F39;
+  --alert: #962D27;
   --focus-ring: rgba(31, 95, 139, 0.45);
 
   /* Official AQI Category Tokens (Green used ONLY here) */
@@ -115,7 +115,7 @@
   --accent-soft: #1B2D3B;
   --on-accent: #0B1620;
   --warning: #E0A04A;
-  --alert: #B0302A;
+  --alert: #EE7A74;
   --focus-ring: rgba(111, 168, 214, 0.45);
 
   --aqi-good: #4FA879;
@@ -211,6 +211,7 @@
   --accent-soft: #36281C;
   --on-accent: #181512;
   --warning: #E39B4A;
+  --alert: #EE7A74;
   --focus-ring: rgba(227, 155, 74, 0.45);
   --chart-pm25: #EDE6D8;
   --chart-pm10: #E39B4A;

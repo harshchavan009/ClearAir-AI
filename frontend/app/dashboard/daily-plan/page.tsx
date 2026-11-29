@@ -86,7 +86,7 @@ const KNOWN_COST_KEYS = new Set([
 ]);
 
 export default function DailyPlannerPage() {
-  const { activeLocation, preferences, localDigits, envBundle, pinnedWindows, togglePinnedWindow, showToast } =
+  const { user, authLoaded, activeLocation, preferences, localDigits, envBundle, pinnedWindows, togglePinnedWindow, showToast } =
     useApp();
   const tPlan = useTranslations("planner");
   const tCommon = useTranslations("common");
@@ -202,6 +202,7 @@ export default function DailyPlannerPage() {
   };
 
   const loadData = useCallback(async () => {
+    if (!user) return null;
     try {
       const [dailyRes, savedRes] = await Promise.all([
         apiFetch<{ latest: DailyPlan | null; history: DailyPlan[] }>("/api/recommendations/daily"),
@@ -214,7 +215,7 @@ export default function DailyPlannerPage() {
     } catch {
       return null;
     }
-  }, []);
+  }, [user]);
 
   const handleGenerate = useCallback(async () => {
     setGenerating(true);
@@ -240,7 +241,34 @@ export default function DailyPlannerPage() {
   }, [activeLocation, preferences.demo_mode_enabled, loadData, tCommon]);
 
   useEffect(() => {
+    if (!authLoaded) return;
     let active = true;
+    const generateGuestPlan = async () => {
+      try {
+        const genRes = await apiFetch<{ plan: DailyPlan }>("/api/recommendations/generate", {
+          method: "POST",
+          body: JSON.stringify({
+            latitude: activeLocation.latitude,
+            longitude: activeLocation.longitude,
+            location_label: activeLocation.name,
+            demo_mode: preferences.demo_mode_enabled,
+          }),
+        });
+        if (active) setLatest(genRes.plan);
+      } catch {
+        // offline fallback handled gracefully
+      } finally {
+        if (active) setInitialLoading(false);
+      }
+    };
+
+    if (!user) {
+      generateGuestPlan();
+      return () => {
+        active = false;
+      };
+    }
+
     Promise.all([
       apiFetch<{ latest: DailyPlan | null; history: DailyPlan[] }>("/api/recommendations/daily"),
       apiFetch<{ saved: SavedRec[] }>("/api/recommendations/saved"),
@@ -276,29 +304,11 @@ export default function DailyPlannerPage() {
           setInitialLoading(false);
         }
       })
-      .catch(async () => {
-        // Guest Mode: generate live stateless daily routine directly from Open-Meteo telemetry
-        try {
-          const genRes = await apiFetch<{ plan: DailyPlan }>("/api/recommendations/generate", {
-            method: "POST",
-            body: JSON.stringify({
-              latitude: activeLocation.latitude,
-              longitude: activeLocation.longitude,
-              location_label: activeLocation.name,
-              demo_mode: preferences.demo_mode_enabled,
-            }),
-          });
-          if (active) setLatest(genRes.plan);
-        } catch {
-          // offline fallback handled gracefully
-        } finally {
-          if (active) setInitialLoading(false);
-        }
-      });
+      .catch(generateGuestPlan);
     return () => {
       active = false;
     };
-  }, [activeLocation.latitude, activeLocation.longitude, activeLocation.name, preferences.demo_mode_enabled]);
+  }, [authLoaded, user, activeLocation.latitude, activeLocation.longitude, activeLocation.name, preferences.demo_mode_enabled]);
 
   const handleActionStatus = async (actionId: string, status: "pending" | "completed" | "dismissed") => {
     await apiFetch("/api/recommendations/complete", {

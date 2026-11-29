@@ -198,8 +198,8 @@ export default function ExposureAdvisorPage() {
         <Card elevation="raised" className="p-5 lg:col-span-5">
           <form onSubmit={handleEvaluate} className="space-y-4 text-xs">
             <div>
-              <label className="block font-medium mb-1">{tExp("plannedActivity")}</label>
-              <Select value={activity} onChange={(e) => setActivity(e.target.value)}>
+              <label htmlFor="exposure-activity" className="block font-medium mb-1">{tExp("plannedActivity")}</label>
+              <Select id="exposure-activity" value={activity} onChange={(e) => setActivity(e.target.value)}>
                 <option value="outdoor_exercise">{tExp("actExercise")}</option>
                 <option value="walking">{tExp("actWalking")}</option>
                 <option value="cycling">{tExp("actCycling")}</option>
@@ -210,8 +210,9 @@ export default function ExposureAdvisorPage() {
               </Select>
             </div>
             <div>
-              <label className="block font-medium mb-1">{tExp("durationLabel")}</label>
+              <label htmlFor="exposure-duration" className="block font-medium mb-1">{tExp("durationLabel")}</label>
               <Input
+                id="exposure-duration"
                 type="number"
                 min={5}
                 max={720}
@@ -220,8 +221,9 @@ export default function ExposureAdvisorPage() {
               />
             </div>
             <div>
-              <label className="block font-medium mb-1">{tExp("sensitivityLabel")}</label>
+              <label htmlFor="exposure-sensitivity" className="block font-medium mb-1">{tExp("sensitivityLabel")}</label>
               <Select
+                id="exposure-sensitivity"
                 value={sensitivity}
                 onChange={(e) => setSensitivity(e.target.value as "standard" | "elevated" | "high")}
               >

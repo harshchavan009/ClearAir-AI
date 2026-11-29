@@ -35,7 +35,7 @@ jobs:
         run: npm ci
       - name: Verify 12-locale ICU & key parity
         working-directory: frontend
-        run: npm run check:i18n
+        run: npm run check:i18n && npm test
       - name: TypeScript typecheck
         working-directory: frontend
         run: npx tsc --noEmit

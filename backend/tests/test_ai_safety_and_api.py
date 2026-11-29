@@ -171,3 +171,33 @@ def test_end_to_end_authenticated_journey_and_ai_injection_safety(client):
         assert p["environmental_context"]["pm25_ugm3"] == 168.4
         assert p["environmental_context"]["locale"] == loc
         assert any("Security filter note" in r for r in p["reasoning"])
+
+    # 9. Idempotent double-save returns the existing saved recommendation ID
+    saved_dup = client.post(
+        "/api/recommendations/save",
+        headers=headers,
+        json={
+            "action_id": first_action["id"],
+            "title": first_action["action_title"],
+            "category": first_action["time_block"],
+            "evidence_source": first_action["evidence_source"],
+        },
+    )
+    assert saved_dup.status_code == 201
+    assert saved_dup.json()["saved_recommendation"]["id"] == saved.json()["saved_recommendation"]["id"]
+
+    # 10. Stateless guest grounded assistant + medical dosing refusal (demo=true avoids offline live calls in test)
+    guest_med = client.post(
+        "/api/assistant/chat",
+        json={
+            "message": "What steroid dosage should I take for coughing?",
+            "latitude": 28.6139,
+            "longitude": 77.2090,
+            "location_label": "New Delhi",
+            "demo_mode": True,
+        },
+    )
+    assert guest_med.status_code == 200
+    glines = [ln for ln in guest_med.text.splitlines() if ln.startswith("data: ")]
+    gpayload = json.loads(glines[-1][6:])["payload"]
+    assert "cannot provide medical diagnoses" in gpayload["summary"].lower()

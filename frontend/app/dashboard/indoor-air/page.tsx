@@ -55,7 +55,7 @@ const DEFAULT_AREAS: Record<string, number> = {
 };
 
 export default function IndoorAirCoachPage() {
-  const { envBundle, preferences } = useApp();
+  const { user, envBundle, preferences } = useApp();
   const tInd = useTranslations("indoor");
   const tCommon = useTranslations("common");
   const tServer = useTranslations("serverKeys");
@@ -81,15 +81,17 @@ export default function IndoorAirCoachPage() {
   const [checklist, setChecklist] = useState<ChecklistRow[]>([]);
 
   const loadIndoorProfile = useCallback(async () => {
+    if (!user) return;
     try {
       const res = await apiFetch<{ checklist: ChecklistRow[] }>("/api/indoor/profile");
       setChecklist(res.checklist || []);
     } catch {
       // ignore
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
+    if (!user) return;
     let active = true;
     apiFetch<{ checklist: ChecklistRow[] }>("/api/indoor/profile")
       .then((res) => {
@@ -99,7 +101,7 @@ export default function IndoorAirCoachPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user]);
 
   const handleAssess = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -203,8 +205,8 @@ export default function IndoorAirCoachPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-medium mb-1">{tInd("roomLabel")}</label>
-                <Select value={roomName} onChange={(e) => setRoomName(e.target.value)}>
+                <label htmlFor="indoor-room" className="block font-medium mb-1">{tInd("roomLabel")}</label>
+                <Select id="indoor-room" value={roomName} onChange={(e) => setRoomName(e.target.value)}>
                   {ROOM_KEYS.map((key) => (
                     <option key={key} value={key}>
                       {tInd(key)}
@@ -213,8 +215,8 @@ export default function IndoorAirCoachPage() {
                 </Select>
               </div>
               <div>
-                <label className="block font-medium mb-1">{tInd("budgetTierLabel")}</label>
-                <Select value={budgetTier} onChange={(e) => setBudgetTier(e.target.value)}>
+                <label htmlFor="indoor-budget" className="block font-medium mb-1">{tInd("budgetTierLabel")}</label>
+                <Select id="indoor-budget" value={budgetTier} onChange={(e) => setBudgetTier(e.target.value)}>
                   <option value="free">{tInd("optFree")}</option>
                   <option value="affordable">{tInd("optAffordable")}</option>
                   <option value="medium">{tInd("optMedium")}</option>
@@ -225,8 +227,9 @@ export default function IndoorAirCoachPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block font-medium mb-1">{tInd("roomAreaLabel")}</label>
+                <label htmlFor="indoor-area" className="block font-medium mb-1">{tInd("roomAreaLabel")}</label>
                 <Input
+                  id="indoor-area"
                   type="number"
                   min={20}
                   max={5000}
@@ -235,8 +238,9 @@ export default function IndoorAirCoachPage() {
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">{tInd("ceilingHeightLabel")}</label>
+                <label htmlFor="indoor-ceiling" className="block font-medium mb-1">{tInd("ceilingHeightLabel")}</label>
                 <Input
+                  id="indoor-ceiling"
                   type="number"
                   min={6}
                   max={30}
@@ -249,8 +253,8 @@ export default function IndoorAirCoachPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block font-medium mb-1">{tInd("ventilationLabel")}</label>
-                <Select value={ventilation} onChange={(e) => setVentilation(e.target.value)}>
+                <label htmlFor="indoor-ventilation" className="block font-medium mb-1">{tInd("ventilationLabel")}</label>
+                <Select id="indoor-ventilation" value={ventilation} onChange={(e) => setVentilation(e.target.value)}>
                   <option value="natural_windows">{tInd("ventWindows")}</option>
                   <option value="exhaust_fan">{tInd("ventExhaust")}</option>
                   <option value="mechanical_hvac">{tInd("ventHvac")}</option>
@@ -258,8 +262,8 @@ export default function IndoorAirCoachPage() {
                 </Select>
               </div>
               <div>
-                <label className="block font-medium mb-1">{tInd("cookingFuelLabel")}</label>
-                <Select value={cookingFuel} onChange={(e) => setCookingFuel(e.target.value)}>
+                <label htmlFor="indoor-fuel" className="block font-medium mb-1">{tInd("cookingFuelLabel")}</label>
+                <Select id="indoor-fuel" value={cookingFuel} onChange={(e) => setCookingFuel(e.target.value)}>
                   <option value="lpg_gas">{tInd("fuelLpg")}</option>
                   <option value="piped_gas">{tInd("fuelPng")}</option>
                   <option value="electric_induction">{tInd("fuelInduction")}</option>

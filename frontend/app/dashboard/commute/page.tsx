@@ -46,7 +46,7 @@ interface CommuteHistoryItem {
 }
 
 export default function SmartCommutePage() {
-  const { activeLocation, preferences } = useApp();
+  const { user, activeLocation, preferences } = useApp();
   const tCom = useTranslations("commute");
   const tCommon = useTranslations("common");
   const tLand = useTranslations("landing");
@@ -62,15 +62,17 @@ export default function SmartCommutePage() {
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
   const loadHistory = useCallback(async () => {
+    if (!user) return;
     try {
       const res = await apiFetch<{ records: CommuteHistoryItem[] }>("/api/commute/history");
       setHistory(res.records || []);
     } catch {
       // ignore
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
+    if (!user) return;
     let active = true;
     apiFetch<{ records: CommuteHistoryItem[] }>("/api/commute/history")
       .then((res) => {
@@ -80,7 +82,7 @@ export default function SmartCommutePage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user]);
 
   const runComparison = async (selectedMode?: string) => {
     setLoading(true);
@@ -136,16 +138,17 @@ export default function SmartCommutePage() {
           className="grid gap-3 sm:grid-cols-5 items-end text-xs"
         >
           <div>
-            <label className="block font-medium mb-1">{tCom("originLabel")}</label>
-            <Input value={origin} onChange={(e) => setOrigin(e.target.value)} required />
+            <label htmlFor="commute-origin" className="block font-medium mb-1">{tCom("originLabel")}</label>
+            <Input id="commute-origin" value={origin} onChange={(e) => setOrigin(e.target.value)} required />
           </div>
           <div>
-            <label className="block font-medium mb-1">{tCom("destinationLabel")}</label>
-            <Input value={destination} onChange={(e) => setDestination(e.target.value)} required />
+            <label htmlFor="commute-destination" className="block font-medium mb-1">{tCom("destinationLabel")}</label>
+            <Input id="commute-destination" value={destination} onChange={(e) => setDestination(e.target.value)} required />
           </div>
           <div>
-            <label className="block font-medium mb-1">{tCom("distanceLabel")}</label>
+            <label htmlFor="commute-distance" className="block font-medium mb-1">{tCom("distanceLabel")}</label>
             <Input
+              id="commute-distance"
               type="number"
               min={0.5}
               max={500}
@@ -155,8 +158,8 @@ export default function SmartCommutePage() {
             />
           </div>
           <div>
-            <label className="block font-medium mb-1">{tCom("baselineLabel")}</label>
-            <Select value={baselineMode} onChange={(e) => setBaselineMode(e.target.value)}>
+            <label htmlFor="commute-baseline" className="block font-medium mb-1">{tCom("baselineLabel")}</label>
+            <Select id="commute-baseline" value={baselineMode} onChange={(e) => setBaselineMode(e.target.value)}>
               <option value="private_car">{tLand("modeCar")}</option>
               <option value="ev_car">{tCom("modeEv")}</option>
               <option value="bus_local">{tLand("modeBus")}</option>
