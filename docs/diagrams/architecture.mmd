@@ -1,0 +1,19 @@
+flowchart LR
+  User["Browser Client (Next.js App Router, 11 Locales)"]
+  Proxy["Next.js Proxy /api/* + SSR City Pages (/air/[city])"]
+  API["FastAPI Backend (:8001)"]
+  Cache["TTL Cache & SQLite / PostgreSQL"]
+  AQI["Deterministic AQI Engine (CPCB NAQI & US EPA 2024)"]
+  Rec["Daily Routine, Exposure, Indoor HEPA & Commute Engines"]
+  RAG["Grounded Knowledge Base & Safety Guardrails"]
+  Providers["Live Open-Meteo CAMS + Optional OpenAQ, data.gov.in CPCB, FIRMS, PurpleAir, WAQI"]
+
+  User --> Proxy
+  Proxy --> API
+  API --> Cache
+  API --> Providers
+  Providers --> AQI
+  AQI --> Rec
+  AQI --> RAG
+  Rec --> User
+  RAG --> User
