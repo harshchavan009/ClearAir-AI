@@ -325,6 +325,7 @@ export default function IndoorAirCoachPage() {
         <div className="min-w-0 lg:col-span-7 space-y-5">
           <RoomVolume3D
             roomName={localizedRoomName}
+            roomKey={roomName}
             areaSqft={areaSqft}
             ceilingHeightFt={ceilingFt}
             hasPurifier={hasHepa}

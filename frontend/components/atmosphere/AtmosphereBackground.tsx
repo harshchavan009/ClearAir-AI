@@ -33,16 +33,16 @@ const BAND_VIDEO_KEY: Record<AqiAtmosphereBand, "bg-good" | "bg-moderate" | "bg-
 };
 
 const HERO_SCRIM_LIGHT =
-  "linear-gradient(120deg, rgba(35,40,47,0.72) 0%, rgba(42,47,54,0.54) 55%, rgba(35,40,47,0.68) 100%)";
+  "linear-gradient(120deg, rgba(16,20,26,0.78) 0%, rgba(22,28,35,0.60) 55%, rgba(16,20,26,0.74) 100%)";
 
 const HERO_SCRIM_DARK =
-  "linear-gradient(120deg, rgba(12,15,19,0.82) 0%, rgba(18,22,28,0.62) 55%, rgba(12,15,19,0.78) 100%)";
+  "linear-gradient(120deg, rgba(10,13,17,0.84) 0%, rgba(16,20,26,0.64) 55%, rgba(10,13,17,0.80) 100%)";
 
 const BAND_LIGHT_SCRIM: Record<AqiAtmosphereBand, string> = {
-  good: "linear-gradient(125deg, rgba(233,230,223,0.82) 0%, rgba(223,219,210,0.72) 55%, rgba(233,230,223,0.80) 100%)",
-  moderate: "linear-gradient(125deg, rgba(233,230,223,0.82) 0%, rgba(226,220,208,0.74) 55%, rgba(233,230,223,0.80) 100%)",
-  poor: "linear-gradient(125deg, rgba(233,230,223,0.84) 0%, rgba(224,216,206,0.74) 55%, rgba(233,230,223,0.82) 100%)",
-  severe: "linear-gradient(125deg, rgba(233,230,223,0.85) 0%, rgba(224,213,206,0.76) 55%, rgba(233,230,223,0.83) 100%)",
+  good: "linear-gradient(180deg, rgba(233,230,223,0.78) 0%, rgba(233,230,223,0.68) 210px, rgba(18,24,32,0.46) 320px, rgba(14,18,24,0.56) 100%)",
+  moderate: "linear-gradient(180deg, rgba(233,230,223,0.78) 0%, rgba(233,230,223,0.68) 210px, rgba(24,23,20,0.46) 320px, rgba(16,15,14,0.56) 100%)",
+  poor: "linear-gradient(180deg, rgba(233,230,223,0.80) 0%, rgba(233,230,223,0.70) 210px, rgba(26,20,17,0.48) 320px, rgba(18,14,13,0.58) 100%)",
+  severe: "linear-gradient(180deg, rgba(233,230,223,0.80) 0%, rgba(233,230,223,0.70) 210px, rgba(28,18,18,0.50) 320px, rgba(18,13,14,0.58) 100%)",
 };
 
 const BAND_DARK_SCRIM: Record<AqiAtmosphereBand, string> = {
@@ -212,8 +212,8 @@ export function AtmosphereBackground({
       {backgroundMode !== "off" && (
         <div
           className={`absolute inset-0 transition-opacity duration-700 ${
-            variant === "shell" ? "opacity-55 scale-102" : "opacity-100"
-          }`}
+            variant === "shell" ? "opacity-90 scale-102" : "opacity-100"
+          } ${!isDark ? "brightness-[0.60] contrast-[1.18] saturate-[1.08]" : ""}`}
         >
           {/* Poster always renders instantaneously as clean crisp backdrop */}
           <Image
@@ -237,7 +237,7 @@ export function AtmosphereBackground({
               preload="auto"
               poster={mediaEntry.poster}
               aria-hidden="true"
-              className="absolute inset-0 h-full w-full object-cover opacity-90 transition-opacity duration-700"
+              className="absolute inset-0 h-full w-full object-cover opacity-95 transition-opacity duration-700"
             >
               {hasLocalVideo && <source src={mediaEntry.webm} type="video/webm" />}
               {hasLocalVideo && <source src={mediaEntry.mp4} type="video/mp4" />}
@@ -254,7 +254,7 @@ export function AtmosphereBackground({
         className="absolute inset-0 transition-all duration-700"
         style={{
           backgroundImage: scrimStyle,
-          opacity: variant === "shell" ? 0.96 : 1,
+          opacity: variant === "shell" ? 0.92 : 1,
         }}
       />
 
