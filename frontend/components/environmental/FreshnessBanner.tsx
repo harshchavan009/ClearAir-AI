@@ -20,12 +20,20 @@ export function FreshnessBanner({
   const { preferences, localDigits, setDemoMode } = useApp();
   const tCommon = useTranslations("common");
   const tEnums = useTranslations("enums");
-  const [, setTick] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
-    const id = window.setInterval(() => setTick((n) => n + 1), 30000);
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  const nextRefreshLabel = (() => {
+    const fetchedMs = observation?.fetched_at ? new Date(observation.fetched_at).getTime() : nowMs;
+    const remSec = Math.max(0, Math.round((fetchedMs + 300000 - nowMs) / 1000));
+    const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
+    const ss = String(remSec % 60).padStart(2, "0");
+    return `${mm}:${ss}`;
+  })();
 
   const isDemo = Boolean(preferences.demo_mode_enabled || observation?.is_demo);
   const isStale = Boolean(observation?.freshness?.is_stale);
@@ -81,6 +89,9 @@ export function FreshnessBanner({
               <span>{formatRelativeMinutes(observation.observed_at, preferences.language)}</span>
               <span className="hidden sm:inline">
                 ({formatLocalTime(observation.observed_at, preferences.language, localDigits)})
+              </span>
+              <span className="hidden md:inline text-[11px] text-[var(--text-secondary)]">
+                · {tCommon("nextRefreshIn", { countdown: nextRefreshLabel })}
               </span>
             </div>
 

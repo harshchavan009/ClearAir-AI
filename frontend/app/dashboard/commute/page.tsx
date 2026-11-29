@@ -109,11 +109,18 @@ export default function SmartCommutePage() {
     }
   };
 
+  const runComparisonRef = React.useRef(false);
+  useEffect(() => {
+    if (runComparisonRef.current) return;
+    runComparisonRef.current = true;
+    runComparison();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeLocation.latitude, activeLocation.longitude]);
+
   return (
     <div className="space-y-6">
       <div>
-        <div className="type-kicker text-[var(--accent)]">{tCom("title")}</div>
-        <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">{tCom("title")}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{tCom("title")}</h1>
         <p className="text-sm text-[var(--text-secondary)]">
           {tCom("subtitle", { city: activeLocation.city })}
         </p>
@@ -128,15 +135,15 @@ export default function SmartCommutePage() {
           className="grid gap-3 sm:grid-cols-5 items-end text-xs"
         >
           <div>
-            <label className="block font-medium mb-1">A</label>
+            <label className="block font-medium mb-1">{tCom("originLabel")}</label>
             <Input value={origin} onChange={(e) => setOrigin(e.target.value)} required />
           </div>
           <div>
-            <label className="block font-medium mb-1">B</label>
+            <label className="block font-medium mb-1">{tCom("destinationLabel")}</label>
             <Input value={destination} onChange={(e) => setDestination(e.target.value)} required />
           </div>
           <div>
-            <label className="block font-medium mb-1">km</label>
+            <label className="block font-medium mb-1">{tCom("distanceLabel")}</label>
             <Input
               type="number"
               min={0.5}
@@ -147,10 +154,10 @@ export default function SmartCommutePage() {
             />
           </div>
           <div>
-            <label className="block font-medium mb-1">{tLand("baselineTag")}</label>
+            <label className="block font-medium mb-1">{tCom("baselineLabel")}</label>
             <Select value={baselineMode} onChange={(e) => setBaselineMode(e.target.value)}>
               <option value="private_car">{tLand("modeCar")}</option>
-              <option value="ev_car">EV</option>
+              <option value="ev_car">{tCom("modeEv")}</option>
               <option value="bus_local">{tLand("modeBus")}</option>
             </Select>
           </div>

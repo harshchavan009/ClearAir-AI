@@ -8,6 +8,7 @@ import { VerifiedMediaFigure } from "@/components/environmental/VerifiedMediaFig
 import { apiFetch } from "@/lib/api";
 import { formatRawEnumLabel } from "@/lib/labels";
 import { Badge, Card, ProgressBar } from "@/components/ui/primitives";
+import { useApp } from "@/components/providers";
 
 interface SourceItem {
   id: string;
@@ -69,9 +70,9 @@ const GUIDE_SECTIONS = [
 ];
 
 export function LearningCentreView() {
+  const { envBundle } = useApp();
   const tLearn = useTranslations("learn");
   const tCommon = useTranslations("common");
-  const tEnums = useTranslations("enums");
   const tLand = useTranslations("landing");
   const [sources, setSources] = useState<SourceItem[]>([]);
   const [filter, setFilter] = useState<string>("all");
@@ -96,8 +97,9 @@ export function LearningCentreView() {
         {/* Sticky Table of Contents & Reading Progress */}
         <Card elevation="raised" className="lg:col-span-4 p-5 space-y-4 lg:sticky lg:top-20">
           <div className="space-y-1">
-            <div className="type-kicker text-[var(--accent)]">{tLearn("title")}</div>
-            <h2 className="ltr-num text-sm font-semibold">{readIds.length}/{GUIDE_SECTIONS.length}</h2>
+            <h2 className="ltr-num text-sm font-semibold">
+              {tLearn("modulesProgress", { done: readIds.length, total: GUIDE_SECTIONS.length })}
+            </h2>
             <ProgressBar value={readIds.length} max={GUIDE_SECTIONS.length} label={tLearn("title")} />
           </div>
           <nav aria-label="Learning modules index">
@@ -118,7 +120,7 @@ export function LearningCentreView() {
                           : "border-[var(--border-neutral)] text-[var(--text-secondary)]"
                       }`}
                     >
-                      {done ? tEnums("completed") : tEnums("pending")}
+                      {done ? tLearn("statusComplete") : tLearn("statusNotStarted")}
                     </button>
                   </li>
                 );
@@ -130,7 +132,7 @@ export function LearningCentreView() {
 
         {/* Core Learning Sections + Interactive 3D Inversion Explainer */}
         <div className="lg:col-span-8 space-y-5">
-          <InversionLayer3D />
+          <InversionLayer3D liveBoundary={envBundle?.current?.atmospheric_boundary} />
 
           {GUIDE_SECTIONS.map((sec) => (
             <Card id={`guide-${sec.id}`} key={sec.id} elevation="base" className="p-5 space-y-3">
@@ -144,7 +146,7 @@ export function LearningCentreView() {
                   onClick={() => toggleRead(sec.id)}
                   className="text-xs font-medium text-[var(--brand-teal)] hover:underline"
                 >
-                  {readIds.includes(sec.id) ? tEnums("completed") : tCommon("save")}
+                  {readIds.includes(sec.id) ? tLearn("statusComplete") : tLearn("markComplete")}
                 </button>
               </div>
               <ul className="space-y-2 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -164,7 +166,7 @@ export function LearningCentreView() {
       <div className="space-y-4 border-t border-[var(--border-neutral)] pt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-semibold">{tLearn("title")}</h2>
+            <h2 className="text-xl font-semibold">{tLearn("sourcesHeading")}</h2>
             <p className="text-xs text-[var(--text-secondary)]">{tLand("sourcesLine")}</p>
           </div>
           <div className="flex flex-wrap gap-1.5">

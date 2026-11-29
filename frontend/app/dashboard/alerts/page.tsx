@@ -95,56 +95,55 @@ export default function AlertsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <div className="type-kicker text-[var(--accent)]">{tAlerts("title")}</div>
-        <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">{tAlerts("title")}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{tAlerts("title")}</h1>
         <p className="text-sm text-[var(--text-secondary)]">{tAlerts("subtitle")}</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         <Card elevation="raised" className="p-5 lg:col-span-5">
           <form onSubmit={handleSave} className="space-y-4 text-xs">
-            <h2 className="text-sm font-semibold">{tAlerts("title")}</h2>
+            <h2 className="text-sm font-semibold">{tAlerts("thresholdsHeading")}</h2>
             <div>
-              <label className="block font-medium mb-1">AQI (50–500)</label>
+              <label className="block font-medium mb-1">{tAlerts("aqiThresholdLabel")}</label>
               <Input type="number" min={50} max={500} value={highAqi} onChange={(e) => setHighAqi(Number(e.target.value))} />
             </div>
             <div>
-              <label className="block font-medium mb-1">PM2.5 (µg/m³)</label>
+              <label className="block font-medium mb-1">{tAlerts("pm25ThresholdLabel")}</label>
               <Input type="number" min={5} max={500} value={pm25Thresh} onChange={(e) => setPm25Thresh(Number(e.target.value))} />
             </div>
             <div>
-              <label className="block font-medium mb-1">Cooldown (min, 30–1440)</label>
+              <label className="block font-medium mb-1">{tAlerts("cooldownLabel")}</label>
               <Input type="number" min={30} max={1440} value={cooldown} onChange={(e) => setCooldown(Number(e.target.value))} />
             </div>
             <div className="space-y-2 pt-1">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" checked={forecastSpike} onChange={(e) => setForecastSpike(e.target.checked)} className="accent-[var(--accent)]" />
-                <span>24h PM2.5 +</span>
+                <span>{tAlerts("spikeToggle")}</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" checked={dailySummary} onChange={(e) => setDailySummary(e.target.checked)} className="accent-[var(--accent)]" />
-                <span>24h Summary</span>
+                <span>{tAlerts("summaryToggle")}</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" checked={plannerRem} onChange={(e) => setPlannerRem(e.target.checked)} className="accent-[var(--accent)]" />
-                <span>Routine</span>
+                <span>{tAlerts("routineToggle")}</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" checked={filterRem} onChange={(e) => setFilterRem(e.target.checked)} className="accent-[var(--accent)]" />
-                <span>HEPA</span>
+                <span>{tAlerts("filterToggle")}</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" checked={emailDigest} onChange={(e) => setEmailDigest(e.target.checked)} className="accent-[var(--accent)]" />
-                <span>Email</span>
+                <span>{tAlerts("emailToggle")}</span>
               </label>
               <div className="flex items-center justify-between rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)]/60 p-2.5">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={pushEnabled} onChange={(e) => setPushEnabled(e.target.checked)} className="accent-[var(--accent)]" />
-                  <span>Push ({pushPerm})</span>
+                  <span>{tAlerts("browserPush")} ({pushPerm})</span>
                 </label>
                 {pushPerm !== "granted" && (
                   <Button type="button" size="sm" variant="outline" onClick={requestBrowserPush}>
-                    Push
+                    {tAlerts("enablePush")}
                   </Button>
                 )}
               </div>

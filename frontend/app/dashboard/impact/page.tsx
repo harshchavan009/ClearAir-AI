@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { ImpactMode3D } from "@/components/three/ImpactMode3D";
 import { Badge, Button, Card } from "@/components/ui/primitives";
 import { apiFetch, getStoredToken } from "@/lib/api";
+import { formatRawEnumLabel } from "@/lib/labels";
 
 interface ImpactSummary {
   environmental_impact: {
@@ -103,8 +104,7 @@ export default function ImpactTrackerPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="type-kicker text-[var(--accent)]">{tImp("title")}</div>
-          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">{tImp("title")}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{tImp("title")}</h1>
           <p className="text-sm text-[var(--text-secondary)]">{tImp("subtitle")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -120,17 +120,17 @@ export default function ImpactTrackerPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3 text-xs">
-        <Card elevation="raised" className="p-4 space-y-1">
-          <div className="font-semibold text-[var(--accent)]">{tLand("ledger3Title")}</div>
-          <p className="text-[var(--text-secondary)]">{tLand("ledger3Desc")}</p>
+        <Card elevation="subtle" className="p-4 space-y-1">
+          <div className="font-semibold text-[var(--text-primary)]">{tLand("ledger1Title")}</div>
+          <p className="text-[var(--text-secondary)]">{tLand("ledger1Desc")}</p>
         </Card>
         <Card elevation="base" className="p-4 space-y-1">
           <div className="font-semibold text-[var(--accent)]">{tLand("ledger2Title")}</div>
           <p className="text-[var(--text-secondary)]">{tLand("ledger2Desc")}</p>
         </Card>
-        <Card elevation="subtle" className="p-4 space-y-1">
-          <div className="font-semibold text-[var(--text-primary)]">{tLand("ledger1Title")}</div>
-          <p className="text-[var(--text-secondary)]">{tLand("ledger1Desc")}</p>
+        <Card elevation="raised" className="p-4 space-y-1">
+          <div className="font-semibold text-[var(--accent)]">{tLand("ledger3Title")}</div>
+          <p className="text-[var(--text-secondary)]">{tLand("ledger3Desc")}</p>
         </Card>
       </div>
 
@@ -163,7 +163,7 @@ export default function ImpactTrackerPage() {
 
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         <Card elevation="raised" className="p-5 lg:col-span-6 space-y-3">
-          <h2 className="text-sm font-semibold">{tImp("title")}</h2>
+          <h2 className="text-sm font-semibold">{tImp("trendHeading")}</h2>
           {summary?.daily_series && summary.daily_series.length > 0 ? (
             <div className="h-[245px] w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -185,7 +185,10 @@ export default function ImpactTrackerPage() {
               </ResponsiveContainer>
             </div>
           ) : (
-            <p className="text-xs text-[var(--text-secondary)] py-8 text-center">{tCommon("notAvailable")}</p>
+            <div className="rounded-[10px] border border-dashed border-[var(--border-strong)] p-6 text-center text-xs text-[var(--text-secondary)] space-y-2">
+              <div className="font-medium text-[var(--text-primary)]">{tImp("emptyTrendTitle")}</div>
+              <p>{tImp("emptyTrendDesc")}</p>
+            </div>
           )}
         </Card>
 
@@ -195,9 +198,14 @@ export default function ImpactTrackerPage() {
       </div>
 
       <Card elevation="base" className="p-5 space-y-3">
-        <h2 className="text-sm font-semibold">{tImp("title")} ({summary?.records?.length || 0})</h2>
+        <h2 className="text-sm font-semibold">
+          {tImp("recordsHeading")} ({summary?.records?.length || 0})
+        </h2>
         {(!summary?.records || summary.records.length === 0) ? (
-          <p className="text-xs text-[var(--text-secondary)]">{tCommon("notAvailable")}</p>
+          <div className="rounded-[10px] border border-dashed border-[var(--border-strong)] p-5 text-xs text-[var(--text-secondary)] space-y-1">
+            <div className="font-medium text-[var(--text-primary)]">{tImp("emptyRecordsTitle")}</div>
+            <p>{tImp("emptyRecordsDesc")}</p>
+          </div>
         ) : (
           <div className="space-y-2 text-xs">
             {summary.records.map((r) => (
@@ -206,7 +214,7 @@ export default function ImpactTrackerPage() {
                   <span className="font-semibold text-[var(--text-primary)]">{r.description}</span>
                   <div className="flex items-center gap-2">
                     <Badge variant={r.concept_domain === "environmental_impact" ? "accent" : "neutral"}>
-                      {r.concept_domain}
+                      {formatRawEnumLabel(r.concept_domain)}
                     </Badge>
                     {r.is_demo && <Badge variant="warning">{tEnums("demo_fixture")}</Badge>}
                   </div>

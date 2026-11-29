@@ -37,6 +37,7 @@ import { useApp } from "@/components/providers";
 import { AtmosphereBackground } from "@/components/atmosphere/AtmosphereBackground";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { DisplayMenu } from "@/components/layout/DisplayMenu";
+import { GuidedTour } from "@/components/layout/GuidedTour";
 import { Badge, Button } from "@/components/ui/primitives";
 import { formatRelativeMinutes } from "@/lib/utils";
 import type { ThemeChoice } from "@/lib/types";
@@ -110,12 +111,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [setShortcutsOpen]);
 
-  useEffect(() => {
-    if (authLoaded && !user && !signingOutRef.current) {
-      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-    }
-  }, [authLoaded, user, router, pathname]);
-
   const navGroups = useMemo(
     () => [
       {
@@ -146,6 +141,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           { href: "/dashboard/settings", label: tNav("settings"), icon: Settings },
           { href: "/methodology", label: tNav("methodology"), icon: FlaskConical },
           { href: "/status", label: tNav("status"), icon: Radio },
+          { href: "/engineering", label: tNav("engineering"), icon: Activity },
+          { href: "/api-docs", label: tNav("apiDocs"), icon: Search },
         ],
       },
     ],
@@ -172,7 +169,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const unreadNotifications = notifications.filter((n) => !n.is_read);
   const earlierNotifications = notifications.filter((n) => n.is_read);
 
-  if (!authLoaded || !user) {
+  if (!authLoaded) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] text-sm text-[var(--text-secondary)]">
         {tCommon("loading")}
@@ -181,7 +178,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="atmosphere-backdrop relative flex min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
+    <div className="atmosphere-backdrop relative flex min-h-screen overflow-x-hidden bg-[var(--bg-page)] text-[var(--text-primary)]">
       <AtmosphereBackground variant="shell" showCaption={false} className="fixed inset-0 z-0" />
 
       {/* Desktop Sidebar */}
@@ -371,6 +368,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2">
+            {/* 60-Second Interactive Architecture Tour */}
+            <GuidedTour />
             {/* Single Consolidated Display Menu */}
             <DisplayMenu showDataMode />
 
@@ -463,39 +462,66 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium hover:bg-[var(--bg-subtle)]"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-[4px] bg-[var(--accent)] text-[11px] font-semibold text-[var(--on-accent)]">
-                  {user.full_name.charAt(0).toUpperCase()}
+                  {user ? user.full_name.charAt(0).toUpperCase() : "G"}
                 </span>
-                <span className="hidden sm:inline max-w-[110px] truncate">{user.full_name}</span>
+                <span className="hidden sm:inline max-w-[110px] truncate">{user ? user.full_name : tCommon("guest")}</span>
               </button>
 
               {profileMenuOpen && (
-                <div className="absolute end-0 mt-2 w-56 rounded-[12px] border border-[var(--border-strong)] bg-[var(--bg-overlay)] p-2 shadow-[var(--shadow-overlay)] z-50 text-xs">
-                  <div className="px-2.5 py-2 border-b border-[var(--border)]">
-                    <div className="font-semibold text-[var(--text-primary)] truncate">{user.full_name}</div>
-                    <div className="text-[var(--text-secondary)] truncate">{user.email}</div>
-                    {user.is_demo_account && <Badge variant="warning" className="mt-1">{tDisp("modeDemo")}</Badge>}
-                  </div>
-                  <Link
-                    href="/dashboard/settings"
-                    onClick={() => setProfileMenuOpen(false)}
-                    className="mt-1 flex items-center gap-2 rounded-[6px] px-2.5 py-2 hover:bg-[var(--bg-subtle)]"
-                  >
-                    <Settings className="h-3.5 w-3.5" />
-                    {tDisp("settingsHousehold")}
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      signingOutRef.current = true;
-                      setProfileMenuOpen(false);
-                      await logout();
-                      router.replace("/");
-                    }}
-                    className="flex w-full items-center gap-2 rounded-[6px] px-2.5 py-2 text-[var(--alert)] hover:bg-[var(--bg-subtle)]"
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                    {tDisp("signOut")}
-                  </button>
+                <div className="absolute end-0 mt-2 w-60 rounded-[12px] border border-[var(--border-strong)] bg-[var(--bg-overlay)] p-2 shadow-[var(--shadow-overlay)] z-50 text-xs">
+                  {user ? (
+                    <>
+                      <div className="px-2.5 py-2 border-b border-[var(--border)]">
+                        <div className="font-semibold text-[var(--text-primary)] truncate">{user.full_name}</div>
+                        <div className="text-[var(--text-secondary)] truncate">{user.email}</div>
+                        {user.is_demo_account && <Badge variant="warning" className="mt-1">{tDisp("modeDemo")}</Badge>}
+                      </div>
+                      <Link
+                        href="/dashboard/settings"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="mt-1 flex items-center gap-2 rounded-[6px] px-2.5 py-2 hover:bg-[var(--bg-subtle)]"
+                      >
+                        <Settings className="h-3.5 w-3.5" />
+                        {tDisp("settingsHousehold")}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          signingOutRef.current = true;
+                          setProfileMenuOpen(false);
+                          await logout();
+                          router.replace("/");
+                        }}
+                        className="flex w-full items-center gap-2 rounded-[6px] px-2.5 py-2 text-[var(--alert)] hover:bg-[var(--bg-subtle)]"
+                      >
+                        <LogOut className="h-3.5 w-3.5" />
+                        {tDisp("signOut")}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <div className="px-2.5 py-2 border-b border-[var(--border)]">
+                        <div className="font-semibold text-[var(--text-primary)]">{tCommon("guestSessionTitle")}</div>
+                        <div className="text-[var(--text-secondary)]">{tCommon("guestSessionSub")}</div>
+                      </div>
+                      <Link
+                        href="/register"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="mt-1 flex items-center gap-2 rounded-[6px] px-2.5 py-2 font-semibold text-[var(--accent)] hover:bg-[var(--bg-subtle)]"
+                      >
+                        <Settings className="h-3.5 w-3.5" />
+                        {tCommon("createAccountSave")}
+                      </Link>
+                      <Link
+                        href={`/login?next=${encodeURIComponent(pathname)}`}
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="flex items-center gap-2 rounded-[6px] px-2.5 py-2 hover:bg-[var(--bg-subtle)]"
+                      >
+                        <LogOut className="h-3.5 w-3.5" />
+                        {tCommon("signIn")}
+                      </Link>
+                    </>
+                  )}
                 </div>
               )}
             </div>

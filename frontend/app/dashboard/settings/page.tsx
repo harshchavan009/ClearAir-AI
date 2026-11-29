@@ -252,7 +252,7 @@ function SettingsForm({
                   <Select value={language} onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}>
                     {LOCALES.map((loc) => (
                       <option key={loc.code} value={loc.code}>
-                        {loc.nativeName} · {loc.englishName}
+                        {loc.nativeName === loc.englishName ? loc.nativeName : `${loc.nativeName} · ${loc.englishName}`}
                       </option>
                     ))}
                   </Select>
@@ -312,10 +312,10 @@ function SettingsForm({
                     value={budgetTier}
                     onChange={(e) => setBudgetTier(e.target.value as "free" | "affordable" | "medium" | "premium")}
                   >
-                    <option value="free">0</option>
-                    <option value="affordable">Standard</option>
-                    <option value="medium">Medium</option>
-                    <option value="premium">Premium</option>
+                    <option value="free">{tSet("budgetFree")}</option>
+                    <option value="affordable">{tSet("budgetAffordable")}</option>
+                    <option value="medium">{tSet("budgetMedium")}</option>
+                    <option value="premium">{tSet("budgetPremium")}</option>
                   </Select>
                 </div>
               </div>
@@ -324,20 +324,20 @@ function SettingsForm({
                 <div>
                   <label className="block font-medium mb-1">{tSet("workScheduleLabel")}</label>
                   <Select value={workSchedule} onChange={(e) => setWorkSchedule(e.target.value)}>
-                    <option value="standard_day">Standard</option>
-                    <option value="early_commute">Early</option>
-                    <option value="work_from_home">WFH</option>
-                    <option value="shift_work">Shift</option>
-                    <option value="weekend_flex">Flex</option>
+                    <option value="standard_day">{tSet("schedStandard")}</option>
+                    <option value="early_commute">{tSet("schedEarly")}</option>
+                    <option value="work_from_home">{tSet("schedWfh")}</option>
+                    <option value="shift_work">{tSet("schedShift")}</option>
+                    <option value="weekend_flex">{tSet("schedFlex")}</option>
                   </Select>
                 </div>
                 <div>
                   <label className="block font-medium mb-1">{tSet("schoolScheduleLabel")}</label>
                   <Select value={schoolSchedule} onChange={(e) => setSchoolSchedule(e.target.value)}>
-                    <option value="none">{tCommon("notAvailable")}</option>
-                    <option value="morning_dropoff">07:30–09:00</option>
-                    <option value="full_day">Full</option>
-                    <option value="afternoon_pickup">PM</option>
+                    <option value="none">{tSet("schoolNone")}</option>
+                    <option value="morning_dropoff">{tSet("schoolMorning")}</option>
+                    <option value="full_day">{tSet("schoolFull")}</option>
+                    <option value="afternoon_pickup">{tSet("schoolAfternoon")}</option>
                   </Select>
                 </div>
               </div>

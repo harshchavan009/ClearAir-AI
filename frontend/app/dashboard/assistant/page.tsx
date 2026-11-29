@@ -57,8 +57,8 @@ export default function AssistantPage() {
   const SUGGESTED_PROMPTS = [
     tLand("demo1Prompt"),
     tLand("demo2Prompt"),
-    tLand("demo3Prompt"),
-    tLand("routine1Title"),
+    tAst("safePrompt3"),
+    tAst("safePrompt4"),
   ];
 
   const [conversations, setConversations] = useState<ConvSummary[]>([]);
@@ -224,10 +224,9 @@ export default function AssistantPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="type-kicker text-[var(--accent)]">{tAst("activeContext")}</div>
-          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">{tAst("title")}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{tAst("title")}</h1>
           <p className="text-xs text-[var(--text-secondary)]">
-            {activeLocation.name} · {preferences.aqi_standard.toUpperCase()} ·{" "}
+            {activeLocation.name} · {preferences.aqi_standard === "cpcb_india" ? "CPCB India" : "US EPA"} ·{" "}
             {preferences.demo_mode_enabled ? tDisp("modeDemo") : tDisp("modeLive")}
           </p>
         </div>
@@ -260,8 +259,9 @@ export default function AssistantPage() {
             />
           </div>
           {filteredConversations.length === 0 ? (
-            <div className="rounded-[8px] border border-dashed border-[var(--border)] px-2.5 py-4 text-xs text-[var(--text-secondary)]">
-              {tCommon("notAvailable")}
+            <div className="rounded-[8px] border border-dashed border-[var(--border)] px-3 py-4 text-xs text-[var(--text-secondary)] space-y-1">
+              <div className="font-medium text-[var(--text-primary)]">{tAst("noThreadsTitle")}</div>
+              <p>{tAst("noThreadsDesc")}</p>
             </div>
           ) : (
             <ul className="space-y-1 max-h-[430px] overflow-y-auto">
@@ -467,9 +467,9 @@ export default function AssistantPage() {
         </Card>
 
         <Card elevation="base" className="p-4 lg:col-span-3 space-y-4 text-xs">
-          <div className="flex items-center gap-1.5 type-kicker text-[var(--accent)]">
+          <div className="flex items-center gap-1.5 font-semibold text-[var(--accent)]">
             <Database className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{tAst("activeContext")}</span>
+            <span>{tAst("contextRailHeading")}</span>
           </div>
 
           <div className="space-y-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)]/70 p-3">
@@ -488,11 +488,27 @@ export default function AssistantPage() {
           <div className="space-y-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg-surface)] p-3">
             <div className="font-semibold text-[var(--text-primary)]">{tAst("householdAttached")}</div>
             <div className="flex justify-between text-[var(--text-secondary)]">
-              <span>{household?.sensitivity_level || "standard"}</span>
+              <span>
+                {household?.sensitivity_level
+                  ? household.sensitivity_level === "high"
+                    ? tAst("sensHighShort")
+                    : household.sensitivity_level === "elevated"
+                      ? tAst("sensElevatedShort")
+                      : tAst("sensStandardShort")
+                  : tAst("sensStandardShort")}
+              </span>
               <span className="font-medium text-[var(--text-primary)]">
-                {household?.filtration_available ? "HEPA" : "Standard"}
+                {household?.filtration_available ? tAst("hepaPresent") : tAst("noHepa")}
               </span>
             </div>
+          </div>
+
+          <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)]/50 p-3 space-y-1.5">
+            <div className="font-semibold text-[var(--text-primary)]">{tAst("capabilitiesTitle")}</div>
+            <ul className="space-y-1 text-[11px] text-[var(--text-secondary)] list-disc ps-4">
+              <li>{tAst("canDoItem")}</li>
+              <li>{tAst("cannotDoItem")}</li>
+            </ul>
           </div>
 
           <div className="rounded-[8px] border border-[var(--border)] bg-[var(--accent-soft)]/50 p-3 space-y-1">

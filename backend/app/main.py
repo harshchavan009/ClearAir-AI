@@ -14,7 +14,15 @@ logging.basicConfig(level=logging.INFO, format='{"ts":"%(asctime)s","level":"%(l
 
 from app.config import get_settings
 from app.database import Base, SessionLocal, engine
-from app.models import EmissionFactor
+from app.models import (
+    AssistantMessage,
+    DailyRecommendation,
+    EmissionFactor,
+    ImpactRecord,
+    Notification,
+    RecommendationAction,
+    User,
+)
 from app.routers import (
     air_quality,
     assistant,
@@ -32,6 +40,40 @@ from app.services.rag import ensure_knowledge_seeded
 from app.services.scheduler import scheduler
 
 settings = get_settings()
+
+
+def _purge_demo_contamination() -> None:
+    """Remove any legacy [DEMO] alerts or demo_fixture records from live (non-demo) accounts."""
+    from sqlalchemy import delete, or_, select
+
+    with SessionLocal() as db:
+        live_user_ids = list(db.scalars(select(User.id).where(User.is_demo_account.is_(False))).all())
+        if not live_user_ids:
+            return
+        db.execute(
+            delete(Notification).where(
+                Notification.user_id.in_(live_user_ids),
+                or_(Notification.title.like("[DEMO]%"), Notification.data_kind == "demo_fixture"),
+            )
+        )
+        demo_rec_ids = list(
+            db.scalars(
+                select(DailyRecommendation.id).where(
+                    DailyRecommendation.user_id.in_(live_user_ids),
+                    DailyRecommendation.data_kind == "demo_fixture",
+                )
+            ).all()
+        )
+        if demo_rec_ids:
+            db.execute(delete(RecommendationAction).where(RecommendationAction.daily_recommendation_id.in_(demo_rec_ids)))
+            db.execute(delete(DailyRecommendation).where(DailyRecommendation.id.in_(demo_rec_ids)))
+        db.execute(
+            delete(ImpactRecord).where(ImpactRecord.user_id.in_(live_user_ids), ImpactRecord.is_demo.is_(True))
+        )
+        db.execute(
+            delete(AssistantMessage).where(AssistantMessage.user_id.in_(live_user_ids), AssistantMessage.is_demo.is_(True))
+        )
+        db.commit()
 
 
 def _seed_reference_tables() -> None:
@@ -62,6 +104,7 @@ def _seed_reference_tables() -> None:
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
     _seed_reference_tables()
+    _purge_demo_contamination()
     scheduler.start()
     try:
         yield

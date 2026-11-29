@@ -22,7 +22,7 @@ interface SearchResult {
 }
 
 export function LocationPicker({ onSelect }: { onSelect?: (loc: SavedLocationItem) => void }) {
-  const { activeLocation, savedLocations, preferences, setActiveLocation, user, refreshProfile } = useApp();
+  const { activeLocation, savedLocations, preferences, setActiveLocation, addSavedLocationLocally, user, refreshProfile } = useApp();
   const tCommon = useTranslations("common");
   const tDash = useTranslations("dashboard");
 
@@ -79,6 +79,8 @@ export function LocationPicker({ onSelect }: { onSelect?: (loc: SavedLocationIte
       } catch {
         // non-blocking save
       }
+    } else {
+      addSavedLocationLocally(loc);
     }
     onSelect?.(loc);
   };

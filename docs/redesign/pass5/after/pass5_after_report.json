@@ -1,0 +1,353 @@
+{
+  "guestRoutesVerified": [
+    "light:/en/dashboard",
+    "light:/en/dashboard/air-quality",
+    "light:/en/dashboard/daily-plan",
+    "light:/en/dashboard/exposure-advisor",
+    "light:/en/dashboard/assistant",
+    "light:/en/dashboard/indoor-air",
+    "light:/en/dashboard/commute",
+    "light:/en/dashboard/impact",
+    "light:/en/dashboard/community",
+    "light:/en/dashboard/alerts",
+    "light:/en/dashboard/settings",
+    "dark:/en/dashboard",
+    "dark:/en/dashboard/air-quality",
+    "dark:/en/dashboard/daily-plan",
+    "dark:/en/dashboard/exposure-advisor",
+    "dark:/en/dashboard/assistant",
+    "dark:/en/dashboard/indoor-air",
+    "dark:/en/dashboard/commute",
+    "dark:/en/dashboard/impact",
+    "dark:/en/dashboard/community",
+    "dark:/en/dashboard/alerts",
+    "dark:/en/dashboard/settings"
+  ],
+  "overflowFailures": [],
+  "defectChecks": [
+    {
+      "theme": "light",
+      "route": "/en",
+      "h1": "Understand Your Air. Protect Every Hour Indoors.",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en"
+    },
+    {
+      "theme": "light",
+      "route": "/en/status",
+      "h1": "Live Data Provider Status & Latency",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/status"
+    },
+    {
+      "theme": "light",
+      "route": "/en/engineering",
+      "h1": "ClearAir AI Engineering Overview",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/engineering"
+    },
+    {
+      "theme": "light",
+      "route": "/en/api-docs",
+      "h1": "ClearAir AI API",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/api-docs"
+    },
+    {
+      "theme": "light",
+      "route": "/air/new-delhi",
+      "h1": "New Delhi, Delhi, India",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/air/new-delhi"
+    },
+    {
+      "theme": "light",
+      "route": "/embed/aqi?city=New+Delhi",
+      "h1": "Embeddable AQI Widget Code",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/embed/aqi"
+    },
+    {
+      "theme": "light",
+      "route": "/en/learn",
+      "h1": "Environmental Learning Centre",
+      "title": "ClearAir AI | Personal Clean-Air Assistant",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/learn"
+    },
+    {
+      "theme": "light",
+      "route": "/en/dashboard",
+      "h1": "Clean-Air Dashboard",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard"
+    },
+    {
+      "theme": "light",
+      "route": "/en/dashboard/air-quality",
+      "h1": "Smart Air Quality & 3D Coverage Map",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/air-quality"
+    },
+    {
+      "theme": "light",
+      "route": "/en/dashboard/daily-plan",
+      "h1": "AI-Powered Daily Routine Planner",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/daily-plan"
+    },
+    {
+      "theme": "light",
+      "route": "/en/dashboard/exposure-advisor",
+      "h1": "Smart Exposure Advisor",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/exposure-advisor"
+    },
+    {
+      "theme": "light",
+      "route": "/en/dashboard/assistant",
+      "h1": "Clean-Air Assistant",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/assistant"
+    },
+    {
+      "theme": "light",
+      "route": "/en/dashboard/indoor-air",
+      "h1": "Indoor Clean-Air Coach",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/indoor-air"
+    },
+    {
+      "theme": "light",
+      "route": "/en/dashboard/commute",
+      "h1": "Smart Commute Advisor",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/commute"
+    },
+    {
+      "theme": "light",
+      "route": "/en/dashboard/impact",
+      "h1": "Environmental Impact Tracker",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/impact"
+    },
+    {
+      "theme": "light",
+      "route": "/en/dashboard/community",
+      "h1": "Clean-Air Community Hub",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/community"
+    },
+    {
+      "theme": "light",
+      "route": "/en/dashboard/alerts",
+      "h1": "Alert Centre & Notification Rules",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/alerts"
+    },
+    {
+      "theme": "light",
+      "route": "/en/dashboard/settings",
+      "h1": "Settings & Family Clean-Air Profile",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/settings"
+    },
+    {
+      "theme": "dark",
+      "route": "/en",
+      "h1": "Understand Your Air. Protect Every Hour Indoors.",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en"
+    },
+    {
+      "theme": "dark",
+      "route": "/en/status",
+      "h1": "Live Data Provider Status & Latency",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/status"
+    },
+    {
+      "theme": "dark",
+      "route": "/en/engineering",
+      "h1": "ClearAir AI Engineering Overview",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/engineering"
+    },
+    {
+      "theme": "dark",
+      "route": "/en/api-docs",
+      "h1": "ClearAir AI API",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/api-docs"
+    },
+    {
+      "theme": "dark",
+      "route": "/air/new-delhi",
+      "h1": "New Delhi, Delhi, India",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/air/new-delhi"
+    },
+    {
+      "theme": "dark",
+      "route": "/embed/aqi?city=New+Delhi",
+      "h1": "Embeddable AQI Widget Code",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/embed/aqi"
+    },
+    {
+      "theme": "dark",
+      "route": "/en/learn",
+      "h1": "Environmental Learning Centre",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/learn"
+    },
+    {
+      "theme": "dark",
+      "route": "/en/dashboard",
+      "h1": "Clean-Air Dashboard",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard"
+    },
+    {
+      "theme": "dark",
+      "route": "/en/dashboard/air-quality",
+      "h1": "Smart Air Quality & 3D Coverage Map",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/air-quality"
+    },
+    {
+      "theme": "dark",
+      "route": "/en/dashboard/daily-plan",
+      "h1": "AI-Powered Daily Routine Planner",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/daily-plan"
+    },
+    {
+      "theme": "dark",
+      "route": "/en/dashboard/exposure-advisor",
+      "h1": "Smart Exposure Advisor",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/exposure-advisor"
+    },
+    {
+      "theme": "dark",
+      "route": "/en/dashboard/assistant",
+      "h1": "Clean-Air Assistant",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/assistant"
+    },
+    {
+      "theme": "dark",
+      "route": "/en/dashboard/indoor-air",
+      "h1": "Indoor Clean-Air Coach",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/indoor-air"
+    },
+    {
+      "theme": "dark",
+      "route": "/en/dashboard/commute",
+      "h1": "Smart Commute Advisor",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/commute"
+    },
+    {
+      "theme": "dark",
+      "route": "/en/dashboard/impact",
+      "h1": "Environmental Impact Tracker",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/impact"
+    },
+    {
+      "theme": "dark",
+      "route": "/en/dashboard/community",
+      "h1": "Clean-Air Community Hub",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/community"
+    },
+    {
+      "theme": "dark",
+      "route": "/en/dashboard/alerts",
+      "h1": "Alert Centre & Notification Rules",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/alerts"
+    },
+    {
+      "theme": "dark",
+      "route": "/en/dashboard/settings",
+      "h1": "Settings & Family Clean-Air Profile",
+      "title": "333 Very Poor · New Delhi | ClearAir AI",
+      "badTokens": [],
+      "hasStatusCards": true,
+      "guestUrl": "/en/dashboard/settings"
+    }
+  ]
+}

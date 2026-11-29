@@ -32,18 +32,24 @@ const BAND_VIDEO_KEY: Record<AqiAtmosphereBand, "bg-good" | "bg-moderate" | "bg-
   severe: "bg-severe",
 };
 
+const HERO_SCRIM_LIGHT =
+  "linear-gradient(120deg, rgba(35,40,47,0.72) 0%, rgba(42,47,54,0.54) 55%, rgba(35,40,47,0.68) 100%)";
+
+const HERO_SCRIM_DARK =
+  "linear-gradient(120deg, rgba(12,15,19,0.82) 0%, rgba(18,22,28,0.62) 55%, rgba(12,15,19,0.78) 100%)";
+
 const BAND_LIGHT_SCRIM: Record<AqiAtmosphereBand, string> = {
-  good: "linear-gradient(125deg, rgba(244,247,244,0.90) 0%, rgba(235,244,239,0.74) 55%, rgba(244,247,244,0.88) 100%)",
-  moderate: "linear-gradient(125deg, rgba(247,245,239,0.91) 0%, rgba(244,238,224,0.76) 55%, rgba(247,245,239,0.90) 100%)",
-  poor: "linear-gradient(125deg, rgba(247,244,240,0.92) 0%, rgba(243,232,222,0.78) 55%, rgba(247,244,240,0.91) 100%)",
-  severe: "linear-gradient(125deg, rgba(247,242,241,0.93) 0%, rgba(240,224,222,0.80) 55%, rgba(247,242,241,0.92) 100%)",
+  good: "linear-gradient(125deg, rgba(233,230,223,0.92) 0%, rgba(223,219,210,0.82) 55%, rgba(233,230,223,0.90) 100%)",
+  moderate: "linear-gradient(125deg, rgba(233,230,223,0.92) 0%, rgba(226,220,208,0.84) 55%, rgba(233,230,223,0.90) 100%)",
+  poor: "linear-gradient(125deg, rgba(233,230,223,0.93) 0%, rgba(224,216,206,0.84) 55%, rgba(233,230,223,0.91) 100%)",
+  severe: "linear-gradient(125deg, rgba(233,230,223,0.94) 0%, rgba(224,213,206,0.85) 55%, rgba(233,230,223,0.92) 100%)",
 };
 
 const BAND_DARK_SCRIM: Record<AqiAtmosphereBand, string> = {
-  good: "linear-gradient(125deg, rgba(11,18,16,0.91) 0%, rgba(15,31,26,0.74) 55%, rgba(11,18,16,0.90) 100%)",
-  moderate: "linear-gradient(125deg, rgba(12,17,15,0.92) 0%, rgba(30,27,16,0.76) 55%, rgba(12,17,15,0.91) 100%)",
-  poor: "linear-gradient(125deg, rgba(14,16,15,0.92) 0%, rgba(36,24,16,0.78) 55%, rgba(14,16,15,0.91) 100%)",
-  severe: "linear-gradient(125deg, rgba(15,14,14,0.93) 0%, rgba(38,18,18,0.80) 55%, rgba(15,14,14,0.92) 100%)",
+  good: "linear-gradient(125deg, rgba(14,17,20,0.92) 0%, rgba(18,24,30,0.82) 55%, rgba(14,17,20,0.91) 100%)",
+  moderate: "linear-gradient(125deg, rgba(14,17,20,0.93) 0%, rgba(22,22,20,0.84) 55%, rgba(14,17,20,0.92) 100%)",
+  poor: "linear-gradient(125deg, rgba(14,17,20,0.93) 0%, rgba(24,20,18,0.84) 55%, rgba(14,17,20,0.92) 100%)",
+  severe: "linear-gradient(125deg, rgba(14,17,20,0.94) 0%, rgba(25,18,18,0.85) 55%, rgba(14,17,20,0.93) 100%)",
 };
 
 export function AtmosphereBackground({
@@ -152,7 +158,14 @@ export function AtmosphereBackground({
     return Math.min(14000, 4500 + densityBoost);
   }, [isMobile, variant, pm25Val]);
 
-  const scrimStyle = isDark ? BAND_DARK_SCRIM[band] : BAND_LIGHT_SCRIM[band];
+  const scrimStyle =
+    variant === "hero"
+      ? isDark
+        ? HERO_SCRIM_DARK
+        : HERO_SCRIM_LIGHT
+      : isDark
+        ? BAND_DARK_SCRIM[band]
+        : BAND_LIGHT_SCRIM[band];
 
   return (
     <div
@@ -222,8 +235,11 @@ export function AtmosphereBackground({
         </div>
       )}
 
-      {/* Layer 4: Subtle grain overlay (< 4% opacity) */}
+      {/* Layer 4: Subtle grain overlay (< 4% opacity) + soft bottom transition into Soft Paper */}
       <div className="atmosphere-grain absolute inset-0" />
+      {variant === "hero" && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-[var(--bg-page)]" />
+      )}
 
       {/* Truthful stock media caption & mode switch */}
       {showCaption && variant !== "shell" && (

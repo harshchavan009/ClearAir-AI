@@ -32,8 +32,8 @@ VERIFIED_KNOWLEDGE_DOCUMENTS: list[dict[str, Any]] = [
         "summary": "24-hour and annual guideline limits for PM2.5, PM10, NO2, O3, SO2, and CO, plus global exposure statistics.",
         "content_markdown": (
             "In September 2021, WHO updated its Global Air Quality Guidelines based on extensive epidemiological evidence. "
-            "Key 24-hour guideline limits are: PM2.5 at 15 ug/m3 (annual 5 ug/m3), PM10 at 45 ug/m3 (annual 15 ug/m3), "
-            "NO2 at 25 ug/m3 (annual 10 ug/m3), SO2 at 40 ug/m3, CO at 4 mg/m3, and 8-hour daily maximum Ozone (O3) at 100 ug/m3. "
+            "Key 24-hour guideline limits are: PM2.5 at 15 µg/m³ (annual 5 µg/m³), PM10 at 45 µg/m³ (annual 15 µg/m³), "
+            "NO2 at 25 µg/m³ (annual 10 µg/m³), SO2 at 40 µg/m³, CO at 4 mg/m³, and 8-hour daily maximum Ozone (O3) at 100 µg/m³. "
             "WHO estimates that 99% of the global population lives in places where air quality guideline levels are not met, "
             "with ambient outdoor air pollution associated with 4.2 million premature deaths annually and combined ambient and "
             "household air pollution associated with 6.7 million premature deaths each year."

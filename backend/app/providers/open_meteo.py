@@ -93,7 +93,7 @@ async def fetch_open_meteo_current_and_series(
     aq_params = {
         "latitude": latitude,
         "longitude": longitude,
-        "current": "pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,ammonia,us_aqi,european_aqi",
+        "current": "pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,ammonia,dust,aerosol_optical_depth,uv_index,us_aqi,european_aqi",
         "hourly": "pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,us_aqi,european_aqi",
         "past_days": past_days,
         "forecast_days": forecast_days,
@@ -103,7 +103,7 @@ async def fetch_open_meteo_current_and_series(
         "latitude": latitude,
         "longitude": longitude,
         "current": "temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code",
-        "hourly": "temperature_2m,relative_humidity_2m,wind_speed_10m",
+        "hourly": "temperature_2m,relative_humidity_2m,wind_speed_10m,boundary_layer_height,temperature_850hPa",
         "past_days": past_days,
         "forecast_days": forecast_days,
         "timezone": "UTC",
@@ -132,6 +132,34 @@ async def fetch_open_meteo_current_and_series(
     w_code = cur_w.get("weather_code")
     w_summary = WMO_WEATHER_CODES.get(int(w_code), "Atmospheric conditions") if w_code is not None else None
 
+    aq_hourly = aq_data.get("hourly", {}) or {}
+    w_hourly = w_data.get("hourly", {}) or {}
+    times = aq_hourly.get("time", []) or []
+
+    # Resolve nearest-hour boundary-layer height & temperature_850hPa for real thermal inversion indicator
+    blh_m: Optional[float] = None
+    t850_c: Optional[float] = None
+    w_times_list = w_hourly.get("time", []) or []
+    cur_hour_prefix = (cur_w.get("time") or cur_aq.get("time") or "")[:13]
+    match_idx = next((i for i, wt in enumerate(w_times_list) if str(wt).startswith(cur_hour_prefix)), None)
+    if match_idx is None and w_times_list:
+        match_idx = len(w_times_list) // 2
+    if match_idx is not None:
+        blh_m = _opt_float(_idx(w_hourly, "boundary_layer_height", match_idx))
+        t850_c = _opt_float(_idx(w_hourly, "temperature_850hPa", match_idx))
+
+    temp_2m_c = _opt_float(cur_w.get("temperature_2m"))
+    inv_delta = round(t850_c - temp_2m_c, 2) if (t850_c is not None and temp_2m_c is not None) else None
+    if blh_m is not None:
+        if blh_m < 250 or (inv_delta is not None and inv_delta >= 0):
+            inv_risk = "high"
+        elif blh_m < 650:
+            inv_risk = "moderate"
+        else:
+            inv_risk = "low"
+    else:
+        inv_risk = "unknown"
+
     obs = NormalizedObservation(
         provider="open_meteo",
         provider_label="Open-Meteo Air Quality (Copernicus CAMS)",
@@ -153,7 +181,7 @@ async def fetch_open_meteo_current_and_series(
         so2_ugm3=_opt_float(cur_aq.get("sulphur_dioxide")),
         co_mgm3=co_mgm3,
         nh3_ugm3=_opt_float(cur_aq.get("ammonia")),
-        temperature_c=_opt_float(cur_w.get("temperature_2m")),
+        temperature_c=temp_2m_c,
         humidity_pct=_opt_float(cur_w.get("relative_humidity_2m")),
         wind_speed_kmh=_opt_float(cur_w.get("wind_speed_10m")),
         wind_direction_deg=_opt_float(cur_w.get("wind_direction_10m")),
@@ -164,12 +192,22 @@ async def fetch_open_meteo_current_and_series(
             "Values come from Copernicus CAMS atmospheric grid modeling (~10-40 km spatial resolution), not a physical ground monitor.",
             "Hourly modeled snapshots do not meet CPCB 24-hour station averaging requirements for an official CPCB NAQI.",
         ],
-        raw_metadata={"elevation": aq_data.get("elevation"), "generationtime_ms": aq_data.get("generationtime_ms")},
+        raw_metadata={
+            "elevation": aq_data.get("elevation"),
+            "generationtime_ms": aq_data.get("generationtime_ms"),
+            "atmospheric_boundary": {
+                "boundary_layer_height_m": blh_m,
+                "temperature_2m_c": temp_2m_c,
+                "temperature_850hpa_c": t850_c,
+                "inversion_delta_c": inv_delta,
+                "inversion_risk": inv_risk,
+                "dust_ugm3": _opt_float(cur_aq.get("dust")),
+                "aerosol_optical_depth": _opt_float(cur_aq.get("aerosol_optical_depth")),
+                "uv_index": _opt_float(cur_aq.get("uv_index")),
+                "source": "Open-Meteo Weather & CAMS (Model estimate)",
+            },
+        },
     )
-
-    aq_hourly = aq_data.get("hourly", {}) or {}
-    w_hourly = w_data.get("hourly", {}) or {}
-    times = aq_hourly.get("time", []) or []
 
     w_by_time: dict[str, tuple[Optional[float], Optional[float], Optional[float]]] = {}
     w_times = w_hourly.get("time", []) or []

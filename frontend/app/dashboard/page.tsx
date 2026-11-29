@@ -29,7 +29,7 @@ import { PollutantSparkTiles } from "@/components/environmental/PollutantSparkTi
 import { BandShadedTrendChart } from "@/components/charts/BandShadedTrendChart";
 import { Badge, Button, Card, ProgressBar } from "@/components/ui/primitives";
 import { apiFetch } from "@/lib/api";
-import { formatLocalTime } from "@/lib/utils";
+import { formatCompactWindowTime, formatShortHour } from "@/lib/utils";
 
 interface DailyPlanSummary {
   id: string;
@@ -72,6 +72,7 @@ export default function DashboardOverviewPage() {
   const tAq = useTranslations("airQuality");
 
   const {
+    user,
     household,
     preferences,
     localDigits,
@@ -106,13 +107,27 @@ export default function DashboardOverviewPage() {
   const [dragIdx, setDragIdx] = useState<number | null>(null);
 
   useEffect(() => {
-    apiFetch<{ latest: DailyPlanSummary | null }>("/api/recommendations/daily")
-      .then((res) => setDailyPlan(res.latest))
-      .catch(() => setDailyPlan(null));
-    apiFetch<ImpactSummary>("/api/impact/summary")
-      .then((res) => setImpact(res))
-      .catch(() => setImpact(null));
-  }, []);
+    if (user) {
+      apiFetch<{ latest: DailyPlanSummary | null }>("/api/recommendations/daily")
+        .then((res) => setDailyPlan(res.latest))
+        .catch(() => setDailyPlan(null));
+      apiFetch<ImpactSummary>("/api/impact/summary")
+        .then((res) => setImpact(res))
+        .catch(() => setImpact(null));
+    } else {
+      apiFetch<{ plan: DailyPlanSummary }>("/api/recommendations/generate", {
+        method: "POST",
+        body: JSON.stringify({
+          latitude: activeLocation.latitude,
+          longitude: activeLocation.longitude,
+          location_label: activeLocation.name,
+          demo_mode: preferences.demo_mode_enabled,
+        }),
+      })
+        .then((res) => setDailyPlan(res.plan))
+        .catch(() => setDailyPlan(null));
+    }
+  }, [user, activeLocation.latitude, activeLocation.longitude, activeLocation.name, preferences.demo_mode_enabled]);
 
   const completeQuickOnboarding = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -401,6 +416,90 @@ export default function DashboardOverviewPage() {
       {/* Six Pollutant Micro Sparklines */}
       <PollutantSparkTiles observation={cur} history={envBundle?.history || []} />
 
+      {/* Atmospheric Dispersion, Satellite Fire Hotspots & 24h Delta Strip */}
+      {cur && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+          <Card elevation="base" className="p-4 space-y-1.5">
+            <div className="font-semibold text-[var(--text-secondary)]">{tDash("boundaryMixingTitle")}</div>
+            <div className="ltr-num font-mono text-lg font-semibold text-[var(--text-primary)] tabular-nums">
+              {cur.atmospheric_boundary?.boundary_layer_height_m != null
+                ? `${Math.round(cur.atmospheric_boundary.boundary_layer_height_m)} m`
+                : tCommon("notAvailable")}
+            </div>
+            <div className="text-[11px] text-[var(--text-secondary)]">
+              {cur.atmospheric_boundary?.inversion_risk === "high"
+                ? tDash("inversionHigh")
+                : cur.atmospheric_boundary?.inversion_risk === "moderate"
+                  ? tDash("inversionModerate")
+                  : tDash("inversionLow")}
+            </div>
+          </Card>
+
+          <Card elevation="base" className="p-4 space-y-1.5">
+            <div className="font-semibold text-[var(--text-secondary)]">{tDash("deltaYesterdayTitle")}</div>
+            {(() => {
+              const hist = envBundle?.history || [];
+              const prev24 = hist.length >= 24 ? hist[hist.length - 24] : hist[0];
+              const curPm = cur.pollutants?.pm25?.value;
+              const prevPm = prev24?.pm25_ugm3;
+              if (curPm == null || prevPm == null) {
+                return <div className="text-sm text-[var(--text-secondary)]">{tCommon("notAvailable")}</div>;
+              }
+              const delta = Math.round((curPm - prevPm) * 10) / 10;
+              return (
+                <>
+                  <div className={`ltr-num font-mono text-lg font-semibold tabular-nums ${delta > 0 ? "text-[var(--alert)]" : "text-[var(--aqi-good)]"}`}>
+                    {delta > 0 ? `+${delta}` : delta} µg/m³
+                  </div>
+                  <div className="text-[11px] text-[var(--text-secondary)]">
+                    {tDash("deltaYesterdaySub", { prev: prevPm })}
+                  </div>
+                </>
+              );
+            })()}
+          </Card>
+
+          <Card elevation="base" className="p-4 space-y-1.5">
+            <div className="font-semibold text-[var(--text-secondary)]">{tDash("nextBestWindowTitle")}</div>
+            {(() => {
+              const pts = (envBundle?.forecast || []).filter((f) => typeof f.pm25_ugm3 === "number").slice(0, 24);
+              const best = pts.length > 0 ? pts.reduce((a, b) => ((b.pm25_ugm3 ?? 9999) < (a.pm25_ugm3 ?? 9999) ? b : a)) : null;
+              return best ? (
+                <>
+                  <div className="ltr-num font-mono text-sm font-semibold text-[var(--accent)] tabular-nums">
+                    {formatCompactWindowTime(best.timestamp, preferences.language, localDigits, tDash("todayWord"), tDash("tomorrowWord"))}
+                  </div>
+                  <div className="ltr-num text-[11px] text-[var(--text-secondary)]">
+                    {best.pm25_ugm3} µg/m³ PM2.5
+                  </div>
+                </>
+              ) : (
+                <div className="text-sm text-[var(--text-secondary)]">{tCommon("notAvailable")}</div>
+              );
+            })()}
+          </Card>
+
+          <Card elevation="base" className="p-4 space-y-1.5">
+            <div className="font-semibold text-[var(--text-secondary)]">{tDash("fireHotspotsTitle")}</div>
+            {envBundle?.firms?.configured ? (
+              <>
+                <div className="ltr-num font-mono text-lg font-semibold text-[var(--text-primary)] tabular-nums">
+                  {envBundle.firms.count}
+                </div>
+                <div className="text-[11px] text-[var(--text-secondary)]">{envBundle.firms.note}</div>
+              </>
+            ) : (
+              <>
+                <div className="text-sm font-medium text-[var(--text-primary)]">{tDash("connectFirmsTitle")}</div>
+                <Link href="/status" className="text-[11px] text-[var(--accent)] underline">
+                  FIRMS_MAP_KEY
+                </Link>
+              </>
+            )}
+          </Card>
+        </div>
+      )}
+
       {/* Main Trend Chart + Next Actions & Forecast Strip */}
       <div className="grid gap-6 lg:grid-cols-12">
         <Card elevation="raised" className="p-5 sm:p-6 lg:col-span-8">
@@ -464,8 +563,8 @@ export default function DashboardOverviewPage() {
               <div className="grid grid-cols-3 gap-2 text-xs tabular-nums">
                 {forecastStrip.map((pt, i) => (
                   <div key={i} className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)]/60 p-2 text-center">
-                    <div className="ltr-num font-mono text-[10px] text-[var(--text-secondary)]">
-                      {formatLocalTime(pt.timestamp, preferences.language, localDigits)}
+                    <div className="ltr-num font-mono text-[10px] text-[var(--text-secondary)] whitespace-nowrap">
+                      {formatShortHour(pt.timestamp, preferences.language, localDigits)}
                     </div>
                     <div className="ltr-num mt-0.5 font-mono text-sm font-semibold text-[var(--text-primary)]">
                       {pt.pm25_ugm3 ?? tCommon("notAvailable")}
@@ -559,7 +658,7 @@ export default function DashboardOverviewPage() {
                     onChange={(e) => setHasOlderAdults(e.target.checked)}
                     className="h-4 w-4 accent-[var(--accent)]"
                   />
-                  <span>{tDash("setupTitle")}</span>
+                  <span>{tDash("setupOlderAdults")}</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input

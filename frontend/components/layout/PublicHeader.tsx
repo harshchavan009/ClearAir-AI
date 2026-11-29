@@ -10,33 +10,53 @@ import { BrandLogo } from "@/components/layout/BrandLogo";
 import { DisplayMenu } from "@/components/layout/DisplayMenu";
 import { getLocaleMeta } from "@/i18n/locales";
 
-export function PublicHeader() {
+export function PublicHeader({ overHero = false }: { overHero?: boolean }) {
   const pathname = usePathname();
   const { user, preferences } = useApp();
   const tNav = useTranslations("nav");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  React.useEffect(() => {
+    if (!overHero) return;
+    const onScroll = () => setScrolled(window.scrollY > 44);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [overHero]);
+
+  const isTransparent = overHero && !scrolled && !mobileOpen;
 
   const navItems = [
     { href: "/", label: tNav("home") },
     { href: "/features", label: tNav("features") },
     { href: "/how-it-works", label: tNav("howItWorks") },
     { href: "/learn", label: tNav("learn") },
+    { href: "/engineering", label: tNav("engineering") },
     { href: "/about", label: tNav("about") },
   ];
 
   const langMeta = getLocaleMeta(preferences.language);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-surface)]/92 backdrop-blur-md">
+    <header
+      className={`${
+        overHero ? "fixed inset-x-0 top-0" : "sticky top-0"
+      } z-40 transition-colors duration-300 ${
+        isTransparent
+          ? "border-b border-white/10 bg-[#23282F]/35 text-[#F8F6F1] backdrop-blur-sm"
+          : "border-b border-[var(--border)] bg-[var(--bg-surface)]/95 text-[var(--text-primary)] backdrop-blur-md"
+      }`}
+    >
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
           className="rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
-          <BrandLogo />
+          <BrandLogo lightText={isTransparent} />
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex" aria-label={tNav("home")}>
+        <nav className="hidden items-center gap-6 lg:flex" aria-label={tNav("home")}>
           {navItems.map((item) => {
             const active = pathname === item.href;
             return (
@@ -44,9 +64,13 @@ export function PublicHeader() {
                 key={item.href}
                 href={item.href}
                 className={`text-sm font-medium transition-colors ${
-                  active
-                    ? "text-[var(--accent)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  isTransparent
+                    ? active
+                      ? "text-[#9FC8E8]"
+                      : "text-[#F8F6F1]/85 hover:text-[#F8F6F1]"
+                    : active
+                      ? "text-[var(--accent)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {item.label}
@@ -55,7 +79,7 @@ export function PublicHeader() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
           <DisplayMenu />
 
           {user ? (
@@ -69,21 +93,25 @@ export function PublicHeader() {
             <>
               <Link
                 href="/login"
-                className="inline-flex h-9 items-center rounded-[8px] border border-[var(--border)] bg-[var(--bg-surface)] px-3.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                className={`inline-flex h-9 items-center rounded-[8px] border px-3.5 text-sm font-medium transition-colors ${
+                  isTransparent
+                    ? "border-white/25 bg-white/10 text-[#F8F6F1] hover:bg-white/20"
+                    : "border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                }`}
               >
                 {tNav("login")}
               </Link>
               <Link
-                href="/register"
+                href="/dashboard"
                 className="inline-flex h-9 items-center rounded-[8px] bg-[var(--accent)] px-4 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
               >
-                {tNav("getStarted")}
+                {tNav("openWorkspace")}
               </Link>
             </>
           )}
         </div>
 
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <DisplayMenu compact />
           <button
             type="button"
@@ -98,7 +126,7 @@ export function PublicHeader() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-[var(--border)] bg-[var(--bg-surface)] px-4 py-4 md:hidden">
+        <div className="border-t border-[var(--border)] bg-[var(--bg-surface)] px-4 py-4 lg:hidden">
           <nav className="flex flex-col gap-1" aria-label={tNav("home")}>
             {navItems.map((item) => (
               <Link

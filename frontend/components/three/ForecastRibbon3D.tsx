@@ -51,7 +51,7 @@ export function ForecastRibbon3D({ forecast }: { forecast: SeriesPoint[] }) {
           { color: "#1D784F", label: "PM2.5 <= 30" },
           { color: "#D89026", label: "30-60" },
           { color: "#C96A1B", label: "60-120" },
-          { color: "#B94740", label: "> 120 ug/m3" },
+          { color: "#B94740", label: "> 120 µg/m³" },
         ]}
         heightClass="h-[250px]"
         fallbackSvg={

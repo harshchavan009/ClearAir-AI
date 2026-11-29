@@ -230,7 +230,7 @@ export function PollutionMap3D({
                   : "border-[var(--border)] text-[var(--text-secondary)]"
               }`}
             >
-              {prov === "all" ? `${stations.length}` : prov}
+              {prov === "all" ? `${stations.length} ${tAq("stationsLabel")}` : prov}
             </button>
           ))}
         </div>
@@ -239,6 +239,7 @@ export function PollutionMap3D({
       {webglOk ? (
         <div
           ref={containerRef}
+          style={!isDark ? { filter: "sepia(14%) brightness(0.94) contrast(0.95)" } : undefined}
           className="h-[360px] w-full overflow-hidden rounded-[12px] border border-[var(--border-strong)] bg-[var(--bg-subtle)]"
           aria-label={tAq("mapTitle")}
         />
@@ -253,9 +254,17 @@ export function PollutionMap3D({
       )}
 
       {stations.length === 0 && (
-        <div className="flex items-start gap-2.5 rounded-[10px] border border-[var(--border)] bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-secondary)]">
-          <Info className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-          <span>{tEnums("modeled_forecast")}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[10px] border border-[var(--border)] bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-secondary)]">
+          <div className="flex items-start gap-2.5">
+            <Info className="h-4 w-4 shrink-0 text-[var(--accent)] mt-0.5" aria-hidden="true" />
+            <div className="space-y-0.5">
+              <div className="font-medium text-[var(--text-primary)]">{tAq("stationsEmptyTitle")}</div>
+              <div>{tAq("stationsEmptyBody")}</div>
+            </div>
+          </div>
+          <a href="/status" className="font-medium text-[var(--accent)] underline underline-offset-4">
+            {tAq("connectProviderLink")}
+          </a>
         </div>
       )}
 

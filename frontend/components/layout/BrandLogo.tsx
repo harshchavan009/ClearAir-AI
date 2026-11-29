@@ -1,6 +1,6 @@
 import React from "react";
 
-export function BrandLogo({ compact = false }: { compact?: boolean }) {
+export function BrandLogo({ compact = false, lightText = false }: { compact?: boolean; lightText?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <svg
@@ -34,8 +34,8 @@ export function BrandLogo({ compact = false }: { compact?: boolean }) {
         <circle cx="48" cy="42" r="4" fill="var(--on-accent)" />
       </svg>
       {!compact && (
-        <span className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
-          ClearAir <span className="text-[var(--accent)]">AI</span>
+        <span className={`text-[15px] font-semibold tracking-tight ${lightText ? "text-[#F8F6F1]" : "text-[var(--text-primary)]"}`}>
+          ClearAir <span className={lightText ? "text-[#9FC8E8]" : "text-[var(--accent)]"}>AI</span>
         </span>
       )}
     </span>

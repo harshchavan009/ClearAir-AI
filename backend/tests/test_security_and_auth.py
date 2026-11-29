@@ -89,3 +89,19 @@ def test_auth_lifecycle_headers_and_cross_user_isolation(client):
     assert del_acc.status_code == 200
     with SessionLocal() as db:
         assert db.scalar(select(User).where(User.email == "bob@example.com")) is None
+
+
+def test_demo_fixture_alerts_never_persist_for_live_account(client):
+    from app.models import Notification
+
+    token_u, user_id = _register_and_login(client, "nodemo@example.com", "StrongPass!999", "Live User")
+    resp = client.get(
+        "/api/air-quality/current?lat=28.6139&lon=77.209&demo=true",
+        headers={"Authorization": f"Bearer {token_u}"},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["current"]["is_demo"] is True
+
+    with SessionLocal() as db:
+        rows = db.scalars(select(Notification).where(Notification.user_id == user_id)).all()
+        assert len(rows) == 0

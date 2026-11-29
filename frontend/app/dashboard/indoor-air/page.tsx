@@ -202,7 +202,7 @@ export default function IndoorAirCoachPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-medium mb-1">{tInd("bedroom")}</label>
+                <label className="block font-medium mb-1">{tInd("roomLabel")}</label>
                 <Select value={roomName} onChange={(e) => setRoomName(e.target.value)}>
                   {ROOM_KEYS.map((key) => (
                     <option key={key} value={key}>
@@ -214,10 +214,10 @@ export default function IndoorAirCoachPage() {
               <div>
                 <label className="block font-medium mb-1">{tInd("budgetTierLabel")}</label>
                 <Select value={budgetTier} onChange={(e) => setBudgetTier(e.target.value)}>
-                  <option value="free">0</option>
-                  <option value="affordable">Standard</option>
-                  <option value="medium">Medium</option>
-                  <option value="premium">Premium</option>
+                  <option value="free">{tInd("optFree")}</option>
+                  <option value="affordable">{tInd("optAffordable")}</option>
+                  <option value="medium">{tInd("optMedium")}</option>
+                  <option value="premium">{tInd("optPremium")}</option>
                 </Select>
               </div>
             </div>
@@ -250,20 +250,20 @@ export default function IndoorAirCoachPage() {
               <div>
                 <label className="block font-medium mb-1">{tInd("ventilationLabel")}</label>
                 <Select value={ventilation} onChange={(e) => setVentilation(e.target.value)}>
-                  <option value="natural_windows">Windows</option>
-                  <option value="exhaust_fan">Exhaust</option>
-                  <option value="mechanical_hvac">HVAC</option>
-                  <option value="sealed_ac">Split AC</option>
+                  <option value="natural_windows">{tInd("ventWindows")}</option>
+                  <option value="exhaust_fan">{tInd("ventExhaust")}</option>
+                  <option value="mechanical_hvac">{tInd("ventHvac")}</option>
+                  <option value="sealed_ac">{tInd("ventAc")}</option>
                 </Select>
               </div>
               <div>
                 <label className="block font-medium mb-1">{tInd("cookingFuelLabel")}</label>
                 <Select value={cookingFuel} onChange={(e) => setCookingFuel(e.target.value)}>
-                  <option value="lpg_gas">LPG</option>
-                  <option value="piped_gas">PNG</option>
-                  <option value="electric_induction">Induction</option>
-                  <option value="solid_biomass">Biomass</option>
-                  <option value="none">{tCommon("notAvailable")}</option>
+                  <option value="lpg_gas">{tInd("fuelLpg")}</option>
+                  <option value="piped_gas">{tInd("fuelPng")}</option>
+                  <option value="electric_induction">{tInd("fuelInduction")}</option>
+                  <option value="solid_biomass">{tInd("fuelBiomass")}</option>
+                  <option value="none">{tInd("fuelNone")}</option>
                 </Select>
               </div>
             </div>

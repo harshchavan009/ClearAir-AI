@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Globe, X } from "lucide-react";
 import { apiFetch, getStoredToken, setStoredToken } from "@/lib/api";
 import { getLocaleMeta, isSupportedLocale, type SupportedLanguage } from "@/i18n/locales";
+import { AqiTabStatus } from "@/components/environmental/AqiTabStatus";
 import { getAqiAtmosphereBand } from "@/lib/labels";
 import type {
   AccessibilityPrefs,
@@ -61,6 +62,8 @@ interface AppContextValue {
   notifications: NotificationItem[];
   unreadCount: number;
   authLoaded: boolean;
+  isGuest: boolean;
+  addSavedLocationLocally: (loc: SavedLocationItem) => void;
   setActiveLocation: (loc: SavedLocationItem) => void;
   reorderSavedLocations: (nextOrder: SavedLocationItem[]) => Promise<void>;
   setDemoMode: (enabled: boolean) => Promise<void>;
@@ -367,8 +370,33 @@ export function AppProvider({
         setExtendedPreferences(data.extended_preferences);
       }
       if (data.saved_locations.length > 0) {
-        setSavedLocations(data.saved_locations);
-        const def = data.saved_locations.find((l) => l.is_default) || data.saved_locations[0];
+        let mergedLocations = data.saved_locations;
+        if (typeof window !== "undefined") {
+          const guestRaw = window.localStorage.getItem("clearair_guest_locations");
+          if (guestRaw) {
+            try {
+              const guestLocs = JSON.parse(guestRaw) as SavedLocationItem[];
+              const extras = guestLocs.filter(
+                (gl) => !data.saved_locations.some((dl) => dl.name === gl.name)
+              );
+              for (const extra of extras.slice(0, 5)) {
+                await apiFetch("/api/locations", {
+                  method: "POST",
+                  body: JSON.stringify({ ...extra, is_default: false }),
+                }).catch(() => {});
+              }
+              if (extras.length > 0) {
+                const reloaded = await apiFetch<{ saved_locations: SavedLocationItem[] }>("/api/profile");
+                mergedLocations = reloaded.saved_locations || data.saved_locations;
+              }
+              window.localStorage.removeItem("clearair_guest_locations");
+            } catch {
+              // ignore malformed guest cache
+            }
+          }
+        }
+        setSavedLocations(mergedLocations);
+        const def = mergedLocations.find((l) => l.is_default) || mergedLocations[0];
         setActiveLocationState(def);
         activeLocationRef.current = def;
       }
@@ -389,9 +417,23 @@ export function AppProvider({
     const savedA11y = typeof window !== "undefined" ? window.localStorage.getItem("clearair_a11y") : null;
     const savedPalette = typeof window !== "undefined" ? window.localStorage.getItem("clearair_palette") : null;
     const savedDigits = typeof window !== "undefined" ? window.localStorage.getItem("clearair_local_digits") : null;
+    const savedGuestLocs = typeof window !== "undefined" ? window.localStorage.getItem("clearair_guest_locations") : null;
 
     Promise.resolve().then(async () => {
       if (!active) return;
+      if (savedGuestLocs) {
+        try {
+          const parsedLocs = JSON.parse(savedGuestLocs) as SavedLocationItem[];
+          if (Array.isArray(parsedLocs) && parsedLocs.length > 0) {
+            setSavedLocations(parsedLocs);
+            const def = parsedLocs.find((l) => l.is_default) || parsedLocs[0];
+            setActiveLocationState(def);
+            activeLocationRef.current = def;
+          }
+        } catch {
+          // ignore invalid guest locations
+        }
+      }
       if (savedDemo === "true") {
         setPreferences((prev) => ({ ...prev, demo_mode_enabled: true }));
         demoRef.current = true;
@@ -480,6 +522,17 @@ export function AppProvider({
     };
   }, [user, refreshNotifications]);
 
+  const addSavedLocationLocally = useCallback((loc: SavedLocationItem) => {
+    setSavedLocations((prev) => {
+      const filtered = prev.filter((item) => item.name !== loc.name);
+      const next = [{ ...loc, is_default: true }, ...filtered.map((item) => ({ ...item, is_default: false }))].slice(0, 8);
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem("clearair_guest_locations", JSON.stringify(next));
+      }
+      return next;
+    });
+  }, []);
+
   const setActiveLocation = useCallback(
     (loc: SavedLocationItem) => {
       setActiveLocationState(loc);
@@ -501,6 +554,8 @@ export function AppProvider({
         } catch {
           // keep local order cleanly
         }
+      } else if (typeof window !== "undefined") {
+        window.localStorage.setItem("clearair_guest_locations", JSON.stringify(nextOrder));
       }
     },
     [user]
@@ -725,6 +780,8 @@ export function AppProvider({
           notifications,
           unreadCount,
           authLoaded,
+          isGuest: authLoaded && !user,
+          addSavedLocationLocally,
           setActiveLocation,
           reorderSavedLocations,
           setDemoMode,
@@ -781,6 +838,7 @@ export function AppProvider({
           </div>
         ) : null}
 
+        <AqiTabStatus />
         {children}
 
         {activeToast ? (

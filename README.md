@@ -1,123 +1,53 @@
-# ClearAir AI: Your Personal Clean-Air Assistant
+# ClearAir AI
+### Personal Environmental Intelligence Platform
 
-ClearAir AI is a full-stack environmental intelligence web platform that transforms local air-quality measurements, atmospheric forecasts, and household preferences into practical daily clean-air routines, indoor air filtration guidance, sustainable commute trade-offs, and grounded GenAI explanations.
+![CI Status](https://github.com/harshchavan009/ClearAir-AI/actions/workflows/ci.yml/badge.svg)
 
----
+ClearAir AI translates real-time atmospheric observations and forecasts into deterministic CPCB India / US EPA AQI indices, daily outdoor scheduling windows, True HEPA CADR room sizing, transport emissions vs exposure analysis, and cited GenAI guidance across 11 languages (including RTL Urdu).
 
-## 1. Architecture Overview
+## Screenshots
 
-- **Frontend:** Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS, Framer Motion, Recharts, Leaflet, Lucide Icons (`frontend/`).
-- **Backend:** Python FastAPI, Pydantic v2, SQLAlchemy 2.0, SlowAPI rate limiting, SSE streaming (`backend/`).
-- **Database & Auth:** Normalized 24-table PostgreSQL + `pgvector` schema with Row Level Security (`backend/migrations/`), plus automatic local SQLite persistence (`backend/clearair_local.db`) when `DATABASE_URL` is unset.
-- **Deterministic AQI Engine:** Official India CPCB NAQI (with strict 3-pollutant + PM2.5/PM10 completeness and averaging-period validation) and US EPA AQI (including the May 2024 PM2.5 breakpoint update), plus WHO (2021) guideline comparisons.
-- **Environmental Data Providers:**
-  - **Open-Meteo Air Quality, Weather & Geocoding (Copernicus CAMS, CC BY 4.0):** Live modeled pollutants, hourly history, 4-day forecasts, current meteorology, and city search with no API key required for non-commercial use.
-  - **CPCB via data.gov.in (`3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69`):** Configured station adapter via `DATA_GOV_IN_API_KEY`.
-  - **OpenAQ v3:** Configured physical station adapter via `OPENAQ_API_KEY`.
-  - **PurpleAir v1:** Optional community sensor adapter applying the US EPA Barkjohn (2021) relative-humidity correction formula via `PURPLEAIR_API_KEY`.
-  - **Demo Mode:** Isolated, explicitly labeled simulated fixture presets (`backend/app/providers/demo_fixtures.py`) that never mix silently with live data.
-- **Documentation:**
-  - Design Research: [`docs/design-research.md`](docs/design-research.md)
-  - System Architecture: [`docs/architecture.md`](docs/architecture.md)
-  - Security Audit Report: [`docs/security-audit.md`](docs/security-audit.md)
-  - Deployment & Custom Domain Guide: [`docs/deployment.md`](docs/deployment.md)
-  - Attributions & Licenses: [`docs/credits.md`](docs/credits.md)
+| Soft Paper Light Hero | Graphite Dark Overview |
+| :--- | :--- |
+| ![Landing Light](docs/redesign/pass5/after/light-home-1440.png) | ![Dashboard Dark](docs/redesign/pass5/after/dark-dash-overview-1440.png) |
 
----
+## Architecture & Key Features
 
-## 2. Local Setup & Installation
+- **Real-Time Multi-Provider Data:** Keyless live Open-Meteo Air Quality (Copernicus CAMS) + Weather (`boundary_layer_height`, `temperature_850hPa`, `dust`, `aerosol_optical_depth`, `uv_index`), plus optional station & hotspot connectors for **CPCB (`DATA_GOV_IN_API_KEY`)**, **OpenAQ v3 (`OPENAQ_API_KEY`)**, **NASA FIRMS (`FIRMS_MAP_KEY`)**, **PurpleAir (`PURPLEAIR_API_KEY`)**, and **WAQI (`WAQI_API_TOKEN`)**.
+- **Strict Provenance & Data Lineage:** Every metric separates modeled grid estimates from physical station hardware, exposes observed/fetched timestamps + averaging window (`24h trailing mean` vs `1h current`), and prevents demo fixture mixing in live or Guest accounts.
+- **Deterministic Calculators First:** CPCB India NAQI (2014), US EPA PM2.5 (May 2024), WHO 2021 exceedances, US EPA ~4.875 ACH HEPA room sizing, and UK DESNZ/DEFRA 2024 commute carbon factors run deterministically in Python (`pytest` verified).
+- **11 Locales + RTL Urdu:** Full SSR locale prefix routing, per-script Noto typography, compact localized timestamps, optional regional digits (Latin default), and `check:i18n` ICU catalog validation.
+- **User & Reviewer Surfaces:** Instant **Guest Mode**, public ISR `/air/<city>` forecast pages, `/embed/aqi` iframe widget, `/status` live provider probe dashboard, `/engineering` architecture + build metrics, `/methodology`, and `/api-docs` OpenAPI explorer.
+
+## Local Setup (One-Command Startup)
 
 ### Prerequisites
-- Python 3.11+ (verified with Python 3.14)
-- Node.js 20+ and npm
+- Python 3.12+ and Node.js 20+
 
-### Backend Setup
+### 1. Configure Environment
 ```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
+cp backend/.env.example backend/.env
+# Open-Meteo works live without API keys.
+# Optionally add DATA_GOV_IN_API_KEY, OPENAQ_API_KEY, FIRMS_MAP_KEY, PURPLEAIR_API_KEY, OPENAI_API_KEY.
 ```
 
-### Frontend Setup
+### 2. Run Backend & Frontend Locally
 ```bash
-cd frontend
-npm install
+# Terminal 1: FastAPI backend (port 8001)
+cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8001
+
+# Terminal 2: Next.js frontend (port 3000)
+cd frontend && npm install && npm run build
+BACKEND_INTERNAL_URL=http://127.0.0.1:8001 npx next start -p 3000
 ```
 
----
+## Verification Suite
+- **Backend tests:** `cd backend && .venv/bin/python -m pytest -v`
+- **Frontend checks:** `cd frontend && npm run check:i18n && npx tsc --noEmit && npm run lint && npm run build`
+- **E2E & Multi-Locale Contrast QA:** `node tests/e2e/e2e_full_journey.mjs && node tests/e2e/qa_multilang.mjs`
 
-## 3. Running the Application Locally
-
-Start the FastAPI backend in terminal 1:
-```bash
-cd backend && .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-Start the Next.js frontend in terminal 2:
-```bash
-cd frontend && npm run dev
-```
-
-Or run both in one command from the repository root:
-```bash
-(cd backend && .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000) & (cd frontend && npm run dev)
-```
-
-Open `http://localhost:3000` in your browser.
-
----
-
-## 4. Environment Variables
-
-See `.env.example` and `backend/.env.example` for the full reference:
-- `APP_ENV`, `DEBUG`, `SECRET_KEY`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL`
-- `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-- `OPENAQ_API_KEY`, `DATA_GOV_IN_API_KEY`, `PURPLEAIR_API_KEY`, `OPEN_METEO_COMMERCIAL_API_KEY`
-- `OPENAI_API_KEY`, `OPENAI_MODEL` (optional; deterministic grounded RAG synthesis runs transparently when omitted)
-- `INGESTION_INTERVAL_MINUTES`, `STALE_DATA_THRESHOLD_MINUTES`, `DEMO_MODE_ALLOWED`
-
----
-
-## 5. Database Migrations (Supabase / PostgreSQL)
-
-Execute the SQL files in `backend/migrations/` sequentially inside your PostgreSQL / Supabase SQL editor:
-1. `backend/migrations/001_initial_schema.sql`
-2. `backend/migrations/002_rls_policies.sql`
-3. `backend/migrations/003_seed_reference_data.sql`
-
----
-
-## 6. Demo Mode Instructions
-
-To walk through simulated winter smog scenarios offline or without external API keys:
-1. Toggle **"Try Demo"** in the homepage hero demonstration card, OR
-2. Click **"Launch Instant Demo Mode Session"** on `/login`, OR
-3. Toggle **"Demo Mode"** in the workspace sidebar or Dashboard Settings.
-
-All demo values display persistent warning banners and `Demo Fixture` provenance badges.
-
----
-
-## 7. Running Tests & Security Audits
-
-### Backend Unit, Integration & Audit
-```bash
-cd backend
-.venv/bin/python -m pytest -v
-.venv/bin/pip-audit -r requirements.txt
-```
-
-### Frontend Typecheck, Lint, Build & Audit
-```bash
-cd frontend
-npx tsc --noEmit && npm run lint && npm run build && npm audit --audit-level=moderate
-```
-
-### Playwright End-to-End & Responsive Suite
-With both backend (`127.0.0.1:8000`) and frontend (`127.0.0.1:3000`) running:
-```bash
-cd tests/e2e
-node e2e_full_journey.mjs
-```
+## Attribution & Deployment
+- See [docs/credits.md](docs/credits.md) for data licenses (`CC BY 4.0`, `GODL India`, Wikimedia Commons CC BY-SA imagery, CARTO / OpenStreetMap MapLibre GL JS).
+- See [docs/deployment.md](docs/deployment.md), [docs/GO-LIVE-CHECKLIST.md](docs/GO-LIVE-CHECKLIST.md), `render.yaml`, and `frontend/vercel.json` for Vercel + Render/Supabase production rollout.
+- See [docs/portfolio/PROJECT-SUMMARY.md](docs/portfolio/PROJECT-SUMMARY.md), [docs/portfolio/RESUME-BULLETS.md](docs/portfolio/RESUME-BULLETS.md), and [docs/portfolio/DEMO-SCRIPT.md](docs/portfolio/DEMO-SCRIPT.md) for reviewer materials.

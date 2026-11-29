@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Clock, Database, Info, ShieldAlert, Wind } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/primitives";
+import { DataLineagePopover } from "@/components/environmental/DataLineagePopover";
 import { useApp } from "@/components/providers";
 import { getAqiBandSurface, getAqiToneColor } from "@/lib/labels";
 import { formatRelativeMinutes } from "@/lib/utils";
@@ -268,10 +269,19 @@ export function RadialAqiInstrument({
 
               <div className="grid grid-cols-2 gap-2.5 text-xs">
                 <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-2">
-                  <div className="text-[11px] text-[var(--text-secondary)]">{tRadial("pm25Conc")}</div>
+                  <div className="text-[11px] text-[var(--text-secondary)]">
+                    {tRadial("pm25Conc")} ({tRadial("window1h")})
+                  </div>
                   <div className="ltr-num mt-0.5 text-sm font-semibold tabular-nums">
                     {observation?.pollutants.pm25.value ?? tCommon("notAvailable")} µg/m³
                   </div>
+                  {typeof block.sub_indices?.pm25?.concentration === "number" && (
+                    <div className="ltr-num mt-0.5 text-[10px] text-[var(--text-secondary)] tabular-nums">
+                      {tRadial("window24hBasis", {
+                        val: block.sub_indices.pm25.concentration.toFixed(1),
+                      })}
+                    </div>
+                  )}
                 </div>
                 <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-2">
                   <div className="text-[11px] text-[var(--text-secondary)] flex items-center gap-1">
@@ -281,18 +291,42 @@ export function RadialAqiInstrument({
                   <div className="ltr-num mt-0.5 text-sm font-semibold tabular-nums">
                     {observation?.weather.wind_speed_kmh ?? tCommon("notAvailable")} km/h
                   </div>
+                  {observation?.atmospheric_boundary?.boundary_layer_height_m != null && (
+                    <div className="ltr-num mt-0.5 text-[10px] text-[var(--text-secondary)] tabular-nums">
+                      {tRadial("blhLabel", {
+                        meters: Math.round(observation.atmospheric_boundary.boundary_layer_height_m),
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
 
               {observation && (
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[var(--text-secondary)]">
-                  <span className="truncate font-medium text-[var(--text-primary)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[var(--text-secondary)] min-w-0">
+                  <span className="truncate font-medium text-[var(--text-primary)] max-w-full">
                     {observation.station_name || observation.location_label}
                   </span>
-                  <span className="ltr-num flex items-center gap-1 tabular-nums">
-                    <Clock className="h-3 w-3" aria-hidden="true" />
-                    <span>{formatRelativeMinutes(observation.observed_at, preferences.language)}</span>
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <span className="ltr-num flex items-center gap-1 tabular-nums">
+                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      <span>{formatRelativeMinutes(observation.observed_at, preferences.language)}</span>
+                    </span>
+                    <DataLineagePopover
+                      metricLabel={standardLabel}
+                      value={aqi}
+                      unit="AQI"
+                      kindLabel={tEnums(kindKey)}
+                      providerLabel={observation.provider_label}
+                      locationOrStation={observation.station_name || observation.location_label}
+                      observedAt={observation.observed_at}
+                      fetchedAt={observation.fetched_at}
+                      averagingWindow={
+                        block.averaging_window_basis ||
+                        (isEpa ? "1h current (US EPA 2024)" : "24h trailing mean (CPCB NAQI)")
+                      }
+                      methodLabel={block.methodology}
+                    />
+                  </div>
                 </div>
               )}
             </>

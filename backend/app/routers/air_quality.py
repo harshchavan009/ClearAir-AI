@@ -70,7 +70,9 @@ async def get_current_air_quality(
     bundle = await get_environmental_bundle(lat, lon, label, demo_mode=demo_mode, force_refresh=refresh)
 
     if user and bundle.get("available"):
-        evaluate_alerts_for_user(db, user.id, bundle, aqi_standard=aqi_standard)
+        # Never mix [DEMO] alerts into a live (non-demo) user account's notification table.
+        if not (bundle.get("current") or {}).get("is_demo") or user.is_demo_account:
+            evaluate_alerts_for_user(db, user.id, bundle, aqi_standard=aqi_standard)
 
     return {
         "available": bundle["available"],
@@ -78,6 +80,7 @@ async def get_current_air_quality(
         "current": bundle["current"],
         "station_observation": bundle["station_observation"],
         "stations": bundle["stations"],
+        "firms": bundle.get("firms"),
         "provider_status": bundle["provider_status"],
         "unavailable_reason": bundle["unavailable_reason"],
     }
@@ -342,80 +345,178 @@ async def compare_locations_air_quality(
     return {"aqi_standard": aqi_standard, "demo_mode": demo_mode, "locations": items, "comparisons": comparisons}
 
 
+_STATUS_CACHE: dict[str, Any] = {"ts": 0.0, "payload": None}
+
+
 @router.get("/provider-status")
 @limiter.limit("30/minute")
-async def live_provider_status(request: Request):
-    """Live connectivity and latency probe for environmental providers (no fake uptime figures)."""
+async def live_provider_status(request: Request, force: bool = Query(default=False)):
+    """Live server-side probes for environmental providers (cached 60s, no fabricated uptime)."""
     import time
     import httpx
     from app.config import get_settings
 
+    now_mono = time.monotonic()
+    if not force and _STATUS_CACHE["payload"] and (now_mono - _STATUS_CACHE["ts"]) < 60.0:
+        return _STATUS_CACHE["payload"]
+
     settings = get_settings()
+    now_iso = iso_utc(datetime.now(timezone.utc))
     probes = []
-    # 1. Live Open-Meteo probe
-    t0 = time.perf_counter()
-    om_ok = False
-    om_status = "unreachable"
-    om_error = None
-    try:
-        async with httpx.AsyncClient(timeout=6.0) as client:
-            r = await client.get(
-                "https://air-quality-api.open-meteo.com/v1/air-quality",
-                params={"latitude": 28.6139, "longitude": 77.209, "current": "pm2_5"},
+
+    async def _probe_http(pid: str, name: str, env_var: str | None, unlocks: str, url: str, params: dict, headers: dict | None = None):
+        t0 = time.perf_counter()
+        ok = False
+        status_str = "unreachable"
+        err_msg = None
+        last_ok = None
+        try:
+            async with httpx.AsyncClient(timeout=5.0) as client:
+                r = await client.get(url, params=params, headers=headers)
+                ok = r.status_code == 200
+                status_str = "operational" if ok else f"http_{r.status_code}"
+                if ok:
+                    last_ok = now_iso
+                else:
+                    err_msg = f"HTTP {r.status_code}"
+        except Exception as exc:
+            err_msg = type(exc).__name__
+        return {
+            "id": pid,
+            "name": name,
+            "configured": True,
+            "reachable": ok,
+            "status": status_str,
+            "latency_ms": round((time.perf_counter() - t0) * 1000),
+            "checked_at": now_iso,
+            "last_success_at": last_ok,
+            "last_error": err_msg,
+            "env_var": env_var,
+            "unlocks": unlocks,
+            "note": unlocks if ok else (err_msg or "Upstream request failed"),
+        }
+
+    probes.append(
+        await _probe_http(
+            "open_meteo",
+            "Open-Meteo Copernicus CAMS & Boundary Layer",
+            None,
+            "Live modeled PM2.5/PM10/gases, weather, planetary boundary layer height, AOD, and UV (CC BY 4.0).",
+            "https://air-quality-api.open-meteo.com/v1/air-quality",
+            {"latitude": 28.6139, "longitude": 77.209, "current": "pm2_5"},
+        )
+    )
+
+    if settings.data_gov_in_api_key.strip():
+        probes.append(
+            await _probe_http(
+                "cpcb_datagovin",
+                "CPCB India CAAQMS (data.gov.in)",
+                "DATA_GOV_IN_API_KEY",
+                "Official Indian regulatory ground station readings eligible for 24h CPCB NAQI.",
+                "https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69",
+                {"api-key": settings.data_gov_in_api_key.strip(), "format": "json", "limit": "1"},
             )
-            om_ok = r.status_code == 200
-            om_status = "operational" if om_ok else f"http_{r.status_code}"
-    except Exception as exc:
-        om_error = type(exc).__name__
+        )
+    else:
+        probes.append(
+            {
+                "id": "cpcb_datagovin",
+                "name": "CPCB India CAAQMS (data.gov.in)",
+                "configured": False,
+                "reachable": False,
+                "status": "key_missing",
+                "latency_ms": None,
+                "checked_at": now_iso,
+                "last_success_at": None,
+                "last_error": "Set DATA_GOV_IN_API_KEY in backend/.env",
+                "env_var": "DATA_GOV_IN_API_KEY",
+                "unlocks": "Official Indian ground monitor stations on the map and official 24h CPCB NAQI eligibility.",
+                "note": "Key missing (DATA_GOV_IN_API_KEY). Official station layer awaiting configuration.",
+            }
+        )
+
+    if settings.openaq_api_key.strip():
+        probes.append(
+            await _probe_http(
+                "openaq",
+                "OpenAQ v3 Physical Stations",
+                "OPENAQ_API_KEY",
+                "Global reference monitoring station map pins, distances, and hardware observations.",
+                "https://api.openaq.org/v3/locations",
+                {"coordinates": "28.6139,77.209", "radius": "25000", "limit": "1"},
+                headers={"X-API-Key": settings.openaq_api_key.strip()},
+            )
+        )
+    else:
+        probes.append(
+            {
+                "id": "openaq",
+                "name": "OpenAQ v3 Physical Stations",
+                "configured": False,
+                "reachable": False,
+                "status": "key_missing",
+                "latency_ms": None,
+                "checked_at": now_iso,
+                "last_success_at": None,
+                "last_error": "Set OPENAQ_API_KEY in backend/.env",
+                "env_var": "OPENAQ_API_KEY",
+                "unlocks": "Physical air-monitoring stations worldwide on the 3D coverage map.",
+                "note": "Key missing (OPENAQ_API_KEY). Map displays modeled grid telemetry until connected.",
+            }
+        )
+
     probes.append(
         {
-            "id": "open_meteo",
-            "name": "Open-Meteo Copernicus CAMS & Weather",
-            "configured": True,
-            "reachable": om_ok,
-            "status": om_status,
-            "latency_ms": round((time.perf_counter() - t0) * 1000),
-            "checked_at": iso_utc(datetime.now(timezone.utc)),
-            "note": om_error or "Creative Commons Attribution 4.0 (CC BY 4.0) non-commercial tier",
+            "id": "nasa_firms",
+            "name": "NASA FIRMS Satellite Hotspots (VIIRS)",
+            "configured": bool(settings.firms_map_key.strip()),
+            "reachable": bool(settings.firms_map_key.strip()),
+            "status": "configured" if settings.firms_map_key.strip() else "key_missing",
+            "latency_ms": None,
+            "checked_at": now_iso,
+            "last_success_at": None,
+            "last_error": None if settings.firms_map_key.strip() else "Set FIRMS_MAP_KEY in backend/.env",
+            "env_var": "FIRMS_MAP_KEY",
+            "unlocks": "48-hour regional agricultural/fire thermal anomaly counts & map markers.",
+            "note": "Optional free NASA FIRMS MAP_KEY.",
         }
     )
 
     probes.append(
         {
-            "id": "cpcb_datagovin",
-            "name": "CPCB India CAAQMS (data.gov.in)",
-            "configured": bool(settings.data_gov_in_api_key.strip()),
-            "reachable": bool(settings.data_gov_in_api_key.strip()),
-            "status": "configured" if settings.data_gov_in_api_key.strip() else "key_missing",
-            "latency_ms": None,
-            "checked_at": iso_utc(datetime.now(timezone.utc)),
-            "note": "Official ground monitor feed (GODL India); enable via DATA_GOV_IN_API_KEY.",
-        }
-    )
-    probes.append(
-        {
-            "id": "openaq",
-            "name": "OpenAQ v3 Physical Stations",
-            "configured": bool(settings.openaq_api_key.strip()),
-            "reachable": bool(settings.openaq_api_key.strip()),
-            "status": "configured" if settings.openaq_api_key.strip() else "key_missing",
-            "latency_ms": None,
-            "checked_at": iso_utc(datetime.now(timezone.utc)),
-            "note": "Physical station measurements; enable via OPENAQ_API_KEY.",
-        }
-    )
-    probes.append(
-        {
             "id": "purpleair",
-            "name": "PurpleAir Community Optical Sensors",
+            "name": "PurpleAir Community Sensors",
             "configured": bool(settings.purpleair_api_key.strip()),
             "reachable": bool(settings.purpleair_api_key.strip()),
             "status": "configured" if settings.purpleair_api_key.strip() else "key_missing",
             "latency_ms": None,
-            "checked_at": iso_utc(datetime.now(timezone.utc)),
-            "note": "Uses US EPA Barkjohn et al. (2021) humidity correction; enable via PURPLEAIR_API_KEY.",
+            "checked_at": now_iso,
+            "last_success_at": None,
+            "last_error": None if settings.purpleair_api_key.strip() else "Set PURPLEAIR_API_KEY in backend/.env",
+            "env_var": "PURPLEAIR_API_KEY",
+            "unlocks": "Community optical sensors with US EPA Barkjohn (2021) humidity correction.",
+            "note": "Optional community sensor layer.",
         }
     )
+
+    probes.append(
+        {
+            "id": "waqi",
+            "name": "WAQI World Air Quality Index Feed",
+            "configured": bool(settings.waqi_api_token.strip()),
+            "reachable": bool(settings.waqi_api_token.strip()),
+            "status": "configured" if settings.waqi_api_token.strip() else "key_missing",
+            "latency_ms": None,
+            "checked_at": now_iso,
+            "last_success_at": None,
+            "last_error": None if settings.waqi_api_token.strip() else "Set WAQI_API_TOKEN in backend/.env",
+            "env_var": "WAQI_API_TOKEN",
+            "unlocks": "Supplemental city-station feed coverage where regional open APIs lag.",
+            "note": "Optional WAQI feed token.",
+        }
+    )
+
     probes.append(
         {
             "id": "openai",
@@ -424,8 +525,76 @@ async def live_provider_status(request: Request):
             "reachable": bool(settings.openai_api_key.strip()),
             "status": "configured" if settings.openai_api_key.strip() else "deterministic_fallback",
             "latency_ms": None,
-            "checked_at": iso_utc(datetime.now(timezone.utc)),
-            "note": "Uses structured Pydantic validation; falls back safely to grounded synthesis without key.",
+            "checked_at": now_iso,
+            "last_success_at": None,
+            "last_error": None,
+            "env_var": "OPENAI_API_KEY",
+            "unlocks": "LLM narrative synthesis on top of deterministic backend telemetry; safe deterministic synthesis active without key.",
+            "note": "Grounded deterministic engine active.",
         }
     )
-    return {"checked_at": iso_utc(datetime.now(timezone.utc)), "providers": probes}
+
+    payload = {"checked_at": now_iso, "providers": probes, "probes": probes}
+    _STATUS_CACHE["ts"] = now_mono
+    _STATUS_CACHE["payload"] = payload
+    return payload
+
+
+@router.get("/reference-standards")
+def get_versioned_reference_standards():
+    """Versioned regulatory breakpoints, emission factors, and HEPA guidelines with source metadata."""
+    return {
+        "last_verified": "2026-11-28",
+        "standards": [
+            {
+                "id": "cpcb_naqi_2014",
+                "title": "India National Air Quality Index (CPCB NAQI)",
+                "publisher": "Central Pollution Control Board, India",
+                "year": 2014,
+                "last_verified": "2026-11-28",
+                "eligibility_rule": "At least 3 pollutants with PM2.5 or PM10 across >= 16 of 24 hours.",
+                "pm25_unit": "µg/m³ (24h average)",
+                "source_url": "https://app.cpcbccr.com/AQIIndia",
+            },
+            {
+                "id": "us_epa_2024",
+                "title": "US EPA Air Quality Index (May 2024 PM2.5 Rule)",
+                "publisher": "United States Environmental Protection Agency",
+                "year": 2024,
+                "last_verified": "2026-11-28",
+                "eligibility_rule": "PM2.5 truncated to 0.1 µg/m³; Good ceiling 9.0 µg/m³.",
+                "pm25_unit": "µg/m³ (24h / NowCast)",
+                "source_url": "https://www.airnow.gov/",
+            },
+            {
+                "id": "who_2021",
+                "title": "WHO Global Air Quality Guidelines",
+                "publisher": "World Health Organization",
+                "year": 2021,
+                "last_verified": "2026-11-28",
+                "eligibility_rule": "24h limits: PM2.5 15 µg/m³, PM10 45 µg/m³, NO2 25 µg/m³, SO2 40 µg/m³, CO 4 mg/m³; 8h O3 100 µg/m³.",
+                "pm25_unit": "µg/m³",
+                "source_url": "https://www.who.int/teams/environment-climate-change-and-health/air-quality-and-health",
+            },
+            {
+                "id": "defra_desnz_2024",
+                "title": "UK DESNZ / DEFRA GHG Conversion Factors",
+                "publisher": "UK Department for Energy Security and Net Zero",
+                "year": 2024,
+                "last_verified": "2026-11-28",
+                "eligibility_rule": "Per passenger-km lifecycle tailpipe/grid emission factors for commute mode comparison.",
+                "pm25_unit": "kg CO2e/pkm",
+                "source_url": "https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting",
+            },
+            {
+                "id": "epa_cadr_2018",
+                "title": "US EPA Guide to Air Cleaners in the Home (CADR / ACH)",
+                "publisher": "United States Environmental Protection Agency",
+                "year": 2018,
+                "last_verified": "2026-11-28",
+                "eligibility_rule": "CFM = (Room Volume cu ft * Target ACH) / 60; target 4.8 ACH (~80% single-pass smoke CADR guidance).",
+                "pm25_unit": "CFM / ACH",
+                "source_url": "https://www.epa.gov/indoor-air-quality-iaq",
+            },
+        ],
+    }

@@ -124,12 +124,12 @@ export default function DailyPlannerPage() {
         const params = plan.summary_i18n?.params || {
           source: plan.source_label || "Open-Meteo",
           aqiCategory: plan.aqi_category || "Moderate",
-          pm25: "--",
+          pm25: String(envBundle?.current?.pollutants?.pm25?.value ?? "--"),
         };
         return tServer(`planSummary.${risk}` as Parameters<typeof tServer>[0], {
           source: String(params.source ?? "Open-Meteo"),
           aqiCategory: String(params.aqiCategory ?? plan.aqi_category ?? ""),
-          pm25: String(params.pm25 ?? "--"),
+          pm25: String(params.pm25 ?? envBundle?.current?.pollutants?.pm25?.value ?? "--"),
         });
       }
       return plan.summary;
@@ -259,8 +259,24 @@ export default function DailyPlannerPage() {
           setInitialLoading(false);
         }
       })
-      .catch(() => {
-        if (active) setInitialLoading(false);
+      .catch(async () => {
+        // Guest Mode: generate live stateless daily routine directly from Open-Meteo telemetry
+        try {
+          const genRes = await apiFetch<{ plan: DailyPlan }>("/api/recommendations/generate", {
+            method: "POST",
+            body: JSON.stringify({
+              latitude: activeLocation.latitude,
+              longitude: activeLocation.longitude,
+              location_label: activeLocation.name,
+              demo_mode: preferences.demo_mode_enabled,
+            }),
+          });
+          if (active) setLatest(genRes.plan);
+        } catch {
+          // offline fallback handled gracefully
+        } finally {
+          if (active) setInitialLoading(false);
+        }
       });
     return () => {
       active = false;
@@ -309,8 +325,7 @@ export default function DailyPlannerPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="type-kicker text-[var(--accent)]">{tPlan("title")}</div>
-          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">{tPlan("title")}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{tPlan("title")}</h1>
           <p className="text-sm text-[var(--text-secondary)]">
             {tPlan("subtitle", { location: activeLocation.name })}
           </p>
@@ -356,9 +371,7 @@ export default function DailyPlannerPage() {
                 })}
               </span>
             </div>
-            <p className="text-[var(--text-secondary)]">
-              {cleanestWindow.title} ({pinnedWindows.length})
-            </p>
+            <p className="text-[var(--text-secondary)]">{cleanestWindow.title}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -486,7 +499,7 @@ export default function DailyPlannerPage() {
                           </div>
                           <div className="rounded-[6px] border border-[var(--border)] bg-[var(--bg-surface)] px-2.5 py-1.5">
                             <span className="block text-[10px] uppercase">{tPlan("effort")}</span>
-                            <strong className="text-[var(--text-primary)]">{act.difficulty}</strong>
+                            <strong className="capitalize text-[var(--text-primary)]">{act.difficulty}</strong>
                           </div>
                           <div className="rounded-[6px] border border-[var(--border)] bg-[var(--bg-surface)] px-2.5 py-1.5">
                             <span className="block text-[10px] uppercase">{tPlan("expectedBenefit")}</span>
@@ -560,7 +573,7 @@ export default function DailyPlannerPage() {
           <Card elevation="base" className="p-5 space-y-3">
             <h2 className="text-sm font-semibold">{tPlan("savedRecs", { count: savedList.length })}</h2>
             {savedList.length === 0 ? (
-              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{tCommon("notAvailable")}</p>
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{tPlan("emptyPlan")}</p>
             ) : (
               <ul className="space-y-2 text-xs">
                 {savedList.map((s) => (
@@ -578,7 +591,7 @@ export default function DailyPlannerPage() {
           <Card elevation="base" className="p-5 space-y-3">
             <h2 className="text-sm font-semibold">{tPlan("planHistory", { count: history.length })}</h2>
             {history.length === 0 ? (
-              <p className="text-xs text-[var(--text-secondary)]">{tCommon("notAvailable")}</p>
+              <p className="text-xs text-[var(--text-secondary)]">{tPlan("emptyPlan")}</p>
             ) : (
               <ul className="space-y-2 text-xs">
                 {history.slice(0, 6).map((p) => (

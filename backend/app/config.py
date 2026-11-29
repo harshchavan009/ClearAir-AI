@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     openaq_api_key: str = ""
     data_gov_in_api_key: str = ""
     purpleair_api_key: str = ""
+    firms_map_key: str = ""
+    waqi_api_token: str = ""
 
     # Generative AI Provider
     llm_provider: str = "openai"

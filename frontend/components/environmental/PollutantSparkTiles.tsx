@@ -4,6 +4,8 @@ import React from "react";
 import { Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/primitives";
+import { DataLineagePopover } from "@/components/environmental/DataLineagePopover";
+import { formatProvenanceLabel } from "@/lib/labels";
 import type { EnvironmentalObservation, SeriesPoint } from "@/lib/types";
 
 interface PollutantMeta {
@@ -115,11 +117,25 @@ export function PollutantSparkTiles({
           <Card key={def.key} elevation="base" className="min-w-0 overflow-hidden p-3.5 flex flex-col justify-between gap-2.5">
             <div className="flex items-start justify-between gap-2 min-w-0">
               <div className="min-w-0">
-                <div className="flex items-center gap-1 text-xs font-semibold text-[var(--text-primary)]">
-                  <span>{def.label}</span>
-                  <span title={def.detail} className="text-[var(--text-secondary)] cursor-help">
-                    <Info className="h-3 w-3" aria-hidden="true" />
-                  </span>
+                <div className="flex items-center justify-between gap-1 text-xs font-semibold text-[var(--text-primary)]">
+                  <div className="flex items-center gap-1">
+                    <span>{def.label}</span>
+                    <span title={def.detail} className="text-[var(--text-secondary)] cursor-help">
+                      <Info className="h-3 w-3" aria-hidden="true" />
+                    </span>
+                  </div>
+                  <DataLineagePopover
+                    metricLabel={def.label}
+                    value={val}
+                    unit={def.unit}
+                    kindLabel={formatProvenanceLabel(observation.data_kind, observation.is_demo)}
+                    providerLabel={observation.provider_label}
+                    locationOrStation={observation.station_name || observation.location_label}
+                    observedAt={observation.observed_at}
+                    fetchedAt={observation.fetched_at}
+                    averagingWindow={observation.averaging_basis || "1h current"}
+                    methodLabel={def.detail}
+                  />
                 </div>
                 <div className="ltr-num mt-1 type-metric text-xl font-semibold tabular-nums text-[var(--text-primary)]">
                   {val !== null ? val : tCommon("notAvailable")}

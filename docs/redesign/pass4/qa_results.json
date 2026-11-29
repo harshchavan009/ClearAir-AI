@@ -16,16 +16,16 @@
         "home": [
           "Open-Meteo",
           "Quality",
-          "Corsi-Rosenthal",
-          "Festucarubra",
-          "BY-SA",
-          "Smoke",
-          "Low-emission",
-          "electric",
-          "metro",
-          "transit",
-          "rail",
-          "Kool_Nerd_123"
+          "current",
+          "basis",
+          "Mixing",
+          "ceiling",
+          "Live",
+          "Boundary",
+          "Layer",
+          "Telemetry",
+          "Driven",
+          "real"
         ],
         "features": [
           "Evening",
@@ -37,11 +37,13 @@
           "buildings",
           "wili",
           "hybrid",
-          "Logo-free",
-          "high-efficiency",
-          "cleaner"
+          "Commercial",
+          "True",
+          "purifier"
         ],
         "learn": [
+          "Module",
+          "Progress",
           "What",
           "Winter",
           "Smog",
@@ -51,14 +53,13 @@
           "Clean",
           "Household",
           "Energy",
-          "Filtration",
-          "Sustainable",
-          "Transportation"
+          "Filtration"
         ],
         "login": [
           "Open-Meteo"
         ],
         "dash-overview": [
+          "Guide",
           "Pass4",
           "Family",
           "Open-Meteo",
@@ -66,13 +67,13 @@
           "Non-commercial",
           "free",
           "tier",
-          "Clear",
-          "Move",
-          "morning",
-          "workout",
-          "indoors"
+          "current",
+          "basis",
+          "Mixing",
+          "ceiling"
         ],
         "dash-air-quality": [
+          "Guide",
           "Pass4",
           "Family",
           "Open-Meteo",
@@ -80,56 +81,71 @@
           "Non-commercial",
           "free",
           "tier",
-          "contributors",
-          "Showing",
-          "persisted",
-          "database",
-          "observation"
+          "current",
+          "basis",
+          "Mixing",
+          "ceiling"
         ],
         "dash-daily-plan": [
+          "Guide",
           "Pass4",
           "Family",
           "Open-Meteo",
           "Quality",
-          "modeled_forecast",
+          "estimate",
           "Very",
           "Poor",
           "time",
-          "easy",
-          "moderate"
+          "Easy",
+          "Moderate"
         ],
         "dash-exposure": [
+          "Guide",
           "Pass4",
           "Family",
           "Very",
           "Poor",
           "Open-Meteo",
           "Quality",
-          "CPCB_INDIA"
+          "Hour",
+          "Exposure",
+          "Risk",
+          "Strip",
+          "Green"
         ],
         "dash-indoor": [
+          "Guide",
           "Pass4",
           "Family",
-          "Windows",
-          "Exhaust",
-          "Split",
-          "Induction",
-          "Biomass",
-          "Logo-free",
-          "high-efficiency",
-          "cleaner",
-          "living",
-          "space"
+          "Room",
+          "Free",
+          "Actions",
+          "Only",
+          "Budget",
+          "Moderate",
+          "Investment",
+          "Full",
+          "Purification"
         ],
         "dash-assistant": [
+          "Guide",
           "Pass4",
           "Family",
-          "CPCB_INDIA"
+          "Saved",
+          "Conversations",
+          "question",
+          "about",
+          "today",
+          "forecast",
+          "room",
+          "sizing",
+          "commute"
         ],
         "dash-settings": [
+          "Guide",
           "Pass4",
           "Family",
-          "qa-pass4-1795897316375",
+          "qa-pass4-1795931740533",
           "English",
           "Hindi",
           "Gujarati",
@@ -137,8 +153,7 @@
           "Bengali",
           "Tamil",
           "Telugu",
-          "Kannada",
-          "Malayalam"
+          "Kannada"
         ]
       }
     },
@@ -149,20 +164,21 @@
       "routesTested": 11,
       "leaksByRoute": {
         "home": [
+          "Engineering",
           "True",
+          "Live",
+          "Workspace",
+          "Guest",
           "Open-Meteo",
           "Quality",
-          "Temperature",
-          "Inversion",
-          "Vertical",
+          "current",
+          "basis",
           "Mixing",
-          "Warm",
-          "inversion",
-          "Trapped",
-          "surface",
-          "Dispersed"
+          "ceiling",
+          "Lineage"
         ],
         "features": [
+          "Engineering",
           "True",
           "Evening",
           "smog",
@@ -173,24 +189,24 @@
           "buildings",
           "wili",
           "hybrid",
-          "Logo-free",
-          "high-efficiency"
+          "Commercial"
         ],
         "learn": [
+          "Engineering",
+          "Module",
+          "Progress",
           "What",
+          "started",
           "Winter",
           "Smog",
           "Temperature",
           "Inversion",
           "Indoor",
           "Clean",
-          "Household",
-          "Energy",
-          "Filtration",
-          "Sustainable",
-          "Transportation"
+          "Household"
         ],
         "login": [
+          "Engineering",
           "Create",
           "free",
           "account",
@@ -198,12 +214,15 @@
           "Inspect",
           "Media",
           "Credits",
+          "Contact",
+          "Docs",
           "Privacy",
-          "Policy",
-          "Terms",
-          "Conditions"
+          "Policy"
         ],
         "dash-overview": [
+          "Engineering",
+          "Docs",
+          "Guide",
           "Pass4",
           "Family",
           "Open-Meteo",
@@ -211,13 +230,13 @@
           "Non-commercial",
           "free",
           "tier",
-          "Clear",
-          "Move",
-          "morning",
-          "workout",
-          "indoors"
+          "Next",
+          "refresh"
         ],
         "dash-air-quality": [
+          "Engineering",
+          "Docs",
+          "Guide",
           "Pass4",
           "Family",
           "Open-Meteo",
@@ -225,27 +244,27 @@
           "Non-commercial",
           "free",
           "tier",
-          "contributors",
-          "Showing",
-          "persisted",
-          "database",
-          "observation"
+          "Next",
+          "refresh"
         ],
         "dash-daily-plan": [
+          "Engineering",
+          "Docs",
+          "Guide",
           "Pass4",
           "Family",
           "Clean-Air",
           "Window",
           "Open-Meteo",
           "Quality",
-          "modeled_forecast",
+          "estimate",
           "Very",
-          "Poor",
-          "time",
-          "easy",
-          "moderate"
+          "Poor"
         ],
         "dash-exposure": [
+          "Engineering",
+          "Docs",
+          "Guide",
           "Pass4",
           "Family",
           "Wind",
@@ -254,12 +273,12 @@
           "surface",
           "hour",
           "Shift",
-          "vigorous",
-          "effort",
-          "indoors",
-          "Outdoor"
+          "vigorous"
         ],
         "dash-indoor": [
+          "Engineering",
+          "Docs",
+          "Guide",
           "Pass4",
           "Family",
           "Room",
@@ -267,27 +286,27 @@
           "Recommendations",
           "Budget",
           "Tier",
-          "Ventilation",
-          "Type",
-          "Windows",
-          "Exhaust",
-          "Split"
+          "Free",
+          "Actions"
         ],
         "dash-assistant": [
+          "Engineering",
+          "Docs",
+          "Guide",
           "Pass4",
           "Family",
-          "CPCB_INDIA",
-          "safe",
-          "minute",
-          "brisk",
-          "walk",
-          "with",
-          "mild",
-          "asthma",
-          "Should",
-          "balcony"
+          "Saved",
+          "Conversations",
+          "question",
+          "about",
+          "today",
+          "forecast",
+          "room"
         ],
         "dash-settings": [
+          "Engineering",
+          "Docs",
+          "Guide",
           "Pass4",
           "Family",
           "SECTIONS",
@@ -296,10 +315,7 @@
           "Profile",
           "Saved",
           "Locations",
-          "Privacy",
-          "Erasure",
-          "qa-pass4-1795897316375",
-          "Full"
+          "Privacy"
         ]
       }
     },
@@ -312,16 +328,16 @@
         "home": [
           "Open-Meteo",
           "Quality",
-          "Corsi-Rosenthal",
-          "Festucarubra",
-          "BY-SA",
-          "Smoke",
-          "Low-emission",
-          "electric",
-          "metro",
-          "transit",
-          "rail",
-          "Kool_Nerd_123"
+          "current",
+          "basis",
+          "Mixing",
+          "ceiling",
+          "Live",
+          "Boundary",
+          "Layer",
+          "Telemetry",
+          "Driven",
+          "real"
         ],
         "features": [
           "Evening",
@@ -333,11 +349,13 @@
           "buildings",
           "wili",
           "hybrid",
-          "Logo-free",
-          "high-efficiency",
-          "cleaner"
+          "Commercial",
+          "True",
+          "purifier"
         ],
         "learn": [
+          "Module",
+          "Progress",
           "What",
           "Winter",
           "Smog",
@@ -347,14 +365,13 @@
           "Clean",
           "Household",
           "Energy",
-          "Filtration",
-          "Sustainable",
-          "Transportation"
+          "Filtration"
         ],
         "login": [
           "Open-Meteo"
         ],
         "dash-overview": [
+          "Guide",
           "Pass4",
           "Family",
           "Open-Meteo",
@@ -362,13 +379,13 @@
           "Non-commercial",
           "free",
           "tier",
-          "Clear",
-          "Move",
-          "morning",
-          "workout",
-          "indoors"
+          "current",
+          "basis",
+          "Mixing",
+          "ceiling"
         ],
         "dash-air-quality": [
+          "Guide",
           "Pass4",
           "Family",
           "Open-Meteo",
@@ -376,56 +393,71 @@
           "Non-commercial",
           "free",
           "tier",
-          "contributors",
-          "Showing",
-          "persisted",
-          "database",
-          "observation"
+          "current",
+          "basis",
+          "Mixing",
+          "ceiling"
         ],
         "dash-daily-plan": [
+          "Guide",
           "Pass4",
           "Family",
           "Open-Meteo",
           "Quality",
-          "modeled_forecast",
+          "estimate",
           "Very",
           "Poor",
           "time",
-          "easy",
-          "moderate"
+          "Easy",
+          "Moderate"
         ],
         "dash-exposure": [
+          "Guide",
           "Pass4",
           "Family",
           "Very",
           "Poor",
           "Open-Meteo",
           "Quality",
-          "CPCB_INDIA"
+          "Hour",
+          "Exposure",
+          "Risk",
+          "Strip",
+          "Green"
         ],
         "dash-indoor": [
+          "Guide",
           "Pass4",
           "Family",
-          "Windows",
-          "Exhaust",
-          "Split",
-          "Induction",
-          "Biomass",
-          "Logo-free",
-          "high-efficiency",
-          "cleaner",
-          "living",
-          "space"
+          "Room",
+          "Free",
+          "Actions",
+          "Only",
+          "Budget",
+          "Moderate",
+          "Investment",
+          "Full",
+          "Purification"
         ],
         "dash-assistant": [
+          "Guide",
           "Pass4",
           "Family",
-          "CPCB_INDIA"
+          "Saved",
+          "Conversations",
+          "question",
+          "about",
+          "today",
+          "forecast",
+          "room",
+          "sizing",
+          "commute"
         ],
         "dash-settings": [
+          "Guide",
           "Pass4",
           "Family",
-          "qa-pass4-1795897316375",
+          "qa-pass4-1795931740533",
           "English",
           "Hindi",
           "Gujarati",
@@ -433,8 +465,7 @@
           "Bengali",
           "Tamil",
           "Telugu",
-          "Kannada",
-          "Malayalam"
+          "Kannada"
         ]
       }
     },
@@ -466,66 +497,66 @@
   ],
   "contrastAudits": {
     "paletteLight": {
-      "checked": 64,
-      "minRatio": 5.29,
+      "checked": 68,
+      "minRatio": 4.9,
       "failures": []
     },
     "paletteDark": {
-      "checked": 64,
+      "checked": 68,
       "minRatio": 5.14,
       "failures": []
     },
     "dash_light": {
-      "checked": 77,
-      "minRatio": 5.29,
+      "checked": 76,
+      "minRatio": 4.9,
       "failures": []
     },
     "dash_dark": {
-      "checked": 77,
-      "minRatio": 5.29,
+      "checked": 75,
+      "minRatio": 4.9,
       "failures": []
     }
   },
   "vitalsMobile": {
     "en": {
       "backgroundOn": {
-        "fcpMs": 108,
-        "domInteractiveMs": 73,
-        "loadEventMs": 133,
+        "fcpMs": 52,
+        "domInteractiveMs": 39,
+        "loadEventMs": 72,
         "cls": 0
       },
       "backgroundOff": {
-        "fcpMs": 104,
-        "domInteractiveMs": 68,
-        "loadEventMs": 128,
+        "fcpMs": 52,
+        "domInteractiveMs": 41,
+        "loadEventMs": 81,
         "cls": 0
       }
     },
     "hi": {
       "backgroundOn": {
-        "fcpMs": 156,
-        "domInteractiveMs": 140,
-        "loadEventMs": 243,
+        "fcpMs": 100,
+        "domInteractiveMs": 77,
+        "loadEventMs": 137,
         "cls": 0
       },
       "backgroundOff": {
-        "fcpMs": 160,
-        "domInteractiveMs": 140,
-        "loadEventMs": 200,
+        "fcpMs": 96,
+        "domInteractiveMs": 78,
+        "loadEventMs": 138,
         "cls": 0
       }
     },
     "ur": {
       "backgroundOn": {
-        "fcpMs": 84,
-        "domInteractiveMs": 69,
-        "loadEventMs": 135,
+        "fcpMs": 56,
+        "domInteractiveMs": 42,
+        "loadEventMs": 73,
         "cls": 0
       },
       "backgroundOff": {
-        "fcpMs": 88,
-        "domInteractiveMs": 72,
-        "loadEventMs": 131,
+        "fcpMs": 52,
+        "domInteractiveMs": 43,
+        "loadEventMs": 88,
         "cls": 0
       }
     }

@@ -32,10 +32,12 @@ function createCityBlocks(): BuildingSpec[] {
 
 function InversionBasin({
   hourOfDay,
+  ceilingOverrideY,
   isDark,
   paused,
 }: {
   hourOfDay: number;
+  ceilingOverrideY?: number | null;
   isDark: boolean;
   paused: boolean;
 }) {
@@ -44,9 +46,14 @@ function InversionBasin({
   const meshRef = useRef<THREE.InstancedMesh | null>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
-  // Boundary layer ceiling height peaks in sunny afternoon (hour 14-15), drops low at dawn/night
+  // Boundary layer ceiling height peaks in sunny afternoon (hour 14-15), or comes from live Open-Meteo BLH
   const solarFactor = Math.max(0, Math.sin(((hourOfDay - 6) / 14) * Math.PI));
-  const ceilingY = hourOfDay >= 6 && hourOfDay <= 20 ? 1.15 + solarFactor * 2.15 : 1.05;
+  const ceilingY =
+    typeof ceilingOverrideY === "number"
+      ? ceilingOverrideY
+      : hourOfDay >= 6 && hourOfDay <= 20
+        ? 1.15 + solarFactor * 2.15
+        : 1.05;
   const trappedSeverity = ceilingY < 1.75 ? "severe" : ceilingY < 2.4 ? "moderate" : "good";
   const palette = getScenePalette(isDark, trappedSeverity);
 
@@ -70,21 +77,36 @@ function InversionBasin({
   return (
     <>
       <color attach="background" args={[palette.bg]} />
-      <ambientLight intensity={0.85} />
-      <directionalLight position={[6, 9, 5]} intensity={0.8} />
+      <fog attach="fog" args={[palette.bg, 10, 22]} />
+      <hemisphereLight args={[isDark ? "#9FB4C8" : "#F8F6F1", isDark ? "#1B2128" : "#ACA596", isDark ? 0.55 : 0.85]} />
+      <directionalLight
+        castShadow
+        position={[6, 10, 6]}
+        intensity={isDark ? 0.9 : 1.15}
+        color={isDark ? "#DDE8F2" : "#FFF8EC"}
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+      />
 
       {/* Valley Ground Basin */}
       <mesh position={[0, -0.05, 0]} receiveShadow>
         <boxGeometry args={[9.5, 0.1, 6.2]} />
         <meshStandardMaterial color={palette.surface} roughness={0.95} />
       </mesh>
+      <gridHelper args={[9.2, 18, palette.grid, palette.grid]} position={[0, 0.005, 0]} />
 
-      {/* Low-Poly Urban Skyline */}
+      {/* Low-Poly Urban Skyline with depth & crisp edges */}
       {blocks.map((b, idx) => (
-        <mesh key={idx} position={[b.x, b.h / 2, b.z]}>
-          <boxGeometry args={[b.w, b.h, b.d]} />
-          <meshStandardMaterial color={palette.building} roughness={0.75} metalness={0.08} />
-        </mesh>
+        <group key={idx} position={[b.x, b.h / 2, b.z]}>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={[b.w, b.h, b.d]} />
+            <meshStandardMaterial color={palette.building} roughness={0.72} metalness={0.08} />
+          </mesh>
+          <mesh position={[0, b.h / 2 - 0.02, 0]}>
+            <boxGeometry args={[b.w + 0.015, 0.04, b.d + 0.015]} />
+            <meshStandardMaterial color={palette.buildingEdge} roughness={0.55} />
+          </mesh>
+        </group>
       ))}
 
       {/* Warm Thermal Inversion Ceiling Layer */}
@@ -109,21 +131,29 @@ function InversionBasin({
 
 export default function InversionLayerCanvas({
   hourOfDay,
+  ceilingOverrideY,
   isDark,
   paused,
 }: {
   hourOfDay: number;
+  ceilingOverrideY?: number | null;
   isDark: boolean;
   paused: boolean;
 }) {
   return (
     <Canvas
+      shadows
       dpr={[1, 2]}
       frameloop={paused ? "never" : "always"}
       camera={{ position: [5.4, 3.3, 6.4], fov: 38 }}
       gl={{ antialias: true, preserveDrawingBuffer: true, powerPreference: "low-power" }}
     >
-      <InversionBasin hourOfDay={hourOfDay} isDark={isDark} paused={paused} />
+      <InversionBasin
+        hourOfDay={hourOfDay}
+        ceilingOverrideY={ceilingOverrideY}
+        isDark={isDark}
+        paused={paused}
+      />
     </Canvas>
   );
 }

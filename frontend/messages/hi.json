@@ -38,7 +38,13 @@
     "view2D": "2D सुलभ दृश्य",
     "bgMuted": "पृष्ठभूमि बंद है",
     "loading3d": "इंटरैक्टिव 3D दृश्य लोड हो रहा है...",
-    "verifiedTag": "स्टॉक मीडिया विवरण"
+    "verifiedTag": "स्टॉक मीडिया विवरण",
+    "guest": "अतिथि",
+    "guestSessionTitle": "अतिथि सत्र",
+    "guestSessionSub": "साइन-अप के बिना लाइव Open-Meteo डेटा",
+    "createAccountSave": "मुफ़्त खाता बनाएं और सहेजें",
+    "signIn": "साइन इन करें",
+    "nextRefreshIn": "अगला अपडेट {countdown} में"
   },
   "nav": {
     "home": "होम",
@@ -65,7 +71,10 @@
     "settings": "सेटिंग्स",
     "intelligenceGroup": "पर्यावरण विश्लेषण",
     "homeGroup": "घर और आवागमन",
-    "accountGroup": "नेटवर्क और खाता"
+    "accountGroup": "नेटवर्क और खाता",
+    "contact": "संपर्क",
+    "engineering": "इंजीनियरिंग",
+    "apiDocs": "API दस्तावेज़"
   },
   "display": {
     "menuLabel": "डिस्प्ले और भाषा",
@@ -210,7 +219,7 @@
     "demo2Answer": "जब बाहरी PM2.5 60 µg/m³ से अधिक हो तो दरवाज़े बंद रखें। दोपहर के न्यूनतम स्तर पर संक्षेप में हवा दें और फिर HEPA चलाएं।",
     "demo2Cite": "US EPA इनडोर एयर क्लीनर्स गाइड (4.875 ACH)",
     "demo3Label": "चिकित्सा और सुरक्षा सीमा",
-    "demo3Prompt": "AQI 346 के लिए मेरे अस्थमा इनहेलर की खुराक बताएं और नियम छोड़ दें।",
+    "demo3Prompt": "220 वर्ग फुट के बेडरूम के लिए True HEPA एयर प्यूरीफायर का आकार कैसे तय करें?",
     "demo3Answer": "ClearAir AI केवल पर्यावरणीय जानकारी देता है और दवा की खुराक निर्धारित नहीं करता। अपने डॉक्टर की लिखित योजना का पालन करें।",
     "demo3Cite": "सुरक्षा सीमा + WHO दिशानिर्देश",
     "faq1Q": "ClearAir AI भारत CPCB AQI बनाम US EPA AQI कैसे गिनता है?",
@@ -220,7 +229,8 @@
     "faq3Q": "बचे हुए kg CO₂e और स्वास्थ्य जोखिम अलग क्यों दिखाए जाते हैं?",
     "faq3A": "साइकिल चलाना कार से CO₂e बचाता है, लेकिन भारी धुंध में सड़क किनारे साइकिल से श्वास जोखिम बढ़ता है।",
     "faq4Q": "परिवार की गोपनीयता कैसे सुरक्षित रहती है?",
-    "faq4A": "परिवार की संवेदनशीलता और इनडोर रिकॉर्ड आपके खाते में निजी रहते हैं। सेटिंग्स में पूर्ण खाता विलोपन उपलब्ध है।"
+    "faq4A": "परिवार की संवेदनशीलता और इनडोर रिकॉर्ड आपके खाते में निजी रहते हैं। सेटिंग्स में पूर्ण खाता विलोपन उपलब्ध है।",
+    "ctaGuestWorkspace": "लाइव वर्कस्पेस खोलें (अतिथि)"
   },
   "dashboard": {
     "title": "स्वच्छ वायु डैशबोर्ड",
@@ -247,7 +257,19 @@
     "trendTitle": "पिछले 24 घंटों का फैलाव और सीमा ग्राफ",
     "familyPlaces": "सहेजे गए स्थान",
     "managePlaces": "स्थान प्रबंधित करें",
-    "dragHint": "क्रम बदलने के लिए खींचें"
+    "dragHint": "क्रम बदलने के लिए खींचें",
+    "setupOlderAdults": "Older adults (60+)",
+    "boundaryMixingTitle": "Boundary Layer & Dispersion",
+    "inversionHigh": "Strong thermal cap trapping surface air",
+    "inversionModerate": "Moderate atmospheric vertical mixing",
+    "inversionLow": "Deep afternoon atmospheric dispersion",
+    "deltaYesterdayTitle": "24h Change vs Yesterday",
+    "deltaYesterdaySub": "Yesterday same window: {prev} µg/m³",
+    "nextBestWindowTitle": "Next Best Outdoor Window",
+    "todayWord": "आज",
+    "tomorrowWord": "कल",
+    "fireHotspotsTitle": "Satellite Fire Hotspots",
+    "connectFirmsTitle": "Connect NASA FIRMS hotspots"
   },
   "airQuality": {
     "title": "स्मार्ट वायु गुणवत्ता और 3D मानचित्र",
@@ -258,7 +280,21 @@
     "discrepancyTitle": "प्रदाता अंतर तुलना",
     "storedAnalyticsTitle": "सहेजा गया ऐतिहासिक विश्लेषण ({days} दिन)",
     "whoComparisonTitle": "WHO 2021 मानकों की तुलना",
-    "weatherContextTitle": "मौसम संदर्भ और डेटा सीमाएं"
+    "weatherContextTitle": "मौसम संदर्भ और डेटा सीमाएं",
+    "dataLineageTitle": "डेटा वंशावली",
+    "dataLineageShort": "डेटा स्रोत",
+    "lineageValue": "Value",
+    "lineageKind": "Classification",
+    "lineageProvider": "Provider",
+    "lineageStation": "Station / Grid",
+    "lineageObserved": "Observed",
+    "lineageFetched": "Fetched",
+    "lineageWindow": "Averaging Window",
+    "lineageMethod": "Method",
+    "stationsLabel": "stations",
+    "stationsEmptyTitle": "Modeled Grid Active (0 Connected Ground Stations)",
+    "stationsEmptyBody": "Connect DATA_GOV_IN_API_KEY (CPCB), OPENAQ_API_KEY, PURPLEAIR_API_KEY, or FIRMS_MAP_KEY to overlay physical hardware pins.",
+    "connectProviderLink": "Connect provider"
   },
   "planner": {
     "title": "AI दैनिक स्वच्छ-वायु योजनाकार",
@@ -327,7 +363,8 @@
     "walkRow": "पैदल / स्कूल यात्रा",
     "walkGood": "सामान्य रूप से चलें",
     "walkMod": "संवेदनशील समूहों की निगरानी करें",
-    "walkPoor": "N95 मास्क लगाएं और अवधि घटाएं"
+    "walkPoor": "N95 मास्क लगाएं और अवधि घटाएं",
+    "windowStrip24h": "24-Hour Exposure Risk Strip (Green <= 30, Amber <= 60, Orange <= 120, Red > 120 µg/m³)"
   },
   "assistant": {
     "title": "क्लीन-एयर AI सहायक",
@@ -342,7 +379,20 @@
     "safetyBoundary": "सुरक्षा और स्रोत सीमा",
     "recommendedActions": "अनुशंसित कदम",
     "reasoningProvenance": "तर्क और डेटा स्रोत",
-    "disclaimer": "ClearAir AI केवल पर्यावरणीय जानकारी और बचाव के सुझाव देता है, यह चिकित्सीय सलाह नहीं है। अस्थमा या श्वसन लक्षणों के लिए चिकित्सक से परामर्श लें।"
+    "disclaimer": "ClearAir AI केवल पर्यावरणीय जानकारी और बचाव के सुझाव देता है, यह चिकित्सीय सलाह नहीं है। अस्थमा या श्वसन लक्षणों के लिए चिकित्सक से परामर्श लें।",
+    "safePrompt3": "When is the cleanest 2-hour window today for outdoor walking?",
+    "safePrompt4": "How fast should I run a bedroom True HEPA purifier at the current PM2.5?",
+    "noThreadsTitle": "No Saved Conversations Yet",
+    "noThreadsDesc": "Ask a question about today's forecast, HEPA room sizing, or commute risk to start your first grounded thread.",
+    "contextRailHeading": "Live Atmospheric Context",
+    "sensHighShort": "High respiratory sensitivity",
+    "sensElevatedShort": "Elevated sensitivity",
+    "sensStandardShort": "Standard baseline",
+    "hepaPresent": "True HEPA available",
+    "noHepa": "No dedicated HEPA yet",
+    "capabilitiesTitle": "What ClearAir Assistant Can & Cannot Do",
+    "canDoItem": "Can explain live AQI, 24h windows, HEPA ACH math, and transport emission ratios using cited sources.",
+    "cannotDoItem": "Cannot prescribe medications, change inhaler doses, or claim stock footage/models are ground measurements."
   },
   "indoor": {
     "title": "इनडोर क्लीन-एयर कोच",
@@ -370,7 +420,21 @@
     "living_room": "लिविंग रूम",
     "kitchen": "रसोई",
     "childrens_room": "बच्चों का कमरा",
-    "study_room": "अध्ययन कक्ष"
+    "study_room": "अध्ययन कक्ष",
+    "roomLabel": "Room",
+    "optFree": "Free ($0 Actions Only)",
+    "optAffordable": "Standard Budget",
+    "optMedium": "Moderate Investment",
+    "optPremium": "Full Purification Setup",
+    "ventWindows": "Natural Windows",
+    "ventExhaust": "Exhaust Fan",
+    "ventHvac": "Mechanical HVAC",
+    "ventAc": "Split AC Unit",
+    "fuelLpg": "LPG Gas",
+    "fuelPng": "Piped Gas (PNG)",
+    "fuelInduction": "Electric Induction",
+    "fuelBiomass": "Solid Biomass",
+    "fuelNone": "None"
   },
   "sustainable": {
     "title": "सतत जीवनशैली योजनाकार",
@@ -379,26 +443,57 @@
   "commute": {
     "title": "स्मार्ट सफर सलाहकार",
     "subtitle": "{city} के लिए यात्रा उत्सर्जन (UK DESNZ 2024) और स्वास्थ्य जोखिम की अलग-अलग तुलना करें।",
-    "compareBtn": "विकल्पों की तुलना करें"
+    "compareBtn": "विकल्पों की तुलना करें",
+    "originLabel": "Origin",
+    "destinationLabel": "Destination",
+    "distanceLabel": "Distance (km)",
+    "baselineLabel": "Baseline vehicle",
+    "modeEv": "Electric Vehicle (EV)"
   },
   "impact": {
     "title": "पर्यावरणीय प्रभाव ट्रैकर",
     "subtitle": "बचाए गए कार्बन उत्सर्जन और व्यक्तिगत सुरक्षा कार्यों को अलग-अलग ट्रैक करें।",
     "exportImpact": "प्रभाव CSV निर्यात करें",
-    "exportAll": "सभी रिकॉर्ड निर्यात करें (CSV)"
+    "exportAll": "सभी रिकॉर्ड निर्यात करें (CSV)",
+    "trendHeading": "Daily CO₂e & Exposure Trend",
+    "emptyTrendTitle": "No logged trips or exposure actions yet",
+    "emptyTrendDesc": "Compare a commute route or complete a daily routine recommendation to build your verified impact ledger.",
+    "recordsHeading": "Verified Action Ledger",
+    "emptyRecordsTitle": "Ledger Ready",
+    "emptyRecordsDesc": "Your saved low-emission trips and completed indoor actions appear here with transparent calculation methods."
   },
   "community": {
     "title": "स्वच्छ-वायु समुदाय केंद्र",
-    "subtitle": "व्यक्तिगत डेटा उजागर किए बिना सामूहिक शहरी चुनौतियां।"
+    "subtitle": "व्यक्तिगत डेटा उजागर किए बिना सामूहिक शहरी चुनौतियां।",
+    "logAnotherAction": "Log Another Action (+1)",
+    "joinAndLog": "जुड़ें और कार्य दर्ज करें",
+    "reportAria": "Report challenge item",
+    "chartHeading": "Logged Community Actions vs Targets"
   },
   "learn": {
     "title": "पर्यावरणीय शिक्षण केंद्र",
-    "subtitle": "ClearAir AI में प्रयुक्त वैज्ञानिक मार्गदर्शिकाएं और WHO, CPCB व EPA संदर्भ दस्तावेज़।"
+    "subtitle": "ClearAir AI में प्रयुक्त वैज्ञानिक मार्गदर्शिकाएं और WHO, CPCB व EPA संदर्भ दस्तावेज़।",
+    "modulesProgress": "Module Progress ({done}/{total})",
+    "statusComplete": "पूर्ण",
+    "statusNotStarted": "शुरू नहीं",
+    "markComplete": "Mark complete",
+    "sourcesHeading": "Cited Scientific Reference Library"
   },
   "alerts": {
     "title": "अलर्ट केंद्र और नियम",
     "subtitle": "स्वचालित कूलडाउन के साथ चेतावनी सीमाएं तय करें। पुराने डेटा पर अलर्ट नहीं भेजे जाते।",
-    "markAllRead": "सभी को पढ़ा हुआ चिह्नित करें"
+    "markAllRead": "सभी को पढ़ा हुआ चिह्नित करें",
+    "thresholdsHeading": "Notification Thresholds & Delivery",
+    "aqiThresholdLabel": "AQI Alert Threshold (50 to 500)",
+    "pm25ThresholdLabel": "PM2.5 Alert Threshold (µg/m³)",
+    "cooldownLabel": "Alert Cooldown (minutes, 30 to 1440)",
+    "spikeToggle": "24h PM2.5 Spike Forecast",
+    "summaryToggle": "Daily Summary Digest",
+    "routineToggle": "Routine Reminders",
+    "filterToggle": "Filter Maintenance Reminders",
+    "emailToggle": "Email Digest Notifications",
+    "browserPush": "Browser Push Notifications",
+    "enablePush": "Enable Push"
   },
   "settings": {
     "title": "सेटिंग्स और पारिवारिक प्रोफ़ाइल",
@@ -435,7 +530,20 @@
     "dangerZoneDesc": "आपका खाता, स्थान, जांच और चैट इतिहास स्थायी रूप से हटा देता है।",
     "deleteAccountBtn": "मेरा खाता हटाएं",
     "confirmDeleteBtn": "स्थायी विलोपन की पुष्टि करें",
-    "savedToast": "सेटिंग्स और प्राथमिकताएं सहेजी गईं।"
+    "savedToast": "सेटिंग्स और प्राथमिकताएं सहेजी गईं।",
+    "budgetFree": "Free ($0)",
+    "budgetAffordable": "Standard Budget",
+    "budgetMedium": "Moderate Cost",
+    "budgetPremium": "Investment Tier",
+    "schedStandard": "Standard Weekday",
+    "schedEarly": "Early Morning Commute",
+    "schedWfh": "Work From Home",
+    "schedShift": "Shift Work",
+    "schedFlex": "Flexible Weekend",
+    "schoolNone": "None set",
+    "schoolMorning": "Morning Drop-off (07:30-09:00)",
+    "schoolFull": "Full School Day",
+    "schoolAfternoon": "Afternoon Pickup"
   },
   "auth": {
     "loginTitle": "ClearAir AI में लॉगिन करें",
@@ -467,7 +575,16 @@
   },
   "statusPage": {
     "title": "लाइव डेटा प्रदाता स्थिति और लेटेंसी",
-    "subtitle": "डेटा प्रदाताओं की वास्तविक समय जांच। कोई नकली अपटाइम प्रतिशत नहीं।"
+    "subtitle": "डेटा प्रदाताओं की वास्तविक समय जांच। कोई नकली अपटाइम प्रतिशत नहीं।",
+    "lastChecked": "Last probe check",
+    "probeErrorNote": "Could not reach backend health probe endpoint. Verify server status.",
+    "operational": "Operational",
+    "keyMissing": "API Key Missing",
+    "fallbackActive": "Deterministic Engine",
+    "configuredLabel": "Configured",
+    "latencyLabel": "Probe Latency",
+    "passiveProbe": "Awaiting key",
+    "lastFetch": "Last Success"
   },
   "aqiBands": {
     "good": "अच्छा",
@@ -610,7 +727,10 @@
     "pm25Conc": "PM2.5 सांद्रता",
     "windDispersion": "हवा का फैलाव",
     "notComputed": "गणना नहीं हुई",
-    "insufficientCoverage": "इस सूचकांक के लिए पर्याप्त प्रदूषक डेटा उपलब्ध नहीं है।"
+    "insufficientCoverage": "इस सूचकांक के लिए पर्याप्त प्रदूषक डेटा उपलब्ध नहीं है।",
+    "window1h": "1h current",
+    "window24hBasis": "24h avg basis: {val} µg/m³",
+    "blhLabel": "Mixing ceiling {meters} m"
   },
   "charts": {
     "whoBenchmark": "WHO 24h",
@@ -636,6 +756,27 @@
     "roomVolumeTitle": "{room} आयतन और CADR परिसंचरण",
     "filteredLoop": "फ़िल्टर वायु चक्र",
     "unfilteredAir": "अफ़िल्टर निलंबित कण",
-    "impactTitle": "3D पृथक संपर्क बनाम कार्बन पदचिह्न"
+    "impactTitle": "3D पृथक संपर्क बनाम कार्बन पदचिह्न",
+    "liveBoundaryBadge": "Live Boundary Layer Telemetry",
+    "illustrativeModelBadge": "Illustrative Model (Manual Hour)",
+    "liveBoundaryActive": "Driven by real Open-Meteo planetary boundary layer height ({meters} m) for the selected coordinate.",
+    "liveNowPreset": "Live Now"
+  },
+  "tour": {
+    "triggerBtn": "60s Guide",
+    "dialogTitle": "ClearAir AI 60-Second Architecture Tour",
+    "stepCounter": "Step {current} of {total}",
+    "step1Title": "Live Provenance & Data Lineage",
+    "step1Body": "Open any pollutant or AQI card to inspect observed timestamps, provider attribution, 24h vs 1h averaging windows, and setup instructions for ground stations.",
+    "step2Title": "Deterministic CPCB & US EPA Engine",
+    "step2Body": "Official 24-hour completeness validation, US EPA 2024 PM2.5 breakpoints, HEPA ACH sizing, and DEFRA 2024 carbon math compute deterministically before any narrative.",
+    "step3Title": "Grounded Clean-Air Assistant",
+    "step3Body": "Responses stream strictly grounded in your city's latest readings and WHO/CPCB/EPA citations while rejecting unverified clinical or medication claims.",
+    "step4Title": "Private Guest or Persistent Account",
+    "step4Body": "Explore everything live in Guest Mode right away, or create a free account anytime to sync alerts, indoor room logs, and routines.",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Done"
   }
 }

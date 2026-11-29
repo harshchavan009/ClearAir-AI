@@ -58,7 +58,9 @@ export function PublicFooter() {
             <ul className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
               <li><Link href="/about" className="hover:text-[var(--text-primary)]">{tNav("about")}</Link></li>
               <li><Link href="/credits" className="hover:text-[var(--text-primary)]">{tLand("creditsBtn")}</Link></li>
-              <li><Link href="/contact" className="hover:text-[var(--text-primary)]">{tNav("about")}</Link></li>
+              <li><Link href="/contact" className="hover:text-[var(--text-primary)]">{tNav("contact")}</Link></li>
+              <li><Link href="/engineering" className="hover:text-[var(--text-primary)]">{tNav("engineering")}</Link></li>
+              <li><Link href="/api-docs" className="hover:text-[var(--text-primary)]">{tNav("apiDocs")}</Link></li>
               <li><Link href="/privacy" className="hover:text-[var(--text-primary)]">{tAuth("privacyLink")}</Link></li>
               <li><Link href="/terms" className="hover:text-[var(--text-primary)]">{tAuth("termsLink")}</Link></li>
             </ul>

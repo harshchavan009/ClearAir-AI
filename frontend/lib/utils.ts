@@ -74,3 +74,23 @@ export function formatShortHour(
     return d.toLocaleTimeString();
   }
 }
+
+export function formatCompactWindowTime(
+  isoTimestamp: string | null | undefined,
+  locale = "en",
+  localDigits = false,
+  todayWord = "Today",
+  tomorrowWord = "Tomorrow"
+): string {
+  if (!isoTimestamp) return "--";
+  const d = new Date(isoTimestamp);
+  if (Number.isNaN(d.getTime())) return "--";
+  const timePart = formatShortHour(isoTimestamp, locale, localDigits);
+  const now = new Date();
+  const isToday = d.toDateString() === now.toDateString();
+  const tom = new Date(now.getTime() + 86400000);
+  const isTomorrow = d.toDateString() === tom.toDateString();
+  if (isToday) return `${todayWord} ${timePart}`;
+  if (isTomorrow) return `${tomorrowWord} ${timePart}`;
+  return formatLocalTime(isoTimestamp, locale, localDigits);
+}

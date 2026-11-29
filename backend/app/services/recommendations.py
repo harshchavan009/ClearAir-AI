@@ -90,7 +90,15 @@ def generate_daily_routine_plan(
         best_pm = best_pt.get("pm25_ugm3")
         best_window_label = f"Forecast lowest PM2.5 around {best_ts[:16].replace('T', ' ')} UTC ({best_pm} ug/m3 modeled)"
 
-    source_summary = f"{observation.get('provider_label')} ({observation.get('data_kind')})"
+    kind_labels = {
+        "station_measurement": "station measurement",
+        "community_sensor": "community sensor",
+        "modeled_forecast": "model estimate",
+        "demo_fixture": "illustrative sample",
+    }
+    raw_kind = str(observation.get("data_kind") or "modeled_forecast")
+    human_kind = kind_labels.get(raw_kind, raw_kind.replace("_", " "))
+    source_summary = f"{observation.get('provider_label')} ({human_kind})"
     observed_at = observation.get("observed_at")
 
     if risk == "severe_or_very_poor":

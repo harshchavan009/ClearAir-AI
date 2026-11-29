@@ -65,8 +65,8 @@ export default function ExposureAdvisorPage() {
     return { best, worst };
   }, [envBundle]);
 
-  const handleEvaluate = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const autoRanRef = React.useRef(false);
+  const runAssessment = React.useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -88,6 +88,17 @@ export default function ExposureAdvisorPage() {
     } finally {
       setLoading(false);
     }
+  }, [activeLocation.latitude, activeLocation.longitude, activeLocation.name, activity, duration, sensitivity, preferences.demo_mode_enabled, tCommon]);
+
+  React.useEffect(() => {
+    if (autoRanRef.current) return;
+    autoRanRef.current = true;
+    runAssessment();
+  }, [runAssessment]);
+
+  const handleEvaluate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runAssessment();
   };
 
   const cur = envBundle?.current;
@@ -114,15 +125,19 @@ export default function ExposureAdvisorPage() {
         pm10: String(p.pm10 ?? "--"),
         no2: String(p.no2 ?? "--"),
         o3: String(p.o3 ?? "--"),
-        standard: String(p.standard ?? preferences.aqi_standard.toUpperCase()),
+        standard:
+          String(p.standard ?? preferences.aqi_standard).toLowerCase() === "cpcb_india"
+            ? "CPCB India"
+            : String(p.standard ?? preferences.aqi_standard).toLowerCase() === "us_epa"
+              ? "US EPA"
+              : String(p.standard ?? preferences.aqi_standard),
       })
     : result?.reason || "";
 
   return (
     <div className="space-y-6">
       <div>
-        <div className="type-kicker text-[var(--accent)]">{tExp("title")}</div>
-        <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">{tExp("title")}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{tExp("title")}</h1>
         <p className="text-sm text-[var(--text-secondary)]">
           {tExp("subtitle", { location: activeLocation.name })}
         </p>
@@ -243,6 +258,32 @@ export default function ExposureAdvisorPage() {
               <Link href="/dashboard/assistant" className="inline-block text-xs font-medium text-[var(--accent)] underline">
                 {tExp("askFollowUp")}
               </Link>
+              {envBundle?.forecast && envBundle.forecast.length > 0 && (
+                <div className="border-t border-[var(--border)] pt-3 space-y-2">
+                  <div className="text-xs font-semibold text-[var(--text-primary)]">{tExp("windowStrip24h")}</div>
+                  <div className="grid grid-cols-12 gap-1">
+                    {envBundle.forecast.slice(0, 24).map((pt) => {
+                      const pm = pt.pm25_ugm3 ?? 0;
+                      const barColor =
+                        pm <= 30
+                          ? "var(--aqi-good)"
+                          : pm <= 60
+                            ? "var(--aqi-moderate)"
+                            : pm <= 120
+                              ? "var(--aqi-poor)"
+                              : "var(--aqi-very-poor)";
+                      return (
+                        <div
+                          key={pt.timestamp}
+                          title={`${formatLocalTime(pt.timestamp, preferences.language, localDigits)}: ${pt.pm25_ugm3 ?? "--"} µg/m³`}
+                          className="h-5 rounded-[3px]"
+                          style={{ backgroundColor: barColor, opacity: 0.85 }}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </>
           ) : null}
 

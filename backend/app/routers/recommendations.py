@@ -135,10 +135,22 @@ def _serialize_plan(plan: DailyRecommendation) -> dict:
 @router.post("/generate")
 async def generate_daily_plan(
     payload: GenerateDailyPlanRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
-    household, aqi_std, demo_pref = _household_dict(db, current_user.id)
+    if current_user:
+        household, aqi_std, demo_pref = _household_dict(db, current_user.id)
+    else:
+        household = {
+            "sensitivity_level": "standard",
+            "has_children": False,
+            "has_older_adults": False,
+            "filtration_available": False,
+            "budget_tier": "affordable",
+            "commute_modes": ["public_transit"],
+        }
+        aqi_std = "cpcb_india"
+        demo_pref = False
     use_demo = payload.demo_mode or demo_pref
 
     bundle = await get_environmental_bundle(
@@ -147,13 +159,65 @@ async def generate_daily_plan(
     if not bundle.get("available") or not bundle.get("current"):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Environmental data unavailable for plan generation. Retry or enable Demo Mode.",
+            detail="Environmental data unavailable for plan generation. Retry later.",
         )
 
     plan_data = generate_daily_routine_plan(
         bundle["current"], bundle.get("forecast", []), household, aqi_standard=aqi_std
     )
     observed_dt = datetime.fromisoformat(plan_data["observed_at"])
+
+    if not current_user:
+        # Guest sessions get the full live calculation without polluting database tables.
+        pm25_cur = (bundle["current"].get("pollutants") or {}).get("pm25", {}).get("value")
+        risk_key = _infer_plan_risk_key(plan_data["summary"])
+        return {
+            "plan": {
+                "id": f"guest-plan-{int(datetime.now(timezone.utc).timestamp())}",
+                "location_label": plan_data["location_label"],
+                "plan_date": str(date.today()),
+                "aqi_standard": aqi_std,
+                "aqi_value": plan_data["aqi_value"],
+                "aqi_category": plan_data["aqi_category"],
+                "data_kind": plan_data["data_kind"],
+                "source_label": plan_data["source_label"],
+                "observed_at": iso_utc(observed_dt),
+                "summary": plan_data["summary"].replace("modeled_forecast", "model estimate"),
+                "summary_key": f"serverKeys.planSummary.{risk_key}",
+                "summary_i18n": {
+                    "key": f"serverKeys.planSummary.{risk_key}",
+                    "params": {
+                        "source": plan_data["source_label"],
+                        "aqiCategory": plan_data["aqi_category"],
+                        "pm25": str(pm25_cur if pm25_cur is not None else "--"),
+                    },
+                },
+                "created_at": iso_utc(datetime.now(timezone.utc)),
+                "actions": [
+                    {
+                        "id": f"guest-act-{idx}",
+                        "action_key": _infer_action_key(
+                            type("_A", (), {"action_title": act["action_title"]})()  # noqa
+                        ),
+                        "cost_key": _infer_cost_key(act["estimated_cost"]),
+                        "time_block": act["time_block"],
+                        "action_title": act["action_title"],
+                        "why_it_matters": act["why_it_matters"],
+                        "suggested_time": act["suggested_time"],
+                        "expected_benefit": act["expected_benefit"],
+                        "alternative_action": act["alternative_action"],
+                        "estimated_cost": act["estimated_cost"],
+                        "difficulty": act["difficulty"],
+                        "evidence_source": act["evidence_source"],
+                        "status": "pending",
+                        "completed_at": None,
+                    }
+                    for idx, act in enumerate(plan_data["actions"])
+                ],
+            },
+            "is_demo": use_demo,
+            "is_guest_preview": True,
+        }
 
     daily_rec = DailyRecommendation(
         user_id=current_user.id,

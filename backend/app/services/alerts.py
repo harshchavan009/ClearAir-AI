@@ -10,7 +10,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Notification, NotificationPreference, SavedLocation
+from app.models import Notification, NotificationPreference, SavedLocation, User
 from app.time_utils import iso_utc
 
 # Per-user async queues for real-time SSE alert delivery
@@ -138,9 +138,9 @@ def evaluate_alerts_for_user(
         _maybe_create(
             category="elevated_pm25",
             dedupe_key=f"elevated_pm25:{loc_label}:{is_demo}",
-            title=f"Elevated PM2.5 ({pm25_val} ug/m3) in {loc_label}",
+            title=f"Elevated PM2.5 ({pm25_val} µg/m³) in {loc_label}",
             message=(
-                f"PM2.5 is currently {pm25_val} ug/m3 ({kind_text}), exceeding your threshold of {pref.pm25_threshold_ugm3} ug/m3."
+                f"PM2.5 is currently {pm25_val} µg/m³ ({kind_text}), exceeding your threshold of {pref.pm25_threshold_ugm3} µg/m³."
             ),
         )
 
@@ -154,7 +154,7 @@ def evaluate_alerts_for_user(
                 dedupe_key=f"forecast_spike:{loc_label}:{is_demo}",
                 title=f"Upcoming PM2.5 spike forecast for {loc_label}",
                 message=(
-                    f"Modeled forecast indicates PM2.5 may reach {peak['pm25_ugm3']} ug/m3 near {peak['timestamp'][:16].replace('T', ' ')} UTC."
+                    f"Modeled forecast indicates PM2.5 may reach {peak['pm25_ugm3']} µg/m³ near {peak['timestamp'][:16].replace('T', ' ')} UTC."
                 ),
             )
 

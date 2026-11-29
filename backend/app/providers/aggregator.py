@@ -19,6 +19,7 @@ from app.models import AirQualityObservation
 from app.providers.base import NormalizedForecastPoint, NormalizedObservation, NormalizedStation, evaluate_freshness
 from app.providers.cpcb import fetch_cpcb_stations_by_city, is_cpcb_configured
 from app.providers.demo_fixtures import get_demo_bundle
+from app.providers.firms import fetch_firms_hotspots_nearby, is_firms_configured
 from app.providers.open_meteo import fetch_open_meteo_current_and_series, search_locations_open_meteo
 from app.providers.openaq import fetch_openaq_nearby_stations, is_openaq_configured, station_to_observation
 from app.providers.purpleair import fetch_purpleair_nearby_sensors, is_purpleair_configured
@@ -172,14 +173,24 @@ def _serialize_observation(obs: NormalizedObservation, history: list[NormalizedF
             "nh3": {"value": obs.nh3_ugm3, "unit": "ug/m3", "label": "NH3"},
         },
         "indices": {
-            "cpcb_official": cpcb_official,
+            "cpcb_official": {
+                **cpcb_official,
+                "completeness_check": {
+                    "eligible": bool(cpcb_official.get("eligible")),
+                    "pollutants_present": sum(1 for v in rolling.values() if isinstance(v, (int, float)) and v is not None) - 1,
+                    "hours_in_24h_window": int(rolling.get("hours_in_24h_window") or 0),
+                    "requirement": "3+ pollutants including PM2.5 or PM10 across 16+ of 24h from a physical monitoring station",
+                },
+            },
             "cpcb_indicative": {
                 **cpcb_indicative,
                 "is_official_station_index": cpcb_official["eligible"],
+                "averaging_window_basis": "24-hour trailing mean (PM2.5/PM10/NO2/SO2), 8-hour (O3/CO)",
                 "label": cpcb_indicative_label,
             },
             "us_epa": {
                 **us_epa,
+                "averaging_window_basis": "1-hour current snapshot mapped on US EPA May 2024 breakpoints",
                 "label": us_epa_label,
             },
             "provider_reported": {
@@ -189,14 +200,16 @@ def _serialize_observation(obs: NormalizedObservation, history: list[NormalizedF
             },
         },
         "who_2021_exceedances": who_exceedances,
+        "atmospheric_boundary": obs.raw_metadata.get("atmospheric_boundary") if isinstance(obs.raw_metadata, dict) else None,
         "weather": {
             "temperature_c": obs.temperature_c,
             "humidity_pct": obs.humidity_pct,
             "wind_speed_kmh": obs.wind_speed_kmh,
             "wind_direction_deg": obs.wind_direction_deg,
             "summary": obs.weather_summary,
+            "atmospheric_boundary": obs.raw_metadata.get("atmospheric_boundary") if isinstance(obs.raw_metadata, dict) else None,
             "relevance_note": (
-                "Calm winds and cool temperatures can trap ground-level pollution near the surface during winter nights, "
+                "Calm winds and low planetary boundary layer height trap ground-level pollution near the surface during winter nights, "
                 "though weather alone does not directly measure pollutant emissions or personal exposure."
             ),
         },
@@ -293,6 +306,7 @@ async def get_environmental_bundle(
         "openaq": {"configured": is_openaq_configured(), "role": "physical_station_measurements", "status": "unconfigured" if not is_openaq_configured() else "standby"},
         "cpcb_datagovin": {"configured": is_cpcb_configured(), "role": "india_cpcb_caaqms_stations", "status": "unconfigured" if not is_cpcb_configured() else "standby"},
         "purpleair": {"configured": is_purpleair_configured(), "role": "community_sensors", "status": "unconfigured" if not is_purpleair_configured() else "standby"},
+        "nasa_firms": {"configured": is_firms_configured(), "role": "satellite_fire_hotspots", "status": "unconfigured" if not is_firms_configured() else "standby"},
     }
 
     if demo_mode:
@@ -318,10 +332,26 @@ async def get_environmental_bundle(
     oaq_task = fetch_openaq_nearby_stations(latitude, longitude) if is_openaq_configured() else _empty_list()
     cpcb_task = fetch_cpcb_stations_by_city(city_hint) if (is_cpcb_configured() and city_hint) else _empty_list()
     pa_task = fetch_purpleair_nearby_sensors(latitude, longitude) if is_purpleair_configured() else _empty_list()
+    firms_task = fetch_firms_hotspots_nearby(latitude, longitude)
 
-    om_res, oaq_res, cpcb_res, pa_res = await asyncio.gather(
-        om_task, oaq_task, cpcb_task, pa_task, return_exceptions=True
+    om_res, oaq_res, cpcb_res, pa_res, firms_res = await asyncio.gather(
+        om_task, oaq_task, cpcb_task, pa_task, firms_task, return_exceptions=True
     )
+    firms_payload = (
+        firms_res
+        if not isinstance(firms_res, Exception) and isinstance(firms_res, dict)
+        else {
+            "configured": is_firms_configured(),
+            "env_var": "FIRMS_MAP_KEY",
+            "source": "NASA FIRMS (VIIRS SNPP NRT)",
+            "count": 0,
+            "hotspots": [],
+            "disclaimer": "Satellite fire hotspot detections only; not a measure of contribution to local PM2.5.",
+            "note": "NASA FIRMS unavailable right now.",
+        }
+    )
+    if is_firms_configured():
+        provider_status["nasa_firms"]["status"] = "ok" if not isinstance(firms_res, Exception) else "error"
 
     stations: list[NormalizedStation] = []
     if not isinstance(cpcb_res, Exception):
@@ -399,6 +429,7 @@ async def get_environmental_bundle(
         "history": _serialize_series_points(history, "modeled_forecast", "Open-Meteo CAMS (Historical Model)"),
         "forecast": _serialize_series_points(forecast, "modeled_forecast", "Open-Meteo CAMS (Forecast Model)"),
         "stations": [_serialize_station(s) for s in stations],
+        "firms": firms_payload,
         "provider_status": provider_status,
         "unavailable_reason": None,
     }

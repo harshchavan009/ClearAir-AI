@@ -13,6 +13,17 @@ const eslintConfig = defineConfig([
       react: reactPlugin,
     },
     rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["*demo_fixtures*", "*demo-fixtures*"],
+              message: "Production UI modules must never import demo fixtures directly.",
+            },
+          ],
+        },
+      ],
       "react/jsx-no-literals": [
         "warn",
         {

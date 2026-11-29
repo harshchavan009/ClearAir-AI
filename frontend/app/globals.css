@@ -6,59 +6,61 @@
    Green is reserved strictly for AQI Good / Satisfactory category semantics.
    ============================================================================ */
 :root {
-  /* Primary Elevation & Neutral Paper System */
-  --bg-page: #F6F4EF;
-  --bg-surface: #FFFFFF;
-  --bg-raised: #FBFAF7;
-  --bg-overlay: #FFFFFF;
-  --bg-subtle: #EDEAE2;
+  /* Primary Elevation & Soft Paper System (zero pure white surfaces) */
+  --bg-page: #E9E6DF;
+  --bg-surface: #F3F1EC;
+  --bg-raised: #F8F6F1;
+  --bg-overlay: #F8F6F1;
+  --bg-subtle: #DFDBD2;
+  --bg-sunken: #DFDBD2;
 
-  --border: #E4DFD5;
-  --border-strong: #CFC9BC;
-  --inner-highlight: rgba(255, 255, 255, 0.85);
+  --border: #D2CDC0;
+  --border-strong: #BDB7A8;
+  --inner-highlight: rgba(248, 246, 241, 0.72);
 
   --text-primary: #1B1F23;
-  --text-secondary: #5E6670;
+  --text-secondary: #545C66;
+  --text-muted: #58606B;
 
   /* Clear-Sky Blue Interactive Accent (never green) */
   --accent: #1F5F8B;
   --accent-hover: #184E73;
-  --accent-soft: #DCE9F2;
-  --on-accent: #FFFFFF;
+  --accent-soft: #D3E1EC;
+  --on-accent: #F8F6F1;
   --warning: #8A550A;
-  --alert: #A33730;
-  --focus-ring: rgba(31, 95, 139, 0.4);
+  --alert: #A93F39;
+  --focus-ring: rgba(31, 95, 139, 0.45);
 
   /* Official AQI Category Tokens (Green used ONLY here) */
   --aqi-good: #1D683F;
-  --aqi-good-bg: #E3F3EA;
+  --aqi-good-bg: #DCECE3;
   --aqi-satisfactory: #3B6D1F;
-  --aqi-satisfactory-bg: #EAF4E2;
+  --aqi-satisfactory-bg: #E3EDE0;
   --aqi-moderate: #8A550A;
-  --aqi-moderate-bg: #FEF5E6;
+  --aqi-moderate-bg: #F5EBD9;
   --aqi-poor: #A1430E;
-  --aqi-poor-bg: #FCECE2;
+  --aqi-poor-bg: #F3E3D9;
   --aqi-very-poor: #A33730;
-  --aqi-very-poor-bg: #FCECEB;
+  --aqi-very-poor-bg: #F3E0DF;
   --aqi-severe: #8C1D24;
-  --aqi-severe-bg: #F7E1E3;
+  --aqi-severe-bg: #EED8DA;
 
   /* Colorblind-Safe Data Visualization Palette */
   --chart-pm25: #1F5F8B;
-  --chart-pm10: #B7791F;
-  --chart-no2: #526273;
+  --chart-pm10: #A8691A;
+  --chart-no2: #545C66;
   --chart-o3: #4E7A80;
   --chart-so2: #8E646C;
   --chart-co: #8D7B61;
 
-  /* Elevation Shadows */
-  --shadow-base: 0 1px 2px rgba(27, 31, 35, 0.04);
-  --shadow-raised: 0 1px 2px rgba(27, 31, 35, 0.05), 0 8px 24px -12px rgba(27, 31, 35, 0.09);
-  --shadow-overlay: 0 12px 32px -8px rgba(27, 31, 35, 0.14), 0 2px 6px rgba(27, 31, 35, 0.05);
+  /* Soft Warm Elevation Shadows */
+  --shadow-base: 0 2px 6px rgba(42, 47, 54, 0.05);
+  --shadow-raised: 0 4px 12px rgba(42, 47, 54, 0.06), 0 14px 28px -12px rgba(42, 47, 54, 0.09);
+  --shadow-overlay: 0 18px 40px -10px rgba(42, 47, 54, 0.14), 0 2px 8px rgba(42, 47, 54, 0.06);
 
-  /* Atmospheric Top Haze (neutral to warm, confined softly) */
-  --atmosphere-tint: rgba(31, 95, 139, 0.045);
-  --atmosphere-secondary: rgba(228, 223, 213, 0.25);
+  /* Atmospheric Top Haze (confined softly) */
+  --atmosphere-tint: rgba(31, 95, 139, 0.04);
+  --atmosphere-secondary: rgba(210, 205, 192, 0.22);
 
   /* Backward-compatible semantic aliases */
   --surface-page: var(--bg-page);
@@ -145,13 +147,13 @@
 }
 
 .dark[data-aqi-band="moderate"] {
-  --atmosphere-tint: rgba(224, 160, 74, 0.065);
+  --atmosphere-tint: rgba(224, 160, 74, 0.045);
 }
 .dark[data-aqi-band="poor"] {
-  --atmosphere-tint: rgba(227, 132, 68, 0.075);
+  --atmosphere-tint: rgba(227, 132, 68, 0.05);
 }
 .dark[data-aqi-band="severe"] {
-  --atmosphere-tint: rgba(224, 115, 107, 0.085);
+  --atmosphere-tint: rgba(224, 115, 107, 0.055);
 }
 
 /* ============================================================================
@@ -243,7 +245,7 @@ html[dir="rtl"] body {
 
 .atmosphere-backdrop {
   background-image:
-    radial-gradient(ellipse 85% 32% at 65% -4%, var(--atmosphere-tint), transparent 65%);
+    radial-gradient(ellipse 75% 22% at 62% -5%, var(--atmosphere-tint), transparent 62%);
   transition: background-color 600ms ease, background-image 600ms ease;
 }
 

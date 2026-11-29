@@ -49,10 +49,10 @@ Stock media is used strictly for visual context and environmental storytelling, 
    - **License:** CC BY-SA 4.0
    - **Source:** https://commons.wikimedia.org/wiki/File:A_Hyundai-Rotem_train_on_the_Magenta_Line_of_the_Botanical_Garden_metro_station_of_Delhi_Metro.jpg
 
-4. **Corsi-Rosenthal MERV-13 DIY Indoor Air Cleaner (`indoor-living`)**
-   - **Creator:** Festucarubra (Wikimedia Commons)
-   - **License:** CC BY-SA 4.0
-   - **Source:** https://commons.wikimedia.org/wiki/File:Corsi-Rosenthal_Box.jpg
+4. **Commercial True HEPA Indoor Air Purifier (`indoor-living`)**
+   - **Creator:** Home Air Quality Guides (Wikimedia Commons)
+   - **License:** CC BY-SA 2.0
+   - **Source:** https://commons.wikimedia.org/wiki/File:Air_Purifier_(Levoit_LV-H133)_(49318569587).jpg
 
 5. **Indoor Air Filtration Rear Intake Unit (`indoor-bedroom`)**
    - **Creator:** Home Air Quality Guides (Wikimedia Commons)
@@ -64,10 +64,10 @@ Stock media is used strictly for visual context and environmental storytelling, 
    - **License:** CC BY-SA 4.0
    - **Source:** https://commons.wikimedia.org/wiki/File:Rooftop_Solar_panels_on_homes_in_Mehsana,_Gujarat,_India.jpg
 
-7. **Tree-Lined Park and Pedestrian Avenue (`tree-lined-street`)**
-   - **Creator:** David Lally (Wikimedia Commons)
-   - **License:** CC BY-SA 2.0
-   - **Source:** https://commons.wikimedia.org/wiki/File:An_Avenue_of_Cherry_Trees_-_geograph.org.uk_-_1229606.jpg
+7. **Lodhi Gardens Shaded Urban Canopy in New Delhi (`tree-lined-street`)**
+   - **Creator:** Axshazxaf (Wikimedia Commons)
+   - **License:** CC BY-SA 4.0
+   - **Source:** https://commons.wikimedia.org/wiki/File:View_of_Lodi_Gardens.jpg
 
 8. **Ambient Atmospheric Background Loops (`bg-good`, `bg-moderate`, `bg-poor`, `bg-severe`)**
    - **Creator:** Mixkit Contributors and mountairyfilms (Mixkit)

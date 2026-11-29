@@ -28,8 +28,8 @@ export function ParticleAtmosphere3D({
   return (
     <WebGLSceneWrapper
       title="Atmospheric Particulate Dispersion"
-      caption={`Driven by active PM2.5 (${pm25 ?? "N/A"} ug/m3) and wind (${windSpeedKmh ?? "N/A"} km/h)`}
-      textEquivalent={`Real-time particle density reflects ${safePm} ug/m3 PM2.5 dispersing along a ${safeWind} km/h wind vector (${safeDir} deg).`}
+      caption={`Driven by active PM2.5 (${pm25 ?? "--"} µg/m³) and wind (${windSpeedKmh ?? "--"} km/h)`}
+      textEquivalent={`Real-time particle density reflects ${safePm} µg/m³ PM2.5 dispersing along a ${safeWind} km/h wind vector (${safeDir} deg).`}
       legendItems={[
         { color: "#24765C", label: "Low density" },
         { color: "#B87514", label: "Moderate" },

@@ -175,55 +175,57 @@ export default function HomePage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <PublicHeader />
+      <PublicHeader overHero />
 
       <main className="flex-1">
         {/* 1. FULL-BLEED ATMOSPHERIC HERO + INSTRUMENT */}
-        <section className="relative overflow-hidden border-b border-[var(--border)]">
+        <section className="relative overflow-hidden border-b border-[var(--border)] pt-16">
           <AtmosphereBackground variant="hero" />
 
           <div className="relative z-10 mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:py-20">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-6 space-y-6">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="accent">{tLand("kickerPrimary")}</Badge>
-                  <Badge variant="outline">{tLand("kickerStandard")}</Badge>
+                  <span className="inline-flex items-center rounded-[6px] border border-white/25 bg-white/12 px-2.5 py-0.5 text-xs font-medium text-[#F8F6F1] backdrop-blur-xs">
+                    {tLand("kickerPrimary")}
+                  </span>
+                  <span className="inline-flex items-center rounded-[6px] border border-white/20 bg-black/25 px-2.5 py-0.5 text-xs font-medium text-[#F8F6F1]/90 backdrop-blur-xs">
+                    {tLand("kickerStandard")}
+                  </span>
                 </div>
 
-                <h1 className="type-display text-[var(--text-primary)]">
+                <h1 className="type-display text-[#F8F6F1] drop-shadow-xs">
                   {tLand("heroTitle")}
                 </h1>
 
-                <p className="max-w-xl text-base leading-relaxed text-[var(--text-primary)]/85">
+                <p className="max-w-xl text-base leading-relaxed text-[#F8F6F1]/88">
                   {tLand("heroSubtitle")}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3">
                   <Link
-                    href="/register"
-                    className="inline-flex h-11 items-center gap-2 rounded-[8px] bg-[var(--accent)] px-5 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
+                    href="/dashboard"
+                    className="inline-flex h-11 items-center gap-2 rounded-[8px] bg-[var(--accent)] px-5 text-sm font-medium text-[#F8F6F1] shadow-sm hover:bg-[var(--accent-hover)]"
                   >
-                    <span>{tLand("ctaStartFree")}</span>
+                    <span>{tLand("ctaGuestWorkspace")}</span>
                     <ArrowRight className="rtl-flip h-4 w-4" aria-hidden="true" />
                   </Link>
                   <Link
+                    href="/register"
+                    className="inline-flex h-11 items-center gap-1.5 rounded-[8px] border border-white/25 bg-[var(--bg-raised)]/92 px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
+                  >
+                    <span>{tLand("ctaStartFree")}</span>
+                  </Link>
+                  <Link
                     href="/features"
-                    className="inline-flex h-11 items-center gap-1.5 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                    className="inline-flex h-11 items-center gap-1.5 px-2.5 text-xs font-medium text-[#F8F6F1] underline underline-offset-4 hover:text-[#9FC8E8]"
                   >
                     <span>{tLand("ctaExploreModules")}</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
-                  <button
-                    type="button"
-                    disabled={demoLoading}
-                    onClick={() => enterDemoWorkspace("/dashboard")}
-                    className="inline-flex h-11 items-center gap-1.5 px-2.5 text-xs font-medium text-[var(--accent)] underline underline-offset-4 hover:text-[var(--accent-hover)]"
-                  >
-                    {demoLoading ? tLand("startingSandbox") : tLand("ctaTryDemo")}
-                  </button>
                 </div>
 
-                <Card elevation="raised" className="p-4 bg-[var(--bg-surface)]/92 backdrop-blur-sm space-y-2.5">
+                <Card elevation="raised" className="p-4 bg-[var(--bg-raised)]/96 backdrop-blur-sm space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-[var(--text-primary)]">
                       {tLand("activeCityLabel", { city: activeLocation.city })}
@@ -235,11 +237,11 @@ export default function HomePage() {
                   <LocationPicker />
                 </Card>
 
-                <p className="text-xs text-[var(--text-secondary)]">{tLand("sourcesLine")}</p>
+                <p className="text-xs text-[#F8F6F1]/80">{tLand("sourcesLine")}</p>
               </div>
 
               <div className="lg:col-span-6">
-                <Card elevation="overlay" className="p-5 sm:p-6 bg-[var(--bg-surface)]/94 backdrop-blur-md space-y-4">
+                <Card elevation="raised" className="p-5 sm:p-6 bg-[var(--bg-raised)]/96 border-[var(--border)] backdrop-blur-md space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
                     <div className="inline-flex items-center gap-2 text-xs font-medium text-[var(--text-primary)]">
                       <span
@@ -310,7 +312,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="lg:col-span-7">
-              <InversionLayer3D />
+              <InversionLayer3D liveBoundary={cur?.atmospheric_boundary} />
             </div>
           </div>
         </section>

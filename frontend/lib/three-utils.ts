@@ -7,19 +7,19 @@ export function hashUnit(index: number, salt: number): number {
 
 export function getScenePalette(isDark: boolean, aqiBand: "good" | "moderate" | "poor" | "severe") {
   const bandColors: Record<"good" | "moderate" | "poor" | "severe", string> = {
-    good: isDark ? "#4FA879" : "#237A4B",
-    moderate: isDark ? "#E0A04A" : "#B7791F",
-    poor: isDark ? "#E38444" : "#C85B1C",
-    severe: isDark ? "#E0736B" : "#B94740",
+    good: isDark ? "#4FA879" : "#1D683F",
+    moderate: isDark ? "#E0A04A" : "#9E6418",
+    poor: isDark ? "#E38444" : "#B4551A",
+    severe: isDark ? "#E0736B" : "#A33730",
   };
   return {
     accent: isDark ? "#6FA8D6" : "#1F5F8B",
-    bg: isDark ? "#151A1F" : "#F6F4EF",
-    surface: isDark ? "#1B2128" : "#EDEAE2",
-    building: isDark ? "#2A323B" : "#C7C1B5",
-    buildingEdge: isDark ? "#3B4652" : "#A7A093",
+    bg: isDark ? "#151A1F" : "#E9E6DF",
+    surface: isDark ? "#1B2128" : "#DFDBD2",
+    building: isDark ? "#2D353F" : "#BDB7A8",
+    buildingEdge: isDark ? "#424D5B" : "#8F897B",
     cleanAir: isDark ? "#6FA8D6" : "#1F5F8B",
-    grid: isDark ? "#2A323B" : "#CFC9BC",
+    grid: isDark ? "#2A323B" : "#C9C3B6",
     particulate: bandColors[aqiBand],
   };
 }

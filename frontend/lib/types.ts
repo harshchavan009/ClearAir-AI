@@ -95,8 +95,15 @@ export interface AqiBlock {
   dominant_pollutant: string | null;
   reason?: string | null;
   is_official_station_index?: boolean;
+  averaging_window_basis?: string;
+  completeness_check?: {
+    eligible: boolean;
+    pollutants_present: number;
+    hours_in_24h_window: number;
+    requirement: string;
+  };
   label?: string;
-  sub_indices?: Record<string, { sub_index: number; category: string; concentration?: number; unit: string }>;
+  sub_indices?: Record<string, { sub_index: number; category: string; concentration?: number; unit: string; averaging_period?: string }>;
 }
 
 export interface WhoExceedance {
@@ -142,12 +149,34 @@ export interface EnvironmentalObservation {
     };
   };
   who_2021_exceedances: WhoExceedance[];
+  atmospheric_boundary?: {
+    boundary_layer_height_m: number | null;
+    temperature_2m_c: number | null;
+    temperature_850hpa_c: number | null;
+    inversion_delta_c: number | null;
+    inversion_risk: string;
+    dust_ugm3: number | null;
+    aerosol_optical_depth: number | null;
+    uv_index: number | null;
+    source: string;
+  } | null;
   weather: {
     temperature_c: number | null;
     humidity_pct: number | null;
     wind_speed_kmh: number | null;
     wind_direction_deg: number | null;
     summary: string | null;
+    atmospheric_boundary?: {
+      boundary_layer_height_m: number | null;
+      temperature_2m_c: number | null;
+      temperature_850hpa_c: number | null;
+      inversion_delta_c: number | null;
+      inversion_risk: string;
+      dust_ugm3: number | null;
+      aerosol_optical_depth: number | null;
+      uv_index: number | null;
+      source: string;
+    } | null;
     relevance_note: string;
   };
   limitations: string[];
@@ -201,6 +230,22 @@ export interface EnvironmentalBundle {
   history: SeriesPoint[];
   forecast: SeriesPoint[];
   stations: MonitoringStationItem[];
+  firms?: {
+    configured: boolean;
+    env_var: string;
+    source: string;
+    count: number;
+    hotspots: Array<{
+      latitude: number;
+      longitude: number;
+      acq_date?: string;
+      acq_time?: string;
+      frp_mw?: number | null;
+      confidence?: string;
+    }>;
+    disclaimer: string;
+    note: string;
+  } | null;
   provider_status: Record<string, { configured: boolean; status: string; role?: string }>;
   unavailable_reason: string | null;
 }

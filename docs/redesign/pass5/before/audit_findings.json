@@ -1,0 +1,278 @@
+[
+  {
+    "theme": "light",
+    "route": "/en",
+    "h1": "Understand Your Air. Protect Every Hour Indoors.",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 7639
+  },
+  {
+    "theme": "light",
+    "route": "/en/features",
+    "h1": "Understand Your Air. Protect Every Hour Indoors.",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 2624
+  },
+  {
+    "theme": "light",
+    "route": "/en/learn",
+    "h1": "Environmental Learning Centre",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [
+      "ug/m3"
+    ],
+    "textLen": 9518
+  },
+  {
+    "theme": "light",
+    "route": "/en/status",
+    "h1": "Live Data Provider Status & Latency",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 915
+  },
+  {
+    "theme": "light",
+    "route": "/en/methodology",
+    "h1": "Scientific Methodology & Formula Reference",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 2328
+  },
+  {
+    "theme": "light",
+    "route": "/en/dashboard",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "light",
+    "route": "/en/dashboard/air-quality",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "light",
+    "route": "/en/dashboard/daily-plan",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "light",
+    "route": "/en/dashboard/exposure-advisor",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "light",
+    "route": "/en/dashboard/assistant",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "light",
+    "route": "/en/dashboard/indoor-air",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "light",
+    "route": "/en/dashboard/sustainable-living",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "light",
+    "route": "/en/dashboard/commute",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "light",
+    "route": "/en/dashboard/impact",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "light",
+    "route": "/en/dashboard/community",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "light",
+    "route": "/en/dashboard/alerts",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "light",
+    "route": "/en/dashboard/settings",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(246, 244, 239)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "dark",
+    "route": "/en",
+    "h1": "Understand Your Air. Protect Every Hour Indoors.",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 7639
+  },
+  {
+    "theme": "dark",
+    "route": "/en/features",
+    "h1": "Understand Your Air. Protect Every Hour Indoors.",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 2624
+  },
+  {
+    "theme": "dark",
+    "route": "/en/learn",
+    "h1": "Environmental Learning Centre",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [
+      "ug/m3"
+    ],
+    "textLen": 9518
+  },
+  {
+    "theme": "dark",
+    "route": "/en/status",
+    "h1": "Live Data Provider Status & Latency",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 915
+  },
+  {
+    "theme": "dark",
+    "route": "/en/methodology",
+    "h1": "Scientific Methodology & Formula Reference",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 2328
+  },
+  {
+    "theme": "dark",
+    "route": "/en/dashboard",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "dark",
+    "route": "/en/dashboard/air-quality",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "dark",
+    "route": "/en/dashboard/daily-plan",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "dark",
+    "route": "/en/dashboard/exposure-advisor",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "dark",
+    "route": "/en/dashboard/assistant",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "dark",
+    "route": "/en/dashboard/indoor-air",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "dark",
+    "route": "/en/dashboard/sustainable-living",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "dark",
+    "route": "/en/dashboard/commute",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "dark",
+    "route": "/en/dashboard/impact",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "dark",
+    "route": "/en/dashboard/community",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "dark",
+    "route": "/en/dashboard/alerts",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 922
+  },
+  {
+    "theme": "dark",
+    "route": "/en/dashboard/settings",
+    "h1": "Sign in to ClearAir AI",
+    "bg": "rgb(14, 17, 20)",
+    "rawTokens": [],
+    "textLen": 922
+  }
+]

@@ -6,6 +6,7 @@ import { Flag, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge, Button, Card, Input, ProgressBar } from "@/components/ui/primitives";
 import { apiFetch } from "@/lib/api";
+import { formatRawEnumLabel } from "@/lib/labels";
 
 interface Challenge {
   id: string;
@@ -89,8 +90,7 @@ export default function CommunityHubPage() {
   return (
     <div className="space-y-6">
       <div>
-        <div className="type-kicker text-[var(--accent)]">{tComm("title")}</div>
-        <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">{tComm("title")}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{tComm("title")}</h1>
         <p className="text-sm text-[var(--text-secondary)]">{tComm("subtitle")}</p>
       </div>
 
@@ -111,8 +111,8 @@ export default function CommunityHubPage() {
           <Card elevation="raised" className="lg:col-span-7 p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Badge variant="accent">{featured.category}</Badge>
-                <Badge variant="outline">{featured.status}</Badge>
+                <Badge variant="accent">{formatRawEnumLabel(featured.category)}</Badge>
+                <Badge variant="outline">{formatRawEnumLabel(featured.status)}</Badge>
               </div>
               <span className="font-mono text-xs text-[var(--text-secondary)]">{featured.city_scope}</span>
             </div>
@@ -137,9 +137,9 @@ export default function CommunityHubPage() {
 
             <div className="flex items-center gap-2 border-t border-[var(--border)] pt-3">
               <Button size="sm" onClick={() => logParticipation(featured.id)}>
-                {featured.my_participation.joined ? "+1" : tCommon("save")}
+                {featured.my_participation.joined ? tComm("logAnotherAction") : tComm("joinAndLog")}
               </Button>
-              <Button size="sm" variant="ghost" aria-label="Report" onClick={() => setReportingId(featured.id)}>
+              <Button size="sm" variant="ghost" aria-label={tComm("reportAria")} onClick={() => setReportingId(featured.id)}>
                 <Flag className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
             </div>
@@ -147,7 +147,7 @@ export default function CommunityHubPage() {
         )}
 
         <Card elevation="base" className="lg:col-span-5 p-5 space-y-3">
-          <h2 className="text-sm font-semibold">{tComm("title")}</h2>
+          <h2 className="text-sm font-semibold">{tComm("chartHeading")}</h2>
           {chartRows.length > 0 ? (
             <div className="h-[220px] w-full">
               <ResponsiveContainer width="100%" height="100%">

@@ -25,10 +25,10 @@ function createSoftCircleTexture(): THREE.CanvasTexture | null {
 }
 
 const BAND_COLORS_LIGHT: Record<AqiAtmosphereBand, [string, string]> = {
-  good: ["#1F5F8B", "#528BB3"],
-  moderate: ["#9C6A24", "#C99648"],
-  poor: ["#B85B1C", "#D68246"],
-  severe: ["#A43832", "#C95A53"],
+  good: ["#4A5560", "#76828E"],
+  moderate: ["#7C6A52", "#A48B68"],
+  poor: ["#6A594C", "#9A7A5E"],
+  severe: ["#564A47", "#8A6D63"],
 };
 
 const BAND_COLORS_DARK: Record<AqiAtmosphereBand, [string, string]> = {
@@ -72,8 +72,14 @@ function ParticleCloud({
 
     for (let i = 0; i < count; i += 1) {
       const i3 = i * 3;
-      pos[i3] = (hashUnit(i, 11) - 0.5) * 24;
-      pos[i3 + 1] = (hashUnit(i, 23) - 0.5) * 12;
+      let px = (hashUnit(i, 11) - 0.5) * 24;
+      const py = (hashUnit(i, 23) - 0.5) * 12;
+      // Reduce density across the primary left-column text block for readability
+      if (!isDark && px < -1.0 && hashUnit(i, 29) < 0.65) {
+        px = Math.abs(px) + 1.0;
+      }
+      pos[i3] = px;
+      pos[i3 + 1] = py;
       pos[i3 + 2] = (hashUnit(i, 37) - 0.5) * 14 - 2;
       spd[i] = 0.45 + hashUnit(i, 51) * 1.1;
       phs[i] = hashUnit(i, 67) * Math.PI * 2;
@@ -93,10 +99,15 @@ function ParticleCloud({
   const opacityScale =
     intensity === "ambient"
       ? isDark
-        ? 0.24
-        : 0.2
-      : Math.min(0.68, Math.max(0.28, 0.24 + (pm25 || 35) * 0.002));
-  const particleSize = intensity === "ambient" ? 0.095 : 0.09 + Math.min(0.06, (pm25 || 35) * 0.00025);
+        ? 0.22
+        : 0.14
+      : isDark
+        ? Math.min(0.62, Math.max(0.28, 0.24 + (pm25 || 35) * 0.0018))
+        : Math.min(0.36, Math.max(0.16, 0.14 + (pm25 || 35) * 0.0011));
+  const particleSize =
+    intensity === "ambient"
+      ? 0.072
+      : (isDark ? 0.085 : 0.068) + Math.min(0.042, (pm25 || 35) * 0.00018);
 
   useFrame((state, delta) => {
     if (paused || !pointsRef.current) return;

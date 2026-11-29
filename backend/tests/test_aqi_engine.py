@@ -64,3 +64,22 @@ def test_who_2021_exceedances():
     assert by_pol["pm25"]["multiple_of_guideline"] == 3.0
     assert by_pol["pm10"]["exceeds"] is False
     assert by_pol["no2"]["exceeds"] is True
+
+
+def test_cpcb_349_worked_example_and_averaging_window():
+    # Worked verification: trailing 24-hour mean PM2.5 = 183.271 ug/m3 even when 1h snapshot is 197.4 ug/m3
+    # CPCB PM2.5 [120, 250] -> [301, 400]: 301 + ((400 - 301)/(250 - 120)) * (183.271 - 120) = 349.18 -> 349
+    res_24h = compute_cpcb_aqi(
+        {"pm25": 183.271, "pm10": 185.029, "no2": 67.9, "so2": 65.087, "o3": 28.375, "co": 4.649},
+        averaging_eligible=True,
+    )
+    assert res_24h["eligible"] is True
+    assert res_24h["dominant_pollutant"] == "pm25"
+    assert res_24h["aqi"] == 349
+    assert res_24h["category"] == "Very Poor"
+    assert res_24h["sub_indices"]["pm25"]["averaging_period"] == "24-hour"
+    assert res_24h["sub_indices"]["pm25"]["concentration"] == 183.271
+
+    # Compare against instant 197.4 ug/m3: 301 + (99/130) * (197.4 - 120) = 360 ("Very Poor")
+    res_1h = compute_cpcb_aqi({"pm25": 197.4, "pm10": 198.4, "no2": 71.0}, averaging_eligible=True)
+    assert res_1h["aqi"] == 360

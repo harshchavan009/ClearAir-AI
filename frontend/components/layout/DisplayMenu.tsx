@@ -211,9 +211,11 @@ export function DisplayMenu({
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       <span className="truncate">{loc.nativeName}</span>
-                      <span className="text-[10px] text-[var(--text-secondary)]">
-                        {loc.englishName}
-                      </span>
+                      {loc.englishName !== loc.nativeName && (
+                        <span className="text-[10px] text-[var(--text-secondary)]">
+                          {loc.englishName}
+                        </span>
+                      )}
                     </span>
                     <span className="flex items-center gap-1.5 shrink-0">
                       {loc.status === "draft" && (
