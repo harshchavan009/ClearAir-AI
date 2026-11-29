@@ -154,10 +154,11 @@ open http://localhost:3000
 
 | Suite | Command | Latest Measured Result |
 |---|---|---|
-| Backend unit & integration (`pytest`) | `cd backend && .venv/bin/python -m pytest -v` | **16 passed** in 3.24s (CPCB NAQI, US EPA 2024 + NowCast, WHO 2021, exposure matrix consistency, Barkjohn, CADR, DESNZ, auth, injection safety, demo isolation, media metadata) |
-| i18n catalog parity | `cd frontend && npm run check:i18n` | **12/12 catalogs passed** (`693` keys each, `0` mismatches, `0` em dashes) |
+| Backend unit & integration (`pytest`) | `cd backend && .venv/bin/python -m pytest -v` | **16 passed** in 2.90s (CPCB NAQI, US EPA 2024 + NowCast, WHO 2021, exposure matrix consistency, Barkjohn, CADR, DESNZ, auth, injection & guest medical guardrails, demo isolation, media metadata) |
+| Frontend i18n parity & unit tests | `cd frontend && npm run check:i18n && npm test` | **12/12 catalogs passed** (`704` keys each, `0` mismatches); **3/3** unit checks pass (em-dash, purple-gradient, & media asset guards) |
 | Frontend type check & lint | `cd frontend && npx tsc --noEmit && npm run lint` | `tsc` exit `0`; `eslint` `0` errors |
-| Production Next.js build | `cd frontend && npm run build` | Exit `0` |
+| Production Next.js build | `cd frontend && npm run build` | Exit `0` (`55` JS chunks totaling `3859.1 KB`) |
+| Browser E2E, WCAG & Axe audit | `node tests/e2e/axe_audit.mjs` + `e2e_full_journey.mjs` + `qa_multilang.mjs` | **18/18** E2E journey steps pass; **16** Light+Dark routes audited via `@axe-core/playwright` (`0` violations, `0` console/HTTP errors); **288** contrast checks (`0` fail) |
 | Pre-submission gatekeeper | `bash scripts/check-submission.sh` | Clean git state, size budget, zero secrets/em-dashes, lint, build & tests |
 
 Details in [docs/TESTING.md](docs/TESTING.md).
@@ -168,11 +169,11 @@ Details in [docs/TESTING.md](docs/TESTING.md).
 
 | Criterion | What Was Engineered | Evidence |
 |---|---|---|
-| Code Quality | Strict TypeScript, Pydantic boundaries, zero-duplication deterministic engines, `no-restricted-imports` guard for fixtures | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [eslint.config.mjs](frontend/eslint.config.mjs) |
+| Code Quality | Strict TypeScript, Pydantic boundaries, zero-duplication deterministic engines, `no-restricted-imports` guard for fixtures, `AbortController` city-switch guard | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [eslint.config.mjs](frontend/eslint.config.mjs) |
 | Security | HttpOnly auth, IDOR checks, SSRF host allow-lists, strict CSP/security headers, rate limits, prompt-injection & medical guardrails | [SECURITY.md](SECURITY.md), [test_security_and_auth.py](backend/tests/test_security_and_auth.py), [test_ai_safety_and_api.py](backend/tests/test_ai_safety_and_api.py) |
-| Efficiency | 5-minute coordinate cache + 60s probe cache, lazy 3D/video, hidden-tab pause, compressed stills `< 100 KB`, externalized videos | [docs/EFFICIENCY.md](docs/EFFICIENCY.md), [aggregator.py](backend/app/providers/aggregator.py) |
-| Testing | Worked-example AQI math tests, full-matrix exposure parity tests, live Open-Meteo integration test, E2E journey & multi-locale checks | [docs/TESTING.md](docs/TESTING.md), [backend/tests](backend/tests) |
-| Accessibility | WCAG AA verified tokens (`0` contrast fails across `287` checks in Light/Dark), 11 languages + RTL Urdu, text+icon risk encoding | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md), [docs/redesign/pass4/qa_results.json](docs/redesign/pass4/qa_results.json) |
+| Efficiency | 5-minute coordinate cache + 60s probe cache, GZip response compression, lazy 3D/video, hidden-tab pause, compressed stills `< 100 KB` | [docs/EFFICIENCY.md](docs/EFFICIENCY.md), [aggregator.py](backend/app/providers/aggregator.py) |
+| Testing | Worked-example AQI math tests, full-matrix exposure parity tests, live Open-Meteo integration test, E2E journey, axe-core & multi-locale checks | [docs/TESTING.md](docs/TESTING.md), [backend/tests](backend/tests) |
+| Accessibility | WCAG AA verified tokens (`0` fails across `288` contrast checks + `0` axe-core violations on `16` Light/Dark routes), 11 languages + RTL Urdu | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md), [docs/redesign/pass4/qa_results.json](docs/redesign/pass4/qa_results.json) |
 | Problem Statement Alignment | Every screen outputs concrete exposure/routine/HEPA/transit guidance grounded in live telemetry and separated ledgers | [docs/EVALUATION.md](docs/EVALUATION.md), [recommendations.py](backend/app/services/recommendations.py) |
 
 ---

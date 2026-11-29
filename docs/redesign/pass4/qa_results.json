@@ -31,15 +31,15 @@
           "Evening",
           "smog",
           "haze",
-          "over",
-          "South",
-          "Asian",
-          "buildings",
+          "across",
+          "residential",
+          "skyline",
           "wili",
           "hybrid",
+          "Wikimedia",
+          "Commons",
           "Commercial",
-          "True",
-          "purifier"
+          "cylindrical"
         ],
         "learn": [
           "Module",
@@ -59,6 +59,8 @@
           "Open-Meteo"
         ],
         "dash-overview": [
+          "Skip",
+          "content",
           "Guide",
           "Pass4",
           "Family",
@@ -68,11 +70,11 @@
           "free",
           "tier",
           "current",
-          "basis",
-          "Mixing",
-          "ceiling"
+          "basis"
         ],
         "dash-air-quality": [
+          "Skip",
+          "content",
           "Guide",
           "Pass4",
           "Family",
@@ -82,11 +84,11 @@
           "free",
           "tier",
           "current",
-          "basis",
-          "Mixing",
-          "ceiling"
+          "basis"
         ],
         "dash-daily-plan": [
+          "Skip",
+          "content",
           "Guide",
           "Pass4",
           "Family",
@@ -95,11 +97,12 @@
           "estimate",
           "Very",
           "Poor",
-          "time",
-          "Easy",
-          "Moderate"
+          "Reading",
+          "Generated"
         ],
         "dash-exposure": [
+          "Skip",
+          "content",
           "Guide",
           "Pass4",
           "Family",
@@ -109,11 +112,11 @@
           "Quality",
           "Hour",
           "Exposure",
-          "Risk",
-          "Strip",
-          "Green"
+          "Risk"
         ],
         "dash-indoor": [
+          "Skip",
+          "content",
           "Guide",
           "Pass4",
           "Family",
@@ -123,11 +126,11 @@
           "Only",
           "Budget",
           "Moderate",
-          "Investment",
-          "Full",
-          "Purification"
+          "Investment"
         ],
         "dash-assistant": [
+          "Skip",
+          "content",
           "Guide",
           "Pass4",
           "Family",
@@ -137,23 +140,21 @@
           "about",
           "today",
           "forecast",
-          "room",
-          "sizing",
-          "commute"
+          "room"
         ],
         "dash-settings": [
+          "Skip",
+          "content",
           "Guide",
           "Pass4",
           "Family",
-          "qa-pass4-1795931740533",
+          "qa-pass4-1795936173070",
           "English",
           "Hindi",
           "Gujarati",
           "Marathi",
           "Bengali",
-          "Tamil",
-          "Telugu",
-          "Kannada"
+          "Tamil"
         ]
       }
     },
@@ -183,13 +184,13 @@
           "Evening",
           "smog",
           "haze",
-          "over",
-          "South",
-          "Asian",
-          "buildings",
+          "across",
+          "residential",
+          "skyline",
           "wili",
           "hybrid",
-          "Commercial"
+          "Wikimedia",
+          "Commons"
         ],
         "learn": [
           "Engineering",
@@ -220,6 +221,8 @@
           "Policy"
         ],
         "dash-overview": [
+          "Skip",
+          "content",
           "Engineering",
           "Docs",
           "Guide",
@@ -229,11 +232,11 @@
           "Quality",
           "Non-commercial",
           "free",
-          "tier",
-          "Next",
-          "refresh"
+          "tier"
         ],
         "dash-air-quality": [
+          "Skip",
+          "content",
           "Engineering",
           "Docs",
           "Guide",
@@ -243,11 +246,11 @@
           "Quality",
           "Non-commercial",
           "free",
-          "tier",
-          "Next",
-          "refresh"
+          "tier"
         ],
         "dash-daily-plan": [
+          "Skip",
+          "content",
           "Engineering",
           "Docs",
           "Guide",
@@ -257,11 +260,11 @@
           "Window",
           "Open-Meteo",
           "Quality",
-          "estimate",
-          "Very",
-          "Poor"
+          "estimate"
         ],
         "dash-exposure": [
+          "Skip",
+          "content",
           "Engineering",
           "Docs",
           "Guide",
@@ -271,11 +274,11 @@
           "Lowest",
           "modeled",
           "surface",
-          "hour",
-          "Shift",
-          "vigorous"
+          "hour"
         ],
         "dash-indoor": [
+          "Skip",
+          "content",
           "Engineering",
           "Docs",
           "Guide",
@@ -285,11 +288,11 @@
           "Action",
           "Recommendations",
           "Budget",
-          "Tier",
-          "Free",
-          "Actions"
+          "Tier"
         ],
         "dash-assistant": [
+          "Skip",
+          "content",
           "Engineering",
           "Docs",
           "Guide",
@@ -299,11 +302,11 @@
           "Conversations",
           "question",
           "about",
-          "today",
-          "forecast",
-          "room"
+          "today"
         ],
         "dash-settings": [
+          "Skip",
+          "content",
           "Engineering",
           "Docs",
           "Guide",
@@ -313,9 +316,7 @@
           "Standards",
           "Household",
           "Profile",
-          "Saved",
-          "Locations",
-          "Privacy"
+          "Saved"
         ]
       }
     },
@@ -343,15 +344,15 @@
           "Evening",
           "smog",
           "haze",
-          "over",
-          "South",
-          "Asian",
-          "buildings",
+          "across",
+          "residential",
+          "skyline",
           "wili",
           "hybrid",
+          "Wikimedia",
+          "Commons",
           "Commercial",
-          "True",
-          "purifier"
+          "cylindrical"
         ],
         "learn": [
           "Module",
@@ -371,6 +372,8 @@
           "Open-Meteo"
         ],
         "dash-overview": [
+          "Skip",
+          "content",
           "Guide",
           "Pass4",
           "Family",
@@ -380,11 +383,11 @@
           "free",
           "tier",
           "current",
-          "basis",
-          "Mixing",
-          "ceiling"
+          "basis"
         ],
         "dash-air-quality": [
+          "Skip",
+          "content",
           "Guide",
           "Pass4",
           "Family",
@@ -394,11 +397,11 @@
           "free",
           "tier",
           "current",
-          "basis",
-          "Mixing",
-          "ceiling"
+          "basis"
         ],
         "dash-daily-plan": [
+          "Skip",
+          "content",
           "Guide",
           "Pass4",
           "Family",
@@ -407,11 +410,12 @@
           "estimate",
           "Very",
           "Poor",
-          "time",
-          "Easy",
-          "Moderate"
+          "Reading",
+          "Generated"
         ],
         "dash-exposure": [
+          "Skip",
+          "content",
           "Guide",
           "Pass4",
           "Family",
@@ -421,11 +425,11 @@
           "Quality",
           "Hour",
           "Exposure",
-          "Risk",
-          "Strip",
-          "Green"
+          "Risk"
         ],
         "dash-indoor": [
+          "Skip",
+          "content",
           "Guide",
           "Pass4",
           "Family",
@@ -435,11 +439,11 @@
           "Only",
           "Budget",
           "Moderate",
-          "Investment",
-          "Full",
-          "Purification"
+          "Investment"
         ],
         "dash-assistant": [
+          "Skip",
+          "content",
           "Guide",
           "Pass4",
           "Family",
@@ -449,23 +453,21 @@
           "about",
           "today",
           "forecast",
-          "room",
-          "sizing",
-          "commute"
+          "room"
         ],
         "dash-settings": [
+          "Skip",
+          "content",
           "Guide",
           "Pass4",
           "Family",
-          "qa-pass4-1795931740533",
+          "qa-pass4-1795936173070",
           "English",
           "Hindi",
           "Gujarati",
           "Marathi",
           "Bengali",
-          "Tamil",
-          "Telugu",
-          "Kannada"
+          "Tamil"
         ]
       }
     },
@@ -512,7 +514,7 @@
       "failures": []
     },
     "dash_dark": {
-      "checked": 75,
+      "checked": 76,
       "minRatio": 4.9,
       "failures": []
     }
@@ -521,42 +523,42 @@
     "en": {
       "backgroundOn": {
         "fcpMs": 52,
-        "domInteractiveMs": 39,
-        "loadEventMs": 72,
+        "domInteractiveMs": 40,
+        "loadEventMs": 71,
         "cls": 0
       },
       "backgroundOff": {
         "fcpMs": 52,
         "domInteractiveMs": 41,
-        "loadEventMs": 81,
+        "loadEventMs": 73,
         "cls": 0
       }
     },
     "hi": {
       "backgroundOn": {
         "fcpMs": 100,
-        "domInteractiveMs": 77,
-        "loadEventMs": 137,
+        "domInteractiveMs": 76,
+        "loadEventMs": 108,
         "cls": 0
       },
       "backgroundOff": {
-        "fcpMs": 96,
-        "domInteractiveMs": 78,
-        "loadEventMs": 138,
+        "fcpMs": 100,
+        "domInteractiveMs": 75,
+        "loadEventMs": 134,
         "cls": 0
       }
     },
     "ur": {
       "backgroundOn": {
-        "fcpMs": 56,
-        "domInteractiveMs": 42,
-        "loadEventMs": 73,
+        "fcpMs": 52,
+        "domInteractiveMs": 40,
+        "loadEventMs": 80,
         "cls": 0
       },
       "backgroundOff": {
-        "fcpMs": 52,
-        "domInteractiveMs": 43,
-        "loadEventMs": 88,
+        "fcpMs": 56,
+        "domInteractiveMs": 40,
+        "loadEventMs": 85,
         "cls": 0
       }
     }

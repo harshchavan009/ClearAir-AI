@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-29T05:58:38.874Z",
+  "generatedAt": "2026-11-29T07:08:50.298Z",
   "apiEndpointCount": 58,
-  "backendTestCount": 13,
+  "backendTestCount": 16,
   "localeCount": 11,
-  "translationKeyCount": 690,
+  "translationKeyCount": 704,
   "providerConnectorCount": 5,
   "qaContrastChecks": {
-    "totalChecked": 287,
+    "totalChecked": 288,
     "totalFail": 0
   }
 }

@@ -16,6 +16,7 @@
    - `backend/migrations/001_initial_schema.sql`
    - `backend/migrations/002_rls_policies.sql`
    - `backend/migrations/003_seed_reference_data.sql`
+   - `backend/migrations/004_purge_demo_from_live.sql`
 3. Copy the PostgreSQL connection string (`DATABASE_URL`), `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` (keep service role server-side only).
 
 ### Step B: Deploy FastAPI Backend (Render)
@@ -29,7 +30,18 @@
    - `DATABASE_URL` (Supabase Postgres connection URI)
    - `CORS_ALLOWED_ORIGINS=https://your-custom-domain.com,https://www.your-custom-domain.com`
    - `FRONTEND_URL=https://your-custom-domain.com`
-   - Optional data/LLM keys: `OPENAQ_API_KEY`, `DATA_GOV_IN_API_KEY`, `PURPLEAIR_API_KEY`, `OPENAI_API_KEY`, `OPEN_METEO_COMMERCIAL_API_KEY` (required if commercial deployment).
+   - Optional data/LLM keys: `OPENAQ_API_KEY`, `DATA_GOV_IN_API_KEY`, `FIRMS_MAP_KEY`, `PURPLEAIR_API_KEY`, `WAQI_API_TOKEN`, `OPENAI_API_KEY`, `OPEN_METEO_COMMERCIAL_API_KEY` (required if commercial deployment).
+
+### Local One-Command Container Run
+```bash
+docker compose up --build
+```
+Exposes Next.js frontend on `http://localhost:3000` and FastAPI backend on `http://localhost:8001` as non-root users (`nextjs` and `appuser`).
+
+### Post-Deploy Smoke-Test Checklist
+1. `GET /api/health` returns `200 OK`.
+2. `GET /api/air-quality/provider-status` reports Open-Meteo `operational` and optional providers cleanly configured or awaiting keys.
+3. Visit `/en`, `/en/dashboard`, `/air/new-delhi`, `/status`, and `/ur` (RTL) with zero console errors or `5xx` responses.
 
 ### Step C: Deploy Next.js Frontend (Vercel)
 1. Import this repository in Vercel (`Root Directory: frontend`).
