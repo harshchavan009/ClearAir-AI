@@ -1,10 +1,12 @@
 import { NextRequest } from "next/server";
+import { getBackendInternalUrl } from "@/lib/server-backend";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 async function proxyRequest(req: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
-  const backendBase = (process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8001").replace(/\/+$/, "");
+  const backendBase = getBackendInternalUrl();
   const targetUrl = `${backendBase}/api/${path.join("/")}${req.nextUrl.search}`;
 
   const headers = new Headers();

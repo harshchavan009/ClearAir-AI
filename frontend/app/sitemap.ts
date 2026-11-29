@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
+import { getPublicSiteUrl } from "@/lib/server-backend";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = getPublicSiteUrl();
   const routes = ["", "/features", "/how-it-works", "/learn", "/about", "/contact", "/login", "/register", "/privacy", "/terms"];
   return routes.map((route) => ({
     url: `${siteUrl}${route}`,

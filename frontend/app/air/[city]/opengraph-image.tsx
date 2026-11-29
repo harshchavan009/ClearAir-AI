@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { getBackendInternalUrl } from "@/lib/server-backend";
 
 export const runtime = "edge";
 export const size = { width: 1200, height: 630 };
@@ -15,7 +16,7 @@ export default async function CityOpenGraphImage({
   let aqiText = "Live Telemetry";
   let pmText = "Open-Meteo CAMS & CPCB / US EPA";
   try {
-    const backendBase = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8001";
+    const backendBase = getBackendInternalUrl();
     const r = await fetch(`${backendBase}/api/air-quality/current?label=${encodeURIComponent(label)}`, {
       cache: "no-store",
     });

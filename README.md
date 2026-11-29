@@ -3,7 +3,7 @@
 Your personal clean-air assistant combining live atmospheric telemetry, deterministic health and exposure standards, True HEPA room-sizing math, and grounded AI guidance across 11 languages.
 
 - **Demo Video:** <pending unlisted YouTube or Google Drive link with view access>
-- **Live URL:** Running locally via FastAPI (`:8001`) + Next.js (`:3000`); deployment targets configured in [render.yaml](render.yaml) and [frontend/vercel.json](frontend/vercel.json)
+- **Live URL:** [https://clear-air-ai-pink.vercel.app](https://clear-air-ai-pink.vercel.app) (unified frontend and `/api/*` gateway wired to FastAPI backend at `https://clearair-ai-1.onrender.com`)
 
 ---
 

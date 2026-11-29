@@ -10,8 +10,8 @@ class Settings(BaseSettings):
     app_env: str = "development"
     debug: bool = False
     secret_key: str = "dev-only-insecure-secret-change-in-production-32bytes"
-    cors_allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
-    frontend_url: str = "http://localhost:3000"
+    cors_allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000,https://clear-air-ai-pink.vercel.app"
+    frontend_url: str = "https://clear-air-ai-pink.vercel.app"
 
     # Database & Supabase
     database_url: str = ""
@@ -46,7 +46,11 @@ class Settings(BaseSettings):
 
     @property
     def allowed_origins_list(self) -> List[str]:
-        return [o.strip() for o in self.cors_allowed_origins.split(",") if o.strip()]
+        origins = [o.strip().rstrip("/") for o in self.cors_allowed_origins.split(",") if o.strip()]
+        fe = self.frontend_url.strip().rstrip("/")
+        if fe and fe not in origins:
+            origins.append(fe)
+        return origins
 
     @property
     def resolved_database_url(self) -> str:

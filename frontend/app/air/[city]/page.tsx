@@ -5,6 +5,7 @@ import { ArrowRight, Code2, Radio, ShieldCheck, Wind } from "lucide-react";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { Badge, Card } from "@/components/ui/primitives";
+import { getBackendInternalUrl } from "@/lib/server-backend";
 import type { EnvironmentalObservation, SeriesPoint } from "@/lib/types";
 
 export const revalidate = 900;
@@ -29,7 +30,7 @@ async function fetchCitySnapshot(citySlug: string): Promise<{
 }> {
   const slug = decodeURIComponent(citySlug).toLowerCase().trim();
   const known = CITY_LOOKUP[slug];
-  const backendBase = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8001";
+  const backendBase = getBackendInternalUrl();
 
   let lat = known?.lat ?? 28.6139;
   let lon = known?.lon ?? 77.209;
