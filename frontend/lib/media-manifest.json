@@ -128,6 +128,7 @@
   "hero-city-fog-video": {
     "slug": "hero-city-fog-video",
     "mp4": "/media/city-fog-loop.mp4",
+    "cdnMp4": "https://assets.mixkit.co/videos/46194/46194-720.mp4",
     "webm": "/media/valley-fog.webm",
     "poster": "/media/delhi-haze-dusk.webp",
     "alt": "Aerial stock footage of twilight fog drifting over a coastal city skyline",
@@ -142,6 +143,7 @@
   "bg-good": {
     "slug": "bg-good",
     "mp4": "/media/bg-good.mp4",
+    "cdnMp4": "https://assets.mixkit.co/videos/26108/26108-720.mp4",
     "webm": "/media/bg-good.webm",
     "poster": "/media/bg-good-poster.webp",
     "posterAvif": "/media/bg-good-poster.avif",
@@ -157,6 +159,7 @@
   "bg-moderate": {
     "slug": "bg-moderate",
     "mp4": "/media/bg-moderate.mp4",
+    "cdnMp4": "https://assets.mixkit.co/videos/49845/49845-720.mp4",
     "webm": "/media/bg-moderate.webm",
     "poster": "/media/bg-moderate-poster.webp",
     "posterAvif": "/media/bg-moderate-poster.avif",
@@ -172,6 +175,7 @@
   "bg-poor": {
     "slug": "bg-poor",
     "mp4": "/media/bg-poor.mp4",
+    "cdnMp4": "https://assets.mixkit.co/videos/9678/9678-720.mp4",
     "webm": "/media/bg-poor.webm",
     "poster": "/media/bg-poor-poster.webp",
     "posterAvif": "/media/bg-poor-poster.avif",
@@ -187,6 +191,7 @@
   "bg-severe": {
     "slug": "bg-severe",
     "mp4": "/media/bg-severe.mp4",
+    "cdnMp4": "https://assets.mixkit.co/videos/46194/46194-720.mp4",
     "webm": "/media/bg-severe.webm",
     "poster": "/media/bg-severe-poster.webp",
     "posterAvif": "/media/bg-severe-poster.avif",

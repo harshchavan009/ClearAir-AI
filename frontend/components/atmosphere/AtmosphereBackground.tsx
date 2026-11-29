@@ -39,17 +39,17 @@ const HERO_SCRIM_DARK =
   "linear-gradient(120deg, rgba(12,15,19,0.82) 0%, rgba(18,22,28,0.62) 55%, rgba(12,15,19,0.78) 100%)";
 
 const BAND_LIGHT_SCRIM: Record<AqiAtmosphereBand, string> = {
-  good: "linear-gradient(125deg, rgba(233,230,223,0.92) 0%, rgba(223,219,210,0.82) 55%, rgba(233,230,223,0.90) 100%)",
-  moderate: "linear-gradient(125deg, rgba(233,230,223,0.92) 0%, rgba(226,220,208,0.84) 55%, rgba(233,230,223,0.90) 100%)",
-  poor: "linear-gradient(125deg, rgba(233,230,223,0.93) 0%, rgba(224,216,206,0.84) 55%, rgba(233,230,223,0.91) 100%)",
-  severe: "linear-gradient(125deg, rgba(233,230,223,0.94) 0%, rgba(224,213,206,0.85) 55%, rgba(233,230,223,0.92) 100%)",
+  good: "linear-gradient(125deg, rgba(233,230,223,0.82) 0%, rgba(223,219,210,0.72) 55%, rgba(233,230,223,0.80) 100%)",
+  moderate: "linear-gradient(125deg, rgba(233,230,223,0.82) 0%, rgba(226,220,208,0.74) 55%, rgba(233,230,223,0.80) 100%)",
+  poor: "linear-gradient(125deg, rgba(233,230,223,0.84) 0%, rgba(224,216,206,0.74) 55%, rgba(233,230,223,0.82) 100%)",
+  severe: "linear-gradient(125deg, rgba(233,230,223,0.85) 0%, rgba(224,213,206,0.76) 55%, rgba(233,230,223,0.83) 100%)",
 };
 
 const BAND_DARK_SCRIM: Record<AqiAtmosphereBand, string> = {
-  good: "linear-gradient(125deg, rgba(14,17,20,0.92) 0%, rgba(18,24,30,0.82) 55%, rgba(14,17,20,0.91) 100%)",
-  moderate: "linear-gradient(125deg, rgba(14,17,20,0.93) 0%, rgba(22,22,20,0.84) 55%, rgba(14,17,20,0.92) 100%)",
-  poor: "linear-gradient(125deg, rgba(14,17,20,0.93) 0%, rgba(24,20,18,0.84) 55%, rgba(14,17,20,0.92) 100%)",
-  severe: "linear-gradient(125deg, rgba(14,17,20,0.94) 0%, rgba(25,18,18,0.85) 55%, rgba(14,17,20,0.93) 100%)",
+  good: "linear-gradient(125deg, rgba(14,17,20,0.82) 0%, rgba(18,24,30,0.70) 55%, rgba(14,17,20,0.80) 100%)",
+  moderate: "linear-gradient(125deg, rgba(14,17,20,0.83) 0%, rgba(22,22,20,0.72) 55%, rgba(14,17,20,0.82) 100%)",
+  poor: "linear-gradient(125deg, rgba(14,17,20,0.84) 0%, rgba(24,20,18,0.72) 55%, rgba(14,17,20,0.82) 100%)",
+  severe: "linear-gradient(125deg, rgba(14,17,20,0.85) 0%, rgba(25,18,18,0.74) 55%, rgba(14,17,20,0.84) 100%)",
 };
 
 export function AtmosphereBackground({
@@ -65,6 +65,7 @@ export function AtmosphereBackground({
   const tCommon = useTranslations("common");
   const tDisp = useTranslations("display");
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const [inView, setInView] = useState(true);
   const [tabVisible, setTabVisible] = useState(true);
   const [isDark, setIsDark] = useState(false);
@@ -74,6 +75,7 @@ export function AtmosphereBackground({
   const [idleReady, setIdleReady] = useState(false);
   const [captionExpanded, setCaptionExpanded] = useState(false);
   const [videosMap, setVideosMap] = useState<Record<string, boolean>>({});
+  const [localVideosMap, setLocalVideosMap] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let active = true;
@@ -82,6 +84,9 @@ export function AtmosphereBackground({
       .then((payload) => {
         if (active && payload?.videos && typeof payload.videos === "object") {
           setVideosMap(payload.videos);
+        }
+        if (active && payload?.local && typeof payload.local === "object") {
+          setLocalVideosMap(payload.local);
         }
       })
       .catch(() => {
@@ -160,16 +165,26 @@ export function AtmosphereBackground({
   }, []);
 
   const motionDisabled = a11y.reduceMotion || sysReducedMotion || saveData;
-  const hasBandVideo = Boolean(videosMap[BAND_VIDEO_KEY[band]]);
+  const bandKey = BAND_VIDEO_KEY[band];
+  const hasCdnVideo = Boolean((mediaEntry as { cdnMp4?: string }).cdnMp4);
+  const hasLocalVideo = Boolean(localVideosMap[bandKey]);
+  const hasBandVideo = Boolean(videosMap[bandKey] ?? hasCdnVideo);
   const allowVideo =
     hasBandVideo &&
     backgroundMode === "video" &&
     !motionDisabled &&
     idleReady &&
-    variant !== "shell" &&
     (!isMobile || variant === "hero");
   const allowParticles = backgroundMode !== "off" && !motionDisabled && idleReady && !isMobile;
   const paused = !inView || !tabVisible || motionDisabled;
+
+  useEffect(() => {
+    if (allowVideo && videoRef.current && !paused) {
+      videoRef.current.play().catch(() => {});
+    } else if (videoRef.current && paused) {
+      videoRef.current.pause();
+    }
+  }, [allowVideo, paused, bandKey]);
 
   const particleCount = useMemo(() => {
     if (isMobile) return 2200;
@@ -197,7 +212,7 @@ export function AtmosphereBackground({
       {backgroundMode !== "off" && (
         <div
           className={`absolute inset-0 transition-opacity duration-700 ${
-            variant === "shell" ? "opacity-25 blur-xs scale-105" : "opacity-100"
+            variant === "shell" ? "opacity-55 scale-102" : "opacity-100"
           }`}
         >
           {/* Poster always renders instantaneously as clean crisp backdrop */}
@@ -213,18 +228,22 @@ export function AtmosphereBackground({
 
           {allowVideo && (
             <video
+              ref={videoRef}
               key={mediaEntry.slug}
               autoPlay
               muted
               loop
               playsInline
-              preload="metadata"
+              preload="auto"
               poster={mediaEntry.poster}
               aria-hidden="true"
               className="absolute inset-0 h-full w-full object-cover opacity-90 transition-opacity duration-700"
             >
-              <source src={mediaEntry.webm} type="video/webm" />
-              <source src={mediaEntry.mp4} type="video/mp4" />
+              {hasLocalVideo && <source src={mediaEntry.webm} type="video/webm" />}
+              {hasLocalVideo && <source src={mediaEntry.mp4} type="video/mp4" />}
+              {(mediaEntry as { cdnMp4?: string }).cdnMp4 && (
+                <source src={(mediaEntry as { cdnMp4?: string }).cdnMp4} type="video/mp4" />
+              )}
             </video>
           )}
         </div>

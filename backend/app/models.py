@@ -423,7 +423,7 @@ class UserExtendedPreference(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False)
-    background_mode: Mapped[str] = mapped_column(String(16), default="still", nullable=False)
+    background_mode: Mapped[str] = mapped_column(String(16), default="video", nullable=False)
     reduce_motion: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     high_contrast: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     large_text: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)

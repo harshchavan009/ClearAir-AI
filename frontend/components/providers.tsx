@@ -9,6 +9,7 @@ import { apiFetch, getStoredToken, setStoredToken } from "@/lib/api";
 import { getLocaleMeta, isSupportedLocale, type SupportedLanguage } from "@/i18n/locales";
 import { AqiTabStatus } from "@/components/environmental/AqiTabStatus";
 import { getAqiAtmosphereBand } from "@/lib/labels";
+import { fetchDirectOpenMeteoBundle } from "@/lib/open-meteo-fallback";
 import type {
   AccessibilityPrefs,
   AqiStandard,
@@ -94,7 +95,7 @@ const DEFAULT_PREFS: PreferenceInfo = {
 };
 
 const DEFAULT_EXTENDED: ExtendedPreferenceInfo = {
-  background_mode: "still",
+  background_mode: "video",
   reduce_motion: false,
   high_contrast: false,
   large_text: false,
@@ -290,11 +291,23 @@ export function AppProvider({
           apiFetch<{ history: EnvironmentalBundle["history"] }>(`/api/air-quality/history?${q.toString()}`, { signal: ctrl.signal }),
         ]);
         if (reqSeq !== envSeqRef.current) return;
-        const merged: EnvironmentalBundle = {
+        let merged: EnvironmentalBundle = {
           ...cur,
           forecast: fc.forecast || [],
           history: hist.history || [],
         };
+        if (!merged.available && !demo) {
+          const directBundle = await fetchDirectOpenMeteoBundle(
+            loc.latitude,
+            loc.longitude,
+            loc.name,
+            ctrl.signal
+          );
+          if (reqSeq !== envSeqRef.current) return;
+          if (directBundle) {
+            merged = directBundle;
+          }
+        }
         setEnvBundle(merged);
         setIsOffline(false);
         if (typeof window !== "undefined" && merged.available) {
@@ -307,6 +320,20 @@ export function AppProvider({
       } catch (err) {
         if (reqSeq !== envSeqRef.current || (err instanceof DOMException && err.name === "AbortError")) {
           return;
+        }
+        if (!demo) {
+          const directBundle = await fetchDirectOpenMeteoBundle(
+            loc.latitude,
+            loc.longitude,
+            loc.name,
+            ctrl.signal
+          );
+          if (reqSeq !== envSeqRef.current) return;
+          if (directBundle) {
+            setEnvBundle(directBundle);
+            setIsOffline(false);
+            return;
+          }
         }
         let cached: EnvironmentalBundle | null = null;
         if (typeof window !== "undefined") {

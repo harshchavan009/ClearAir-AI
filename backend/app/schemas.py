@@ -78,7 +78,7 @@ class UserPreferenceUpdate(BaseModel):
 
 
 class ExtendedPreferenceUpdate(BaseModel):
-    background_mode: Literal["video", "still", "off"] = "still"
+    background_mode: Literal["video", "still", "off"] = "video"
     reduce_motion: bool = False
     high_contrast: bool = False
     large_text: bool = False

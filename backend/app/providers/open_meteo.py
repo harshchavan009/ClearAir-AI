@@ -8,6 +8,8 @@ never direct ground monitoring station measurements.
 
 from __future__ import annotations
 
+import asyncio
+import logging
 from datetime import datetime, timezone
 from typing import Any, Optional
 
@@ -15,9 +17,12 @@ import httpx
 
 from app.providers.base import NormalizedForecastPoint, NormalizedObservation
 
+logger = logging.getLogger("clearair.open_meteo")
+
 OPEN_METEO_AQ_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
 OPEN_METEO_WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
 OPEN_METEO_GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
+OPEN_METEO_HEADERS = {"User-Agent": "ClearAirAI/1.0 (+https://github.com/harshchavan009/ClearAir-AI)"}
 
 WMO_WEATHER_CODES: dict[int, str] = {
     0: "Clear sky",
@@ -109,15 +114,45 @@ async def fetch_open_meteo_current_and_series(
         "timezone": "UTC",
     }
 
-    async with httpx.AsyncClient(timeout=12.0) as client:
-        aq_resp, w_resp = await _gather_two(
-            client.get(OPEN_METEO_AQ_URL, params=aq_params),
-            client.get(OPEN_METEO_WEATHER_URL, params=weather_params),
-        )
-        aq_resp.raise_for_status()
-        w_resp.raise_for_status()
-        aq_data = aq_resp.json()
-        w_data = w_resp.json()
+    async with httpx.AsyncClient(timeout=20.0, headers=OPEN_METEO_HEADERS) as client:
+        aq_data: Optional[dict[str, Any]] = None
+        last_exc: Optional[Exception] = None
+        for attempt, params_variant in enumerate(
+            (
+                aq_params,
+                {
+                    "latitude": latitude,
+                    "longitude": longitude,
+                    "current": "pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,us_aqi,european_aqi",
+                    "hourly": "pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,us_aqi,european_aqi",
+                    "forecast_days": 2,
+                    "timezone": "UTC",
+                },
+            )
+        ):
+            try:
+                aq_resp = await client.get(OPEN_METEO_AQ_URL, params=params_variant)
+                aq_resp.raise_for_status()
+                aq_data = aq_resp.json()
+                break
+            except Exception as exc:
+                last_exc = exc
+                logger.warning("Open-Meteo AQ attempt %d failed: %s", attempt + 1, exc)
+                if attempt == 0:
+                    await asyncio.sleep(0.5)
+
+        if aq_data is None:
+            assert last_exc is not None
+            raise last_exc
+
+        w_data: dict[str, Any] = {}
+        try:
+            w_resp = await client.get(OPEN_METEO_WEATHER_URL, params=weather_params)
+            w_resp.raise_for_status()
+            w_data = w_resp.json()
+        except Exception as w_exc:
+            # Weather / boundary-layer enrichment is optional; never drop live AQI on weather 429/timeout.
+            logger.warning("Open-Meteo weather optional fetch failed: %s", w_exc)
 
     cur_aq = aq_data.get("current", {}) or {}
     cur_w = w_data.get("current", {}) or {}

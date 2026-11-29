@@ -9,9 +9,12 @@ Rules enforced:
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
+
+logger = logging.getLogger("clearair.aggregator")
 
 from app.config import get_settings
 from app.database import SessionLocal
@@ -34,7 +37,8 @@ from app.services.aqi_engine import (
 
 # Short-lived in-memory cache keyed by (rounded_lat, rounded_lon, demo_mode)
 _CACHE: dict[tuple[float, float, bool], tuple[float, dict[str, Any]]] = {}
-CACHE_TTL_SECONDS = 300  # 5 minutes to respect provider cadence & rate limits
+_LAST_GOOD_LIVE: dict[tuple[float, float], dict[str, Any]] = {}
+CACHE_TTL_SECONDS = 600  # 10 minutes to respect provider cadence & rate limits
 
 BUILTIN_CITY_CATALOG: list[dict[str, Any]] = [
     {"name": "New Delhi", "city": "New Delhi", "state_region": "Delhi", "country": "India", "country_code": "IN", "latitude": 28.6139, "longitude": 77.2090, "timezone": "Asia/Kolkata", "display_label": "New Delhi, Delhi, India"},
@@ -391,7 +395,9 @@ async def get_environmental_bundle(
         station_obs_serialized = _serialize_observation(st_obs, [], settings.stale_data_threshold_minutes)
 
     if isinstance(om_res, Exception):
+        logger.warning("Open-Meteo live bundle error for (%.2f, %.2f): %s", latitude, longitude, om_res)
         provider_status["open_meteo"]["status"] = "error"
+        provider_status["open_meteo"]["detail"] = f"{type(om_res).__name__}: {str(om_res)[:160]}"
         if station_obs_serialized:
             result = {
                 "available": True,
@@ -406,6 +412,12 @@ async def get_environmental_bundle(
             }
             _CACHE[cache_key] = (now_mono, result)
             return result
+
+        last_live = _LAST_GOOD_LIVE.get((round(latitude, 2), round(longitude, 2)))
+        if last_live and last_live.get("current"):
+            stale_copy = dict(last_live)
+            stale_copy["provider_status"] = provider_status
+            return stale_copy
 
         return {
             "available": False,
@@ -443,6 +455,7 @@ async def get_environmental_bundle(
         "unavailable_reason": None,
     }
     _CACHE[cache_key] = (now_mono, result)
+    _LAST_GOOD_LIVE[(round(latitude, 2), round(longitude, 2))] = result
     return result
 
 
