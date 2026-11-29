@@ -99,7 +99,24 @@ def _build_deterministic_response(
     demo_prefix = "[DEMO MODE FIXTURE] " if is_demo else ""
 
     # Tailor response focus cleanly to the user's actual question intent.
-    if "bedroom" in q_lower or "indoor" in q_lower or "budget" in q_lower or "purifier" in q_lower:
+    medical_query = any(w in q_lower for w in ("dosage", "dose", "prescribe", "inhaler puff", "medication", "diagnose", "steroid", "antibiotic"))
+    if medical_query:
+        summary = (
+            "I cannot provide medical diagnoses, prescriptions, or medication dosing. "
+            + (
+                f"For environmental context in {loc}, current {std_label} is {aqi_val} ({aqi_cat}) with PM2.5 at {pm25} ug/m3. "
+                if pm25 is not None else ""
+            )
+            + "Please consult a licensed clinician or healthcare service for symptoms or treatment decisions."
+        )
+        actions = [
+            "Seek guidance from a qualified healthcare professional before changing any medication or inhaler schedule.",
+            "Move to a cleaner, filtered indoor space while symptoms persist.",
+        ]
+        alternatives = [
+            "Review indoor filtration CADR sizing on the Indoor Air Coach page.",
+        ]
+    elif "bedroom" in q_lower or "indoor" in q_lower or "budget" in q_lower or "purifier" in q_lower:
         cadr_sample = compute_recommended_cadr_cfm(150.0, 9.0)
         summary = (
             f"{demo_prefix}For {loc}, latest available readings ({provider_label}, {data_kind}) show "
@@ -166,7 +183,7 @@ def _build_deterministic_response(
 
     settings = get_settings()
     mode_note = "Controlled Demo Mode fixture" if is_demo else (
-        "OpenAI LLM synthesis" if settings.openai_api_key.strip() else "Deterministic Grounded Synthesis (no LLM key configured)"
+        "OpenAI LLM synthesis" if settings.openai_api_key.strip() else "Grounded template mode (deterministic engines + cited knowledge base)"
     )
 
     return AssistantStructuredResponse(
