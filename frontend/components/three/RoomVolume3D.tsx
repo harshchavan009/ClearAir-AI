@@ -20,6 +20,9 @@ export function RoomVolume3D({
   ceilingHeightFt,
   hasPurifier,
   purifierCadrCfm,
+  ventilationType = "natural_windows",
+  hasExhaust = false,
+  smokePresent = false,
 }: {
   roomName: string;
   roomKey?: string;
@@ -27,6 +30,9 @@ export function RoomVolume3D({
   ceilingHeightFt: number;
   hasPurifier: boolean;
   purifierCadrCfm: number;
+  ventilationType?: string;
+  hasExhaust?: boolean;
+  smokePresent?: boolean;
 }) {
   const tScenes = useTranslations("scenes");
   const volumeCuft = Math.max(100, areaSqft * ceilingHeightFt);
@@ -66,6 +72,9 @@ export function RoomVolume3D({
           ach={ach}
           isDark={isDark}
           paused={paused}
+          ventilationType={ventilationType}
+          hasExhaust={hasExhaust}
+          smokePresent={smokePresent}
         />
       )}
     />

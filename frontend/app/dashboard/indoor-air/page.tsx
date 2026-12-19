@@ -206,7 +206,15 @@ export default function IndoorAirCoachPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label htmlFor="indoor-room" className="block font-medium mb-1">{tInd("roomLabel")}</label>
-                <Select id="indoor-room" value={roomName} onChange={(e) => setRoomName(e.target.value)}>
+                <Select
+                  id="indoor-room"
+                  value={roomName}
+                  onChange={(e) => {
+                    const nextKey = e.target.value;
+                    setRoomName(nextKey);
+                    setAreaSqft(DEFAULT_AREAS[nextKey] || 180);
+                  }}
+                >
                   {ROOM_KEYS.map((key) => (
                     <option key={key} value={key}>
                       {tInd(key)}
@@ -330,6 +338,9 @@ export default function IndoorAirCoachPage() {
             ceilingHeightFt={ceilingFt}
             hasPurifier={hasHepa}
             purifierCadrCfm={cadrCfm ? Number(cadrCfm) : previewTargetCadr}
+            ventilationType={ventilation}
+            hasExhaust={hasExhaust}
+            smokePresent={smokePresent}
           />
 
           {evaluation ? (
