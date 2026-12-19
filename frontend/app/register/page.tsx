@@ -43,9 +43,12 @@ export default function RegisterPage() {
           }),
         }
       );
+      if (typeof window !== "undefined") {
+        window.localStorage.removeItem("clearair_demo_opt_in");
+      }
       setStoredToken(res.access_token);
       await refreshProfile();
-      await refreshEnvironment();
+      void refreshEnvironment();
       if (res.dev_verification_token) {
         setVerifyToken(res.dev_verification_token);
       } else {

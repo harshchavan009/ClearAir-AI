@@ -24,56 +24,66 @@ function LoginFormInner() {
   const [password, setPassword] = useState("");
   const [resetToken, setResetToken] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loadingAction, setLoadingAction] = useState<"login" | "demo" | "reset" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const loading = loadingAction !== null;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    setLoadingAction("login");
     setError(null);
     try {
       const res = await apiFetch<{ access_token: string }>("/api/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
+      if (typeof window !== "undefined") {
+        window.localStorage.removeItem("clearair_demo_opt_in");
+      }
       setStoredToken(res.access_token);
       await refreshProfile();
-      await refreshEnvironment();
+      void refreshEnvironment();
       router.push(nextUrl.startsWith("/") ? nextUrl : "/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : tCommon("offlineNotice"));
     } finally {
-      setLoading(false);
+      setLoadingAction(null);
     }
   };
 
   const handleDemoSession = async () => {
-    setLoading(true);
+    setLoadingAction("demo");
     setError(null);
     try {
       const res = await apiFetch<{ access_token: string }>("/api/auth/demo-session", {
         method: "POST",
       });
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem("clearair_demo_opt_in", "1");
+      }
       setStoredToken(res.access_token);
       await refreshProfile();
-      await refreshEnvironment(true);
+      void refreshEnvironment(true);
       router.push("/dashboard");
     } catch (err) {
+      if (typeof window !== "undefined") {
+        window.localStorage.removeItem("clearair_demo_opt_in");
+      }
       setError(err instanceof Error ? err.message : tCommon("offlineNotice"));
     } finally {
-      setLoading(false);
+      setLoadingAction(null);
     }
   };
 
   const handleResetRequest = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    setLoadingAction("reset");
     setError(null);
     try {
       const res = await apiFetch<{ message: string; dev_reset_token?: string }>(
         "/api/auth/password-reset/request",
-        { method: "POST", body: JSON.stringify({ email }) }
+        { method: "POST", body: JSON.stringify({ email: email.trim() }) }
       );
       setInfo(res.message + (res.dev_reset_token ? ` (${res.dev_reset_token})` : ""));
       if (res.dev_reset_token) setResetToken(res.dev_reset_token);
@@ -81,13 +91,13 @@ function LoginFormInner() {
     } catch (err) {
       setError(err instanceof Error ? err.message : tCommon("offlineNotice"));
     } finally {
-      setLoading(false);
+      setLoadingAction(null);
     }
   };
 
   const handleResetConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    setLoadingAction("reset");
     setError(null);
     try {
       await apiFetch("/api/auth/password-reset/confirm", {
@@ -99,7 +109,7 @@ function LoginFormInner() {
     } catch (err) {
       setError(err instanceof Error ? err.message : tCommon("offlineNotice"));
     } finally {
-      setLoading(false);
+      setLoadingAction(null);
     }
   };
 
@@ -161,7 +171,7 @@ function LoginFormInner() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          <Button type="submit" loading={loading} className="w-full" size="lg">
+          <Button type="submit" loading={loadingAction === "login"} disabled={loading} className="w-full" size="lg">
             {tAuth("signInBtn")}
           </Button>
         </form>
@@ -175,7 +185,7 @@ function LoginFormInner() {
             </label>
             <Input id="reset-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
-          <Button type="submit" loading={loading} className="w-full">
+          <Button type="submit" loading={loadingAction === "reset"} disabled={loading} className="w-full">
             {tAuth("resetTitle")}
           </Button>
           <button
@@ -209,14 +219,21 @@ function LoginFormInner() {
               onChange={(e) => setNewPassword(e.target.value)}
             />
           </div>
-          <Button type="submit" loading={loading} className="w-full">
+          <Button type="submit" loading={loadingAction === "reset"} disabled={loading} className="w-full">
             {tCommon("save")}
           </Button>
         </form>
       )}
 
       <div className="border-t border-[var(--border)] pt-4 space-y-3">
-        <Button type="button" variant="outline" onClick={handleDemoSession} loading={loading} className="w-full">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleDemoSession}
+          loading={loadingAction === "demo"}
+          disabled={loading}
+          className="w-full"
+        >
           {tAuth("demoBtn")}
         </Button>
         <p className="text-center text-xs text-[var(--text-secondary)]">

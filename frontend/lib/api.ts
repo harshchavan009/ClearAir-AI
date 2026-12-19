@@ -25,7 +25,8 @@ export class ApiError extends Error {
 
 export async function apiFetch<T = unknown>(
   path: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  timeoutMs = 25000
 ): Promise<T> {
   const token = getStoredToken();
   const headers = new Headers(options.headers || {});
@@ -36,11 +37,40 @@ export async function apiFetch<T = unknown>(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const resp = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-    credentials: "include",
-  });
+  const timeoutCtrl = new AbortController();
+  let timedOut = false;
+  const timer = window.setTimeout(() => {
+    timedOut = true;
+    timeoutCtrl.abort();
+  }, timeoutMs);
+
+  const callerSignal = options.signal;
+  const onCallerAbort = () => timeoutCtrl.abort();
+  if (callerSignal) {
+    if (callerSignal.aborted) {
+      window.clearTimeout(timer);
+      throw new DOMException("Aborted", "AbortError");
+    }
+    callerSignal.addEventListener("abort", onCallerAbort, { once: true });
+  }
+
+  let resp: Response;
+  try {
+    resp = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers,
+      credentials: "include",
+      signal: timeoutCtrl.signal,
+    });
+  } catch (err) {
+    if (timedOut) {
+      throw new ApiError(504, "The server took too long to respond. It may be waking up. Please try again.");
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timer);
+    if (callerSignal) callerSignal.removeEventListener("abort", onCallerAbort);
+  }
 
   if (!resp.ok) {
     let detail = `Request failed with status ${resp.status}`;

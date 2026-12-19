@@ -24,14 +24,26 @@ async function proxyRequest(req: NextRequest, context: { params: Promise<{ path:
     init.body = await req.arrayBuffer();
   }
 
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 25000);
+  init.signal = ctrl.signal;
+
   let upstream: Response;
   try {
     upstream = await fetch(targetUrl, init);
-  } catch {
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      return Response.json(
+        { detail: "Backend API service timed out. It may be waking up. Please try again." },
+        { status: 504 }
+      );
+    }
     return Response.json(
       { detail: "Backend API service is temporarily unreachable." },
       { status: 503 }
     );
+  } finally {
+    clearTimeout(timer);
   }
   const resHeaders = new Headers();
   for (const key of ["content-type", "cache-control", "content-disposition"]) {
