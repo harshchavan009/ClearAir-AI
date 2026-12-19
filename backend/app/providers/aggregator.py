@@ -419,6 +419,23 @@ async def get_environmental_bundle(
             stale_copy["provider_status"] = provider_status
             return stale_copy
 
+        db_fallback = _load_last_db_live_observation(
+            latitude, longitude, location_label, settings.stale_data_threshold_minutes
+        )
+        if db_fallback:
+            return {
+                "available": True,
+                "mode": "live",
+                "current": db_fallback,
+                "station_observation": None,
+                "history": [],
+                "forecast": [],
+                "stations": [_serialize_station(s) for s in stations],
+                "firms": firms_payload,
+                "provider_status": provider_status,
+                "unavailable_reason": None,
+            }
+
         return {
             "available": False,
             "mode": "live",
@@ -516,6 +533,66 @@ def _persist_live_observation(obs: NormalizedObservation, serialized: dict[str, 
     except Exception:
         # Persistence failure must never block returning live telemetry
         pass
+
+
+def _load_last_db_live_observation(
+    latitude: float,
+    longitude: float,
+    location_label: str,
+    stale_threshold_minutes: int,
+) -> Optional[dict[str, Any]]:
+    """Load the most recent real persisted observation from DB when live upstream blips after a restart."""
+    try:
+        from sqlalchemy import select
+        lat_r = round(latitude, 2)
+        lon_r = round(longitude, 2)
+        with SessionLocal() as db:
+            row = db.scalar(
+                select(AirQualityObservation)
+                .where(
+                    AirQualityObservation.data_kind != "demo_fixture",
+                    AirQualityObservation.latitude >= lat_r - 0.15,
+                    AirQualityObservation.latitude <= lat_r + 0.15,
+                    AirQualityObservation.longitude >= lon_r - 0.15,
+                    AirQualityObservation.longitude <= lon_r + 0.15,
+                )
+                .order_by(AirQualityObservation.observed_at.desc())
+                .limit(1)
+            )
+            if not row:
+                return None
+            obs_utc = row.observed_at.astimezone(timezone.utc) if row.observed_at.tzinfo else row.observed_at.replace(tzinfo=timezone.utc)
+            obs = NormalizedObservation(
+                provider=row.provider,
+                provider_label="Open-Meteo Air Quality (Cached Live Observation)",
+                data_kind=row.data_kind if row.data_kind in ("station_measurement", "community_sensor", "modeled_forecast") else "modeled_forecast",
+                is_demo=False,
+                location_label=row.location_label or location_label,
+                station_name=None,
+                latitude=row.latitude,
+                longitude=row.longitude,
+                observed_at=obs_utc,
+                fetched_at=datetime.now(timezone.utc),
+                pm25_ugm3=row.pm25_ugm3,
+                pm10_ugm3=row.pm10_ugm3,
+                no2_ugm3=row.no2_ugm3,
+                o3_ugm3=row.o3_ugm3,
+                so2_ugm3=row.so2_ugm3,
+                co_mgm3=row.co_mgm3,
+                nh3_ugm3=row.nh3_ugm3,
+                pb_ugm3=row.pb_ugm3,
+                temperature_c=row.temperature_c,
+                humidity_pct=row.humidity_pct,
+                wind_speed_kmh=row.wind_speed_kmh,
+                wind_direction_deg=row.wind_direction_deg,
+                weather_summary=row.weather_summary,
+                source_url="https://open-meteo.com/en/docs/air-quality-api",
+                attribution="Air quality and weather data by Open-Meteo.com (CC BY 4.0) - last saved live reading",
+                averaging_basis="cached_last_live_observation",
+            )
+            return _serialize_observation(obs, [], stale_threshold_minutes)
+    except Exception:
+        return None
 
 
 async def _empty_list() -> list:

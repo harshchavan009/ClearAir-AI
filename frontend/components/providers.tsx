@@ -285,12 +285,18 @@ export function AppProvider({
           demo: String(demo),
           refresh: String(force),
         });
-        const [cur, fc, hist] = await Promise.all([
+        const [curRes, fcRes, histRes] = await Promise.allSettled([
           apiFetch<EnvironmentalBundle>(`/api/air-quality/current?${q.toString()}`, { signal: ctrl.signal }),
           apiFetch<{ forecast: EnvironmentalBundle["forecast"] }>(`/api/air-quality/forecast?${q.toString()}`, { signal: ctrl.signal }),
           apiFetch<{ history: EnvironmentalBundle["history"] }>(`/api/air-quality/history?${q.toString()}`, { signal: ctrl.signal }),
         ]);
         if (reqSeq !== envSeqRef.current) return;
+        if (curRes.status !== "fulfilled") {
+          throw curRes.reason;
+        }
+        const cur = curRes.value;
+        const fc = fcRes.status === "fulfilled" ? fcRes.value : { forecast: [] };
+        const hist = histRes.status === "fulfilled" ? histRes.value : { history: [] };
         let merged: EnvironmentalBundle = {
           ...cur,
           forecast: fc.forecast || [],
@@ -484,9 +490,12 @@ export function AppProvider({
           // ignore invalid guest locations
         }
       }
-      if (savedDemo === "true") {
+      const demoOptIn = typeof window !== "undefined" && window.localStorage.getItem("clearair_demo_opt_in") === "1";
+      if (savedDemo === "true" && demoOptIn) {
         setPreferences((prev) => ({ ...prev, demo_mode_enabled: true }));
         demoRef.current = true;
+      } else if (savedDemo === "true" && typeof window !== "undefined") {
+        window.localStorage.removeItem("clearair_demo_mode");
       }
       if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "system") {
         setPreferences((prev) => ({ ...prev, theme: savedTheme }));
